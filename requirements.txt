@@ -1,47 +1,47 @@
 # Graphe RDF et SPARQL
-rdflib==7.0.0
-rdflib-jsonld==0.6.2
-SPARQLWrapper==2.0.0
+rdflib>=6.0.0,<8.0.0
+rdflib-jsonld>=0.6.0
+SPARQLWrapper>=2.0.0
 
 # Validation SHACL
-pyshacl==0.25.0
+pyshacl>=0.20.0
 
-# Géospatial
-shapely==2.0.3
-geopandas==0.14.3
-pyproj==3.6.1
+# Géospatial - versions compatibles Python 3.10
+shapely>=2.0.0
+geopandas>=0.12.0
+pyproj>=3.4.0
 
 # Machine Learning / IA
-scikit-learn==1.4.2
-numpy==1.26.4
-pandas==2.2.2
-scipy==1.13.0
+scikit-learn>=1.3.0
+numpy>=1.24.0,<2.0.0
+pandas>=2.0.0
+scipy>=1.10.0
 
 # Visualisation
-matplotlib==3.9.0
-seaborn==0.13.2
-folium==0.16.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+folium>=0.14.0
 
 # Utilitaires
-click==8.1.7
-rich==13.7.1
-python-dateutil==2.9.0
-requests==2.32.3
+click>=8.0.0
+rich>=13.0.0
+python-dateutil>=2.8.0
+requests>=2.28.0
 
 # Export / Rapports
-reportlab==4.2.0
-jinja2==3.1.4
-openpyxl==3.1.2
-pypdf==4.0.1
-Fiona==1.9.6
-geojson==3.1.0
+reportlab>=4.0.0
+jinja2>=3.1.0
+openpyxl>=3.1.0
+pypdf>=3.0.0
+Fiona>=1.9.0
+geojson>=3.1.0
 
 # Web Framework
-Flask==2.3.3
-Flask-Caching==2.0.2
-gunicorn==21.2.0
+Flask>=2.3.0,<3.0.0
+Flask-Caching>=2.0.0
+gunicorn>=21.0.0
 
 # Multi-language Support (i18n)
-Flask-Babel==4.0.0
-babel==2.14.0
-pytz==2024.1
+Flask-Babel>=4.0.0
+babel>=2.14.0
+pytz>=2024.1
