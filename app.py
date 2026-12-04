@@ -63,4 +63,7 @@ if __name__ == "__main__":
     print("║   http://127.0.0.1:5000                         ║")
     print("╚══════════════════════════════════════════════════╝\n")
     # use_reloader=False évite le crash au rechargement automatique
-    app.run(debug=True, host="127.0.0.1", port=5000, use_reloader=False)
+    # En production (Render), utiliser le port de l'environnement
+    port = int(os.environ.get("PORT", 5000))
+    debug = os.environ.get("FLASK_ENV") != "production"
+    app.run(debug=debug, host="0.0.0.0", port=port, use_reloader=False)

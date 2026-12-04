@@ -39,6 +39,7 @@ geojson==3.0.1
 # Web Framework
 Flask==2.3.3
 Flask-Caching==2.0.2
+gunicorn==21.2.0
 
 # Multi-language Support (i18n)
 Flask-Babel==4.0.0
