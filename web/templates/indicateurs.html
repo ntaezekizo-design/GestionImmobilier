@@ -1,0 +1,221 @@
+﻿{% extends "base.html" %}
+{% block title %}Indicateurs & Risques{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-bar-chart-line me-2"></i>Indicateurs de risque cadastral</h1>
+  <p>KPI de gouvernance foncière · Risque global · Conformité RGPD</p>
+</div>
+
+<!-- Risques principaux -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="kpi-card border-start border-4
+        {% if ind.risque_global == 'Critique' %}border-danger
+        {% elif ind.risque_global == 'Élevé' %}border-warning
+        {% elif ind.risque_global == 'Modéré' %}border-info
+        {% else %}border-success{% endif %}">
+      <span class="badge fs-5 px-3
+        {% if ind.risque_global == 'Critique' %}badge-critique
+        {% elif ind.risque_global == 'Élevé' %}badge-eleve
+        {% elif ind.risque_global == 'Modéré' %}badge-modere
+        {% else %}badge-faible{% endif %}">
+        {{ ind.risque_global }}
+      </span>
+      <div class="kpi-label mt-2">Risque global cadastral</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card border-start border-4
+        {% if ind.risque_rgpd == 'Critique' %}border-danger
+        {% elif ind.risque_rgpd == 'Élevé' %}border-warning
+        {% else %}border-info{% endif %}">
+      <span class="badge fs-5 px-3
+        {% if ind.risque_rgpd == 'Critique' %}badge-critique
+        {% elif ind.risque_rgpd == 'Élevé' %}badge-eleve
+        {% else %}badge-modere{% endif %}">
+        {{ ind.risque_rgpd }}
+      </span>
+      <div class="kpi-label mt-2">Risque RGPD / Données personnelles</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card">
+      <div class="kpi-val">{{ ind.nb_communes }}</div>
+      <div class="kpi-label">Communes couvertes</div>
+      <small class="text-muted">{{ ind.horodatage[:19] }}</small>
+    </div>
+  </div>
+</div>
+
+<!-- KPI numériques -->
+<div class="row g-3 mb-4">
+  {% set kpis = [
+    ('Parcelles cadastrées',      ind.nb_parcelles,        'primary',  'grid-3x3-gap'),
+    ('Titrées',                   ind.nb_titrées,          'success',  'check-circle'),
+    ('Sans titre ⚠',              ind.nb_sans_titre,       'danger',   'x-circle'),
+    ('Taux de titrement',         ind.taux_titrement_global|round(1)|string + ' %', 'info', 'percent'),
+    ('Mutations',                 ind.nb_mutations,        'secondary','arrow-left-right'),
+    ('Suspectes (IA)',            ind.nb_mutations_suspectes, 'warning','cpu'),
+    ('Chevauchements',            ind.nb_chevauchements,   'warning',  'intersect'),
+    ('Propriétaires',             ind.nb_proprietaires,    'primary',  'people'),
+  ] %}
+  {% for label, val, color, icon in kpis %}
+  <div class="col-md-3 col-6">
+    <div class="kpi-card border-start border-3 border-{{ color }}">
+      <div class="kpi-val text-{{ color }}">{{ val }}</div>
+      <div class="kpi-label">{{ label }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Graphiques -->
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="section-card">
+      <h5><i class="bi bi-bar-chart me-2"></i>Taux de titrement par commune</h5>
+      <canvas id="chartTaux" height="260"></canvas>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="section-card">
+      <h5><i class="bi bi-intersect me-2"></i>Chevauchements par commune</h5>
+      <canvas id="chartChev" height="260"></canvas>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="section-card">
+      <h5><i class="bi bi-arrow-left-right me-2"></i>Mutations par commune</h5>
+      <canvas id="chartMut" height="260"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Tableau détaillé par commune -->
+<div class="section-card mb-4">
+  <h5><i class="bi bi-geo-alt me-2"></i>Détail par commune</h5>
+  <div class="table-responsive">
+    <table class="table table-hover table-cadastre mb-0">
+      <thead>
+        <tr>
+          <th>Commune</th>
+          <th class="text-end">Parcelles</th>
+          <th class="text-end">Titrées</th>
+          <th class="text-end">Taux %</th>
+          <th class="text-end">Superficie m²</th>
+          <th class="text-end">Valeur M Fbu</th>
+          <th class="text-end">Mutations</th>
+          <th class="text-end">Chev.</th>
+          <th>Risque chev.</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in ind.communes %}
+        <tr>
+          <td><strong>{{ c.nom }}</strong>
+            <small class="text-muted ms-1">{{ c.code }}</small>
+          </td>
+          <td class="text-end">{{ c.nb_parcelles }}</td>
+          <td class="text-end">{{ c.nb_titrées }}</td>
+          <td class="text-end">
+            <div class="d-flex align-items-center justify-content-end gap-2">
+              <div class="taux-bar" style="width:60px">
+                <div class="taux-fill
+                  {% if c.taux_titrement >= 80 %}bg-success
+                  {% elif c.taux_titrement >= 50 %}bg-warning
+                  {% else %}bg-danger{% endif %}"
+                  style="width:{{ c.taux_titrement }}%"></div>
+              </div>
+              <span class="fw-bold
+                {% if c.taux_titrement >= 80 %}text-success
+                {% elif c.taux_titrement >= 50 %}text-warning
+                {% else %}text-danger{% endif %}">
+                {{ "%.1f"|format(c.taux_titrement) }}%
+              </span>
+            </div>
+          </td>
+          <td class="text-end">{{ "{:,.0f}".format(c.superficie_m2) }}</td>
+          <td class="text-end">{{ "%.1f"|format(c.valeur_fcfa / 1000000) }}</td>
+          <td class="text-end">{{ c.nb_mutations }}</td>
+          <td class="text-end">{{ c.nb_chevauchements }}</td>
+          <td>
+            <span class="badge
+              {% if c.risque_chev == 'Critique' %}badge-critique
+              {% elif c.risque_chev == 'Élevé' %}badge-eleve
+              {% elif c.risque_chev == 'Modéré' %}badge-modere
+              {% else %}badge-faible{% endif %}">
+              {{ c.risque_chev }}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Alertes RGPD -->
+<div class="section-card">
+  <h5><i class="bi bi-shield-lock me-2 text-warning"></i>
+    Sensibilité des données personnelles (RGPD)</h5>
+  {% if ind.alertes_rgpd %}
+  <div class="list-group list-group-flush">
+    {% for a in ind.alertes_rgpd %}
+    <div class="list-group-item border-0 d-flex gap-2 align-items-start px-0">
+      <i class="bi bi-exclamation-triangle-fill text-warning mt-1"></i>
+      <span>{{ a }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="mt-3 p-3 bg-light rounded small text-muted">
+    <strong>Recommandations RGPD :</strong><br>
+    • Chiffrer les dates de naissance et CIN au repos.<br>
+    • Mettre en place des niveaux d'accès différenciés selon le profil utilisateur.<br>
+    • Définir une politique de durée de conservation des données personnelles.<br>
+    • Désigner un DPO (Délégué à la Protection des Données).
+  </div>
+  {% else %}
+  <div class="text-success"><i class="bi bi-check me-1"></i>Aucune alerte RGPD.</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const noms = {{ comm_noms|safe }};
+const taux = {{ comm_taux|safe }};
+const chev = {{ comm_chev|safe }};
+const mut  = {{ comm_mut|safe }};
+const pal  = ['#0d6efd','#198754','#ffc107','#fd7e14','#dc3545'];
+
+new Chart(document.getElementById('chartTaux'), {
+  type: 'bar',
+  data: { labels: noms, datasets: [{
+    label: 'Taux %', data: taux,
+    backgroundColor: taux.map(t => t>=80 ? '#198754' : t>=50 ? '#ffc107' : '#dc3545')
+  }]},
+  options: { scales: { y: { beginAtZero:true, max:100 }},
+             plugins: { legend:{display:false} }}
+});
+
+new Chart(document.getElementById('chartChev'), {
+  type: 'bar',
+  data: { labels: noms, datasets: [{
+    label: 'Chevauchements', data: chev,
+    backgroundColor: chev.map(v => v > 0 ? '#dc3545' : '#198754')
+  }]},
+  options: { scales: { y: { beginAtZero:true, ticks:{stepSize:1} }},
+             plugins: { legend:{display:false} }}
+});
+
+new Chart(document.getElementById('chartMut'), {
+  type: 'doughnut',
+  data: { labels: noms, datasets: [{
+    label: 'Mutations', data: mut, backgroundColor: pal
+  }]},
+  options: { plugins: { legend:{position:'bottom'} }}
+});
+</script>
+{% endblock %}
+

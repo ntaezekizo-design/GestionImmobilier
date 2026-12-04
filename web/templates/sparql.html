@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Explorateur SPARQL{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-search me-2"></i>Explorateur SPARQL</h1>
+  <p>Interrogez le graphe RDF cadastral avec vos propres requêtes SPARQL</p>
+</div>
+
+<div class="row g-4">
+  <!-- Formulaire -->
+  <div class="col-md-4">
+    <div class="section-card">
+      <h5><i class="bi bi-collection me-2"></i>Requêtes prédéfinies</h5>
+      <form method="POST" id="formSparql">
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Choisir une requête</label>
+          <select name="requete_nom" id="selRequete" class="form-select"
+                  onchange="this.form.sparql_brut.value=''">
+            <option value="">— Sélectionner —</option>
+            {% for q in catalogue %}
+            <option value="{{ q.nom }}"
+              {% if requete_sel == q.nom %}selected{% endif %}
+              data-params="{{ q.params|join(',') }}">
+              {{ q.titre }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Paramètres conditionnels -->
+        <div id="paramsBox">
+          <div class="mb-2" id="boxParcelleUri">
+            <label class="form-label small">URI / ID Parcelle (ex: P001)</label>
+            <input name="parcelle_uri" class="form-control form-control-sm"
+                   value="{{ params.parcelle_uri }}" placeholder="P001">
+          </div>
+          <div class="mb-2" id="boxProprioUri">
+            <label class="form-label small">URI / ID Propriétaire (ex: PR001)</label>
+            <input name="proprio_uri" class="form-control form-control-sm"
+                   value="{{ params.proprio_uri }}" placeholder="PR001">
+          </div>
+          <div class="mb-2" id="boxDates">
+            <label class="form-label small">Période (date début)</label>
+            <input name="date_debut" type="date" class="form-control form-control-sm"
+                   value="{{ params.date_debut }}">
+            <label class="form-label small mt-1">Date fin</label>
+            <input name="date_fin" type="date" class="form-control form-control-sm"
+                   value="{{ params.date_fin }}">
+          </div>
+        </div>
+
+        <hr>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            Ou saisir une requête SPARQL libre
+          </label>
+          <textarea name="sparql_brut" class="sparql-editor w-100"
+                    rows="8" placeholder="PREFIX cadastre: ...&#10;SELECT ...">{{ sparql_brut }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+          <i class="bi bi-play-fill me-1"></i>Exécuter
+        </button>
+      </form>
+    </div>
+
+    <!-- Catalogue rapide -->
+    <div class="section-card mt-3">
+      <h6 class="text-muted mb-2">Accès rapide</h6>
+      <div class="list-group list-group-flush">
+        {% for q in catalogue %}
+        <button type="button"
+                class="list-group-item list-group-item-action py-1 small
+                       {% if requete_sel == q.nom %}active{% endif %}"
+                onclick="selectQuery('{{ q.nom }}')">
+          {{ q.titre }}
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Résultats -->
+  <div class="col-md-8">
+    {% if erreur %}
+    <div class="alert alert-danger">
+      <i class="bi bi-x-circle me-2"></i><strong>Erreur SPARQL :</strong> {{ erreur }}
+    </div>
+    {% endif %}
+
+    {% if resultats is not none %}
+    <div class="section-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">
+          <i class="bi bi-table me-2"></i>Résultats
+          <span class="badge bg-primary ms-2">{{ resultats|length }} ligne(s)</span>
+        </h5>
+        {% if resultats %}
+        <button class="btn btn-sm btn-outline-secondary" onclick="exportCSV()">
+          <i class="bi bi-download me-1"></i>CSV
+        </button>
+        {% endif %}
+      </div>
+
+      {% if resultats %}
+      <div class="table-responsive" style="max-height:600px;overflow-y:auto">
+        <table class="table table-sm table-hover table-cadastre mb-0" id="tblResultats">
+          <thead>
+            <tr>
+              {% for col in colonnes %}
+              <th>{{ col }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in resultats %}
+            <tr>
+              {% for col in colonnes %}
+              <td class="small">
+                {% set val = row[col] %}
+                {% if val.startswith('http') %}
+                  <span class="text-muted" title="{{ val }}">
+                    {{ val.rsplit('/', 1)[-1] }}
+                  </span>
+                {% else %}
+                  {{ val }}
+                {% endif %}
+              </td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-muted text-center py-4">
+        <i class="bi bi-inbox fs-2 d-block mb-2"></i>Aucun résultat.
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="section-card text-center py-5 text-muted">
+      <i class="bi bi-search fs-1 d-block mb-3 opacity-25"></i>
+      <p>Sélectionnez une requête prédéfinie ou saisissez votre SPARQL.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function selectQuery(nom) {
+  document.getElementById('selRequete').value = nom;
+  document.querySelector('[name=sparql_brut]').value = '';
+  document.getElementById('formSparql').submit();
+}
+
+function exportCSV() {
+  const tbl = document.getElementById('tblResultats');
+  if (!tbl) return;
+  let csv = '';
+  for (const row of tbl.rows) {
+    csv += Array.from(row.cells).map(c => '"' + c.innerText.trim() + '"').join(';') + '\n';
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], {type:'text/csv'}));
+  a.download = 'sparql_resultats.csv';
+  a.click();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Chevauchements{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-intersect me-2"></i>Chevauchements géométriques</h1>
+  <p>Détection des conflits spatiaux entre parcelles – GeoSPARQL + Shapely + inférence geo:sfOverlaps</p>
+</div>
+
+<!-- Résumé -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="kpi-card border-start border-4
+        {{ 'border-danger' if chevauchements|length > 0 else 'border-success' }}">
+      <div class="kpi-val {{ 'text-danger' if chevauchements|length > 0 else 'text-success' }}">
+        {{ chevauchements|length }}
+      </div>
+      <div class="kpi-label">Chevauchements détectés</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card border-start border-4 border-danger">
+      <div class="kpi-val text-danger">
+        {{ chevauchements|selectattr('gravite','eq','Critique')|list|length }}
+      </div>
+      <div class="kpi-label">Critiques (> 50 %)</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card border-start border-4 border-warning">
+      <div class="kpi-val text-warning">
+        {{ chevauchements|selectattr('gravite','eq','Modéré')|list|length }}
+      </div>
+      <div class="kpi-label">Modérés (10 – 50 %)</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card border-start border-4 border-secondary">
+      <div class="kpi-val text-secondary">
+        {{ chevauchements|selectattr('gravite','eq','Faible')|list|length }}
+      </div>
+      <div class="kpi-label">Faibles (&lt; 10 %)</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Carte Leaflet -->
+  <div class="col-md-7">
+    <div class="section-card">
+      <h5><i class="bi bi-map me-2"></i>Carte des parcelles et chevauchements</h5>
+      <div id="map"></div>
+      <div class="mt-2 d-flex gap-3 small text-muted">
+        <span><span class="badge" style="background:#27ae60">■</span> Parcelle normale</span>
+        <span><span class="badge bg-danger">■</span> Critique</span>
+        <span><span class="badge bg-warning text-dark">■</span> Modéré</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tableau -->
+  <div class="col-md-5">
+    <div class="section-card">
+      <h5><i class="bi bi-table me-2"></i>Liste des conflits</h5>
+      {% if chevauchements %}
+      <div style="max-height:480px;overflow-y:auto">
+        {% for c in chevauchements %}
+        <div class="card mb-2 border-0 shadow-sm
+            {% if c.gravite == 'Critique' %}border-start border-danger border-3
+            {% elif c.gravite == 'Modéré' %}border-start border-warning border-3
+            {% else %}border-start border-secondary border-3{% endif %}">
+          <div class="card-body py-2 px-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="badge
+                {% if c.gravite == 'Critique' %}badge-critique
+                {% elif c.gravite == 'Modéré' %}badge-modere
+                {% else %}badge-faible{% endif %}">
+                {{ c.gravite }}
+              </span>
+              <small class="text-muted">{{ c.nom_commune }}</small>
+            </div>
+            <div class="mt-1">
+              <code class="small text-primary">{{ c.num_p1 }}</code>
+              <i class="bi bi-intersect mx-1 text-danger"></i>
+              <code class="small text-primary">{{ c.num_p2 }}</code>
+            </div>
+            <div class="text-muted small mt-1">
+              Intersection : <strong>{{ "%.2f"|format(c.superficie_intersection) }} m²</strong>
+              · P1 : {{ "%.1f"|format(c.pourcentage_p1) }}%
+              · P2 : {{ "%.1f"|format(c.pourcentage_p2) }}%
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-success text-center py-4">
+        <i class="bi bi-check-circle fs-2 d-block mb-2"></i>
+        Aucun chevauchement détecté.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Note technique -->
+<div class="alert alert-info mt-4 small">
+  <i class="bi bi-info-circle me-2"></i>
+  <strong>Méthode :</strong> Les géométries WKT sont extraites du graphe RDF via SPARQL,
+  puis intersectées avec <strong>Shapely</strong>. Les chevauchements confirmés sont
+  réinjectés dans le graphe comme triplets <code>geo:sfOverlaps</code> (GeoSPARQL).
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const carteData    = {{ carte_data|safe }};
+const parcellesData = {{ parcelles_data|safe }};
+
+// Initialisation de la carte Leaflet centrée sur le Burundi
+const map = L.map('map').setView([-3.4, 29.9], 8);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap'
+}).addTo(map);
+
+// Toutes les parcelles en vert léger
+parcellesData.forEach(p => {
+  if (!p.wkt) return;
+  try {
+    const coords = p.wkt.match(/[-\d.]+\s+[-\d.]+/g)
+      .map(s => { const [x, y] = s.split(' '); return [+y, +x]; });
+    L.polygon(coords, {
+      color: '#27ae60', weight: 1.5,
+      fillColor: '#2ecc71', fillOpacity: 0.2
+    }).bindTooltip(`${p.num} (${p.commune})`).addTo(map);
+  } catch(e) {}
+});
+
+// Chevauchements surlignés
+const couleurs = { Critique: '#e74c3c', 'Modéré': '#f39c12', Faible: '#f1c40f' };
+carteData.forEach(c => {
+  if (!c.wkt) return;
+  try {
+    const coords = c.wkt.match(/[-\d.]+\s+[-\d.]+/g)
+      .map(s => { const [x, y] = s.split(' '); return [+y, +x]; });
+    const coul = couleurs[c.gravite] || '#e74c3c';
+    L.polygon(coords, {
+      color: coul, weight: 3,
+      fillColor: coul, fillOpacity: 0.5
+    }).bindPopup(
+      `<b>${c.gravite}</b><br>${c.num_p1} ↔ ${c.num_p2}<br>` +
+      `${c.surface.toFixed(2)} m² | P1: ${c.pct_p1.toFixed(1)}% P2: ${c.pct_p2.toFixed(1)}%`
+    ).addTo(map);
+  } catch(e) {}
+});
+</script>
+{% endblock %}

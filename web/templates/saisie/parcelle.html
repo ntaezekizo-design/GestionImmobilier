@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}Nouvelle parcelle{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('saisie') }}">Saisie</a></li>
+      <li class="breadcrumb-item active">Nouvelle parcelle</li>
+    </ol>
+  </nav>
+  <a href="{{ url_for('parcelles') }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-list me-1"></i>Voir toutes les parcelles
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-7">
+    <div class="section-card">
+      <h5><i class="bi bi-grid-3x3-gap me-2 text-primary"></i>Enregistrement d'une parcelle</h5>
+      <p class="text-muted small mb-4">
+        Les champs marqués <span class="text-danger">*</span> sont obligatoires.
+        Modèle LADM : <strong>LA_SpatialUnit / geo:Feature</strong>.
+      </p>
+
+      {% if erreurs %}
+      <div class="alert alert-danger">
+        <i class="bi bi-exclamation-triangle me-2"></i><strong>Erreurs :</strong>
+        <ul class="mb-0 mt-1">{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+      {% endif %}
+
+      <form method="POST" novalidate>
+        <!-- Numéro -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            Numéro de parcelle <span class="text-danger">*</span>
+          </label>
+          <input name="numero" type="text" class="form-control"
+                 placeholder="ex: BJM-026-2026"
+                 value="{{ form.numero if form else '' }}" required>
+          <div class="form-text">Format : CODE_COMMUNE-NNN-AAAA</div>
+        </div>
+
+        <!-- Usage -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            Usage <span class="text-danger">*</span>
+          </label>
+          <select name="usage" class="form-select" required>
+            <option value="">— Sélectionner —</option>
+            {% for u in usages %}
+            <option value="{{ u }}"
+              {% if form and form.usage == u %}selected{% endif %}>{{ u }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Superficie -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            Superficie (m²) <span class="text-danger">*</span>
+          </label>
+          <input name="superficie" type="number" min="1" step="0.01"
+                 class="form-control"
+                 value="{{ form.superficie if form else '' }}"
+                 placeholder="ex: 450" required>
+        </div>
+
+        <!-- Commune -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            Commune <span class="text-danger">*</span>
+          </label>
+          <select name="commune" class="form-select" required>
+            <option value="">— Sélectionner —</option>
+            {% set current_prov = '' %}
+            {% for cid, cnom, prov in communes %}
+              {% if prov != current_prov %}
+                {% if current_prov != '' %}</optgroup>{% endif %}
+                <optgroup label="Province {{ prov }}">
+                {% set current_prov = prov %}
+              {% endif %}
+              <option value="{{ cid }}"
+                {% if form and form.commune == cid %}selected{% endif %}>
+                {{ cnom }}
+              </option>
+            {% endfor %}
+            {% if communes %}</optgroup>{% endif %}
+          </select>
+        </div>
+
+        <!-- Géométrie WKT (optionnelle) -->
+        <div class="mb-4">
+          <label class="form-label fw-semibold">
+            Géométrie WKT <span class="text-muted">(optionnel)</span>
+          </label>
+          <textarea name="wkt" class="sparql-editor w-100" rows="4"
+                    placeholder="POLYGON((29.361 -3.382, 29.363 -3.382, 29.363 -3.384, 29.361 -3.384, 29.361 -3.382))">{{ form.wkt if form else '' }}</textarea>
+          <div class="form-text">
+            Format WKT en EPSG:4326 (lon lat). Dessinez sur la carte ci-contre ou saisissez manuellement.
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="bi bi-save me-1"></i>Enregistrer la parcelle
+          </button>
+          <a href="{{ url_for('saisie') }}" class="btn btn-outline-secondary">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Carte de dessin -->
+  <div class="col-md-5">
+    <div class="section-card">
+      <h5><i class="bi bi-map me-2"></i>Dessiner la géométrie</h5>
+      <div id="mapDraw" style="height:420px;border-radius:8px"></div>
+      <small class="text-muted d-block mt-2">
+        Cliquez sur la carte pour placer les sommets du polygone.
+        Double-cliquez pour fermer.
+      </small>
+      <button class="btn btn-sm btn-outline-danger mt-2" onclick="clearPolygon()">
+        <i class="bi bi-trash me-1"></i>Effacer
+      </button>
+    </div>
+
+    <!-- Info LADM -->
+    <div class="alert alert-info mt-3 small">
+      <i class="bi bi-info-circle me-2"></i>
+      <strong>LADM LA_SpatialUnit :</strong> la géométrie sera stockée
+      comme triplet <code>geo:asWKT</code> avec le type
+      <code>geo:wktLiteral</code> (GeoSPARQL 1.1).
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Carte centrée sur le Burundi
+const map = L.map('mapDraw').setView([-3.5, 29.9], 8);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {attribution:'© OpenStreetMap'}).addTo(map);
+
+let points = [];
+let polygon = null;
+let markers = [];
+
+map.on('click', function(e) {
+  points.push([e.latlng.lng, e.latlng.lat]);
+  const m = L.circleMarker([e.latlng.lat, e.latlng.lng],
+    {radius:5, color:'#0d6efd', fillOpacity:1}).addTo(map);
+  markers.push(m);
+  updatePolygon();
+});
+
+map.on('dblclick', function(e) {
+  if (points.length >= 3) finalizePolygon();
+});
+
+function updatePolygon() {
+  if (polygon) map.removeLayer(polygon);
+  if (points.length >= 2) {
+    const latlngs = points.map(p => [p[1], p[0]]);
+    polygon = L.polygon(latlngs, {color:'#0d6efd', fillOpacity:0.3}).addTo(map);
+  }
+  updateWKT();
+}
+
+function finalizePolygon() {
+  if (points.length < 3) return;
+  // Fermer le polygone
+  const closed = [...points, points[0]];
+  const wkt = 'POLYGON((' + closed.map(p => p[0] + ' ' + p[1]).join(', ') + '))';
+  document.querySelector('[name=wkt]').value = wkt;
+}
+
+function updateWKT() {
+  if (points.length < 3) return;
+  finalizePolygon();
+}
+
+function clearPolygon() {
+  points = [];
+  markers.forEach(m => map.removeLayer(m));
+  markers = [];
+  if (polygon) { map.removeLayer(polygon); polygon = null; }
+  document.querySelector('[name=wkt]').value = '';
+}
+</script>
+{% endblock %}

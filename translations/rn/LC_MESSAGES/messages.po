@@ -1,0 +1,272 @@
+# Kirundi translations for SIG Cadastral Burundi
+# Copyright (C) 2026 ENS EZE
+# This file is distributed under the same license as the SIG Cadastral package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: SIG Cadastral Burundi 1.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 14:00+0200\n"
+"PO-Revision-Date: 2026-12-04 14:00+0200\n"
+"Last-Translator: Burundi Translator\n"
+"Language-Team: Kirundi\n"
+"Language: rn\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: web/templates/base.html:1
+msgid "Dashboard"
+msgstr "Dashiboari y'Amakuru"
+
+msgid "Parcelles"
+msgstr "Ibibugu"
+
+msgid "Titres Fonciers"
+msgstr "Inyandiko z'Umwinanzi"
+
+msgid "Propriétaires"
+msgstr "Abamwinanzi"
+
+msgid "Graphes"
+msgstr "Igifuzo cy'Ubwiyunge"
+
+msgid "Analyse GNN"
+msgstr "Iseseka ry'Ubwiyunge"
+
+msgid "Connaissance"
+msgstr "Igifuzo c'Ubwiyunge"
+
+msgid "Validation"
+msgstr "Kugenzura SHACL"
+
+msgid "Fraudes"
+msgstr "Ubuvuzi Bubakwe"
+
+msgid "Saisie"
+msgstr "Kugeneza Amakuru"
+
+msgid "Rapports"
+msgstr "Raporo"
+
+msgid "Paramètres"
+msgstr "Amahitamo"
+
+msgid "Déconnexion"
+msgstr "Gusohoka"
+
+msgid "Accueil"
+msgstr "Urugo"
+
+msgid "À Propos"
+msgstr "Kubyerekeye"
+
+msgid "Aide"
+msgstr "Ubwiyunge"
+
+msgid "Retour"
+msgstr "Kugaruka"
+
+msgid "Enregistrer"
+msgstr "Kubika"
+
+msgid "Annuler"
+msgstr "Kubuza"
+
+msgid "Supprimer"
+msgstr "Kusunika"
+
+msgid "Modifier"
+msgstr "Guhindura"
+
+msgid "Ajouter"
+msgstr "Kwiyongereza"
+
+msgid "Chercher"
+msgstr "Kubona"
+
+msgid "Chargement..."
+msgstr "Kugereka..."
+
+msgid "Erreur"
+msgstr "Ikosa"
+
+msgid "Succès"
+msgstr "Ibyakuwe"
+
+msgid "Avertissement"
+msgstr "Izasigira"
+
+msgid "Information"
+msgstr "Amakuru"
+
+msgid "Oui"
+msgstr "Ego"
+
+msgid "Non"
+msgstr "Oya"
+
+msgid "OK"
+msgstr "Yego"
+
+msgid "Parcelle"
+msgstr "Igihugu"
+
+msgid "Titre Foncier"
+msgstr "Inyandiko y'Umwinanzi"
+
+msgid "Propriétaire"
+msgstr "Umwinanzi"
+
+msgid "Commune"
+msgstr "Komini"
+
+msgid "Province"
+msgstr "Intara"
+
+msgid "Superficie"
+msgstr "Ubunini bw'Igihugu"
+
+msgid "Valeur"
+msgstr "Agaciro"
+
+msgid "Date"
+msgstr "Itariki"
+
+msgid "Statut"
+msgstr "Uko Ari"
+
+msgid "Actif"
+msgstr "Irimo Gukora"
+
+msgid "Inactif"
+msgstr "Itakira Gukora"
+
+msgid "Langue"
+msgstr "Ururimi"
+
+msgid "Thème"
+msgstr "Imiterere"
+
+msgid "Clair"
+msgstr "Imiterere Nzuri"
+
+msgid "Sombre"
+msgstr "Imiterere Myumvu"
+
+msgid "Bienvenue au SIG Cadastral Burundi"
+msgstr "Murakaza neza ku Sisitemu y'Amakuru y'Ibibugu bya Burundi"
+
+msgid "Système d'Information Géographique - Gestion des Terres"
+msgstr "Sisitemu y'Amakuru y'Ibibugu - Gucunga Ibibugu"
+
+msgid "Aucune donnée disponible"
+msgstr "Nta makuru atarafashijwe"
+
+msgid "Chargement en cours..."
+msgstr "Kugereka mu gihe..."
+
+msgid "Une erreur s'est produite"
+msgstr "Ikosa ryabaye"
+
+msgid "Réessayer"
+msgstr "Kugerageza Rundi"
+msgid "Agricole"
+msgstr ""
+msgid "Commercial"
+msgstr ""
+msgid "Industriel"
+msgstr ""
+msgid "Mixte"
+msgstr ""
+msgid "Résidentiel"
+msgstr ""
+msgid "Suspendu"
+msgstr ""
+msgid "Transféré"
+msgstr ""
+msgid "rdflib"
+msgstr ""
+msgid "Actualiser"
+msgstr ""
+msgid "Analyse"
+msgstr ""
+msgid "Chevauchements"
+msgstr ""
+msgid "Connaissances & IA"
+msgstr ""
+msgid "Détection IA"
+msgstr ""
+msgid "Explorateur SPARQL"
+msgstr ""
+msgid "Friday"
+msgstr ""
+msgid "Galerie des graphes"
+msgstr ""
+msgid "Graphe RDF"
+msgstr ""
+msgid "Graphes NetworkX"
+msgstr ""
+msgid "Graphes statistiques"
+msgstr ""
+msgid "Indicateurs"
+msgstr ""
+msgid "Menu"
+msgstr ""
+msgid "Monday"
+msgstr ""
+msgid "Navigation"
+msgstr ""
+msgid "Ontologie LADM"
+msgstr ""
+msgid "Portail RDF/OWL"
+msgstr ""
+msgid "Prix mutations"
+msgstr ""
+msgid "Radar risques"
+msgstr ""
+msgid "Registre foncier"
+msgstr ""
+msgid "Réseau propriété"
+msgstr ""
+msgid "SPARQL → Graphe"
+msgstr ""
+msgid "Saisie de données"
+msgstr ""
+msgid "Saturday"
+msgstr ""
+msgid "Statistiques graphe"
+msgstr ""
+msgid "Sunday"
+msgstr ""
+msgid "Système de Digitalisation"
+msgstr ""
+msgid "Système de Gestion Foncière et Cadastrale"
+msgstr ""
+msgid "Tableau de bord"
+msgstr ""
+msgid "Taux de titrement"
+msgstr ""
+msgid "Thursday"
+msgstr ""
+msgid "Timeline PROV-O"
+msgstr ""
+msgid "Tuesday"
+msgstr ""
+msgid "Usages parcelles"
+msgstr ""
+msgid "Valeur foncière"
+msgstr ""
+msgid "Validation SHACL"
+msgstr ""
+msgid "Visualisations"
+msgstr ""
+msgid "Wednesday"
+msgstr ""
+msgid "triplets"
+msgstr ""
+msgid "Éditeur de graphes"
+msgstr ""
+msgid "Évolution mutations"
+msgstr ""

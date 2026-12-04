@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Valeur foncière{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('graphes') }}">Graphes</a></li>
+      <li class="breadcrumb-item active">Valeur foncière</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="kpi-card border-start border-4 border-primary">
+      <div class="kpi-val text-primary">{{ "%.0f"|format(valeur_totale / 1000000) }}M Fbu</div>
+      <div class="kpi-label">Valeur foncière totale</div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="kpi-card border-start border-4 border-info">
+      <div class="kpi-val text-info">{{ "%.1f"|format(valeur_moyenne / 1000000) }}M Fbu</div>
+      <div class="kpi-label">Valeur moyenne par titre</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-7">
+    <div class="section-card">
+      <h5><i class="bi bi-bar-chart me-2"></i>Valeur totale par commune (M Fbu)</h5>
+      <canvas id="chartBarre" height="300"></canvas>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="section-card">
+      <h5><i class="bi bi-pie-chart-fill me-2"></i>Répartition (donut)</h5>
+      <canvas id="chartDonut" height="260"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-12">
+    <div class="section-card">
+      <h5><i class="bi bi-graph-up me-2"></i>Valeur par parcelle (M Fbu / parcelle)</h5>
+      <canvas id="chartParParcelle" height="160"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const D = {{ data|safe }};
+
+new Chart(document.getElementById('chartBarre'), {
+  type: 'bar',
+  data: {
+    labels: D.noms,
+    datasets: [{
+      label: 'Valeur (M Fbu)',
+      data: D.vals_m,
+      backgroundColor: D.couleurs,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.raw.toFixed(2)} M Fbu` }}
+    },
+    scales: { y: { beginAtZero: true, title: { display: true, text: 'Millions Fbu' }}}
+  }
+});
+
+new Chart(document.getElementById('chartDonut'), {
+  type: 'doughnut',
+  data: {
+    labels: D.noms,
+    datasets: [{ data: D.vals_m, backgroundColor: D.couleurs }]
+  },
+  options: {
+    plugins: {
+      legend: { position: 'bottom' },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.raw.toFixed(2)} M Fbu (${ctx.label})` }}
+    }
+  }
+});
+
+new Chart(document.getElementById('chartParParcelle'), {
+  type: 'bar',
+  data: {
+    labels: D.noms,
+    datasets: [{
+      label: 'Valeur / parcelle (M Fbu)',
+      data: D.vals_par_parc,
+      backgroundColor: '#6610f2',
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false }},
+    scales: { y: { beginAtZero: true }}
+  }
+});
+</script>
+{% endblock %}

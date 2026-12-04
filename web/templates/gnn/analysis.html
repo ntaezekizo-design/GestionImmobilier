@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Analyse GNN Complète{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="ph-role"><i class="bi bi-graph-up"></i> ANALYSE GNN COMPLÈTE</div>
+  <h1>Graph Neural Network Analysis</h1>
+  <p class="ph-sub">Analyse intelligente du graphe de connaissances LADM/ISO 19152</p>
+</div>
+
+{% if erreur %}
+<div class="alert alert-danger d-flex gap-2 align-items-center">
+  <i class="bi bi-exclamation-triangle-fill"></i>
+  <strong>Erreur :</strong> {{ erreur }}
+</div>
+{% else %}
+
+<!-- Statistiques globales -->
+<div class="kpi-row">
+  <div class="kpi-card">
+    <div class="kpi-ic" style="background:#eff6ff"><i class="bi bi-bezier2" style="color:#3b82f6"></i></div>
+    <div class="kpi-num" style="color:#1d4ed8">{{ statistics.num_nodes }}</div>
+    <div class="kpi-lbl">Nœuds</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-ic" style="background:#f0fdf4"><i class="bi bi-link-45deg" style="color:#22c55e"></i></div>
+    <div class="kpi-num" style="color:#15803d">{{ statistics.num_edges }}</div>
+    <div class="kpi-lbl">Arêtes</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-ic" style="background:#fdf4ff"><i class="bi bi-diagram-3" style="color:#a855f7"></i></div>
+    <div class="kpi-num" style="color:#7e22ce">{{ num_communities }}</div>
+    <div class="kpi-lbl">Communautés</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-ic" style="background:#fff7ed"><i class="bi bi-graph-up" style="color:#f97316"></i></div>
+    <div class="kpi-num" style="color:#c2410c">{{ "%.2f"|format(statistics.num_edges / (statistics.num_nodes or 1)) }}</div>
+    <div class="kpi-lbl">Densité moyenne</div>
+  </div>
+</div>
+
+<!-- Nœuds centraux (PageRank) -->
+<div class="sc">
+  <div class="sc-head">
+    <span><i class="bi bi-graph-up"></i> Nœuds centraux (PageRank)</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table-cadastre">
+      <thead>
+        <tr>
+          <th>Nœud</th>
+          <th class="text-end">PageRank</th>
+          <th class="text-end">Importance</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for node, score in top_central_nodes %}
+        <tr>
+          <td style="font-size:.73rem;word-break:break-all">{{ node[:60] }}...</td>
+          <td class="text-end">{{ "%.4f"|format(score) }}</td>
+          <td class="text-end">
+            <div class="taux-bar" style="width:60px">
+              <div class="taux-fill bg-primary" style="width:{{ (score*100)|int }}%"></div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Distribution de types -->
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="sc">
+      <div class="sc-head">
+        <span><i class="bi bi-pie-chart-fill"></i> Distribution des types RDF</span>
+      </div>
+      <div class="sc-body">
+        <canvas id="chartTypes" height="180"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prédictions de liens -->
+  <div class="col-lg-6">
+    <div class="sc">
+      <div class="sc-head">
+        <span><i class="bi bi-search"></i> Prédictions de liens (Top 5)</span>
+      </div>
+      <div style="padding: 12px 14px; font-size: .75rem">
+        {% for s, t, score in link_predictions[:5] %}
+        <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+          <span style="word-break:break-all;max-width:60%">{{ s[:30] }} → {{ t[:30] }}</span>
+          <span class="badge" style="background:#3b82f6;color:#fff">{{ "%.2f"|format(score) }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Anomalies -->
+<div class="sc">
+  <div class="sc-head">
+    <span><i class="bi bi-exclamation-triangle"></i> Anomalies détectées</span>
+  </div>
+  <div style="padding: 12px 14px; font-size: .75rem">
+    <div class="d-flex justify-content-around text-center">
+      <div>
+        <div class="fs-5 fw-bold" style="color:#ef4444">{{ anomalies.isolated_nodes|length }}</div>
+        <div class="text-muted">Nœuds isolés</div>
+      </div>
+      <div>
+        <div class="fs-5 fw-bold" style="color:#f97316">{{ anomalies.high_degree_nodes|length }}</div>
+        <div class="text-muted">Nœuds suspects</div>
+      </div>
+      <div>
+        <div class="fs-5 fw-bold" style="color:#eab308">{{ anomalies.cycles|length }}</div>
+        <div class="text-muted">Cycles/Chevauchements</div>
+      </div>
+    </div>
+    {% if anomalies.high_degree_nodes %}
+    <div class="mt-2 p-2 rounded" style="background:#fff7ed;border-left:3px solid #f97316">
+      <strong style="font-size:.73rem">Nœuds à haut degré (suspects) :</strong>
+      <div style="font-size:.70rem;margin-top:4px">
+        {% for node_data in anomalies.high_degree_nodes[:3] %}
+        <div>{{ node_data.node[:50] }} (z-score: {{ "%.1f"|format(node_data.z_score) }})</div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="section-card">
+  <h5><i class="bi bi-info-circle"></i> Interprétation</h5>
+  <div style="padding: 12px 14px; font-size: .76rem; color: #555; line-height: 1.6">
+    <ul style="margin: 0; padding-left: 18px">
+      <li><strong>Nœuds centraux</strong> : entités les plus importantes du réseau (ex: propriétés emblématiques)</li>
+      <li><strong>Communautés</strong> : groupes de parcelles/titres liés (voisinage cadastral)</li>
+      <li><strong>Prédictions de liens</strong> : relations possibles à vérifier (ex: propriétaires liés)</li>
+      <li><strong>Anomalies</strong> : signaux d'alerte pour fraudes, chevauchements ou erreurs</li>
+    </ul>
+  </div>
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const TYPES = {{ type_distribution|tojson }};
+const type_labels = Object.keys(TYPES).slice(0, 8);
+const type_values = Object.values(TYPES).slice(0, 8);
+const colors = ['#3b82f6','#22c55e','#f97316','#a855f7','#ef4444','#0ea5e9','#14b8a6','#eab308'];
+
+new Chart(document.getElementById('chartTypes'), {
+  type: 'doughnut',
+  data: {
+    labels: type_labels.map(t => t.split('/')[-1]),
+    datasets: [{ data: type_values, backgroundColor: colors, hoverOffset: 4, borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: {
+    cutout: '65%',
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 9 }, boxWidth: 9, padding: 7 } }
+    }
+  }
+});
+</script>
+{% endblock %}

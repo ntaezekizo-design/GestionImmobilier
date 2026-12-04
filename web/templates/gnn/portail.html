@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Analyse GNN — Graph Neural Networks{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="ph-role">
+    <i class="bi bi-cpu"></i>
+    ANALYSE INTELLIGENTE — GNN
+  </div>
+  <h1>Graph Neural Networks</h1>
+  <p class="ph-sub">
+    Analyse de graphes de connaissances · Détection d'anomalies · W3C · ISO 19152
+  </p>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi-card">
+    <div class="kpi-ic" style="background:#eff6ff"><i class="bi bi-diagram-3-fill" style="color:#3b82f6"></i></div>
+    <div class="kpi-num" style="color:#1d4ed8">GNN</div>
+    <div class="kpi-lbl">Graph Neural Networks</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-ic" style="background:#f0fdf4"><i class="bi bi-search" style="color:#22c55e"></i></div>
+    <div class="kpi-num" style="color:#15803d">Link</div>
+    <div class="kpi-lbl">Link Prediction</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-ic" style="background:#fdf4ff"><i class="bi bi-bezier2" style="color:#a855f7"></i></div>
+    <div class="kpi-num" style="color:#7e22ce">Embedding</div>
+    <div class="kpi-lbl">Node Embedding</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-ic" style="background:#fff7ed"><i class="bi bi-exclamation-triangle" style="color:#f97316"></i></div>
+    <div class="kpi-num" style="color:#c2410c">Anomaly</div>
+    <div class="kpi-lbl">Anomaly Detection</div>
+  </div>
+</div>
+
+<div class="sc mb-4">
+  <div class="sc-head">
+    <span><i class="bi bi-lightning-charge-fill"></i> Actions rapides</span>
+  </div>
+  <div class="sc-body">
+    <div class="row g-2">
+      <div class="col-md-3 col-6">
+        <a href="{{ url_for('gnn_analysis') }}" class="qa">
+          <div class="qa-ic" style="background:#eff6ff"><i class="bi bi-graph-up" style="color:#3b82f6"></i></div>
+          <div><div class="qa-t">Analyse complète</div><div class="qa-s">Toutes les métriques GNN</div></div>
+        </a>
+      </div>
+      <div class="col-md-3 col-6">
+        <a href="#" onclick="analyzeCentrality()" class="qa">
+          <div class="qa-ic" style="background:#f0fdf4"><i class="bi bi-bezier2" style="color:#22c55e"></i></div>
+          <div><div class="qa-t">Centralité</div><div class="qa-s">PageRank • Betweenness</div></div>
+        </a>
+      </div>
+      <div class="col-md-3 col-6">
+        <a href="#" onclick="detectCommunities()" class="qa">
+          <div class="qa-ic" style="background:#fdf4ff"><i class="bi bi-diagram-3" style="color:#a855f7"></i></div>
+          <div><div class="qa-t">Communautés</div><div class="qa-s">Détection Louvain</div></div>
+        </a>
+      </div>
+      <div class="col-md-3 col-6">
+        <a href="#" onclick="detectAnomalies()" class="qa">
+          <div class="qa-ic" style="background:#fff7ed"><i class="bi bi-shield-exclamation" style="color:#f97316"></i></div>
+          <div><div class="qa-t">Fraudes</div><div class="qa-s">Nœuds suspects</div></div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-card">
+  <h5><i class="bi bi-info-circle me-2"></i>À propos de GNN</h5>
+  <div style="padding: 12px 14px; font-size: .78rem; color: #555; line-height: 1.8">
+    <p>
+      Les <strong>Graph Neural Networks (GNN)</strong> utilisent l'apprentissage profond pour analyser les graphes de connaissances.
+      Cette application implémente des techniques GNN pour :
+    </p>
+    <ul style="margin: 8px 0; padding-left: 20px">
+      <li><strong>Centralité</strong> : identifier les nœuds importants (PageRank, Betweenness)</li>
+      <li><strong>Communautés</strong> : détecter les groupes de nœuds liés (Louvain)</li>
+      <li><strong>Prédiction</strong> : prédire les liens manquants (Link Prediction)</li>
+      <li><strong>Classification</strong> : classifier les nœuds par type (Node Classification)</li>
+      <li><strong>Anomalies</strong> : détecter les fraudes cadastrales et chevauchements</li>
+      <li><strong>Embeddings</strong> : générer des représentations vectorielles (Node2Vec)</li>
+    </ul>
+    <p style="margin-top: 8px; color: #666; font-size: .73rem">
+      <strong>Conformité :</strong> W3C (RDF/OWL) • ISO 19152 (LADM) • GeoSPARQL • PROV-O • SHACL
+    </p>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function analyzeCentrality() {
+  const res = await fetch('/api/gnn/centrality', { method: 'POST' });
+  const data = await res.json();
+  alert(`Analyse centralité:\nTop 10 nœuds importants\n\n${JSON.stringify(data.top_nodes.slice(0, 5), null, 2)}`);
+}
+
+async function detectCommunities() {
+  const res = await fetch('/api/gnn/communities', { method: 'POST' });
+  const data = await res.json();
+  alert(`Détection communautés:\n${data.num_communities} communautés détectées`);
+}
+
+async function detectAnomalies() {
+  const res = await fetch('/api/gnn/anomalies', { method: 'POST' });
+  const data = await res.json();
+  alert(`Anomalies détectées:\n- Nœuds isolés: ${data.isolated_nodes.length}\n- Nœuds suspects: ${data.high_degree_nodes.length}\n- Cycles: ${data.num_cycles}`);
+}
+</script>
+{% endblock %}

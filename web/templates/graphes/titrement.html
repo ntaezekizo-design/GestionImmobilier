@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Taux de titrement{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('graphes') }}">Graphes</a></li>
+      <li class="breadcrumb-item active">Taux de titrement</li>
+    </ol>
+  </nav>
+</div>
+
+<!-- KPI -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="kpi-card border-start border-4
+        {% if taux_global >= 80 %}border-success{% elif taux_global >= 50 %}border-warning{% else %}border-danger{% endif %}">
+      <div class="kpi-val {% if taux_global >= 80 %}text-success{% elif taux_global >= 50 %}text-warning{% else %}text-danger{% endif %}">
+        {{ "%.1f"|format(taux_global) }}%
+      </div>
+      <div class="kpi-label">Taux global de titrement</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card border-start border-4 border-danger">
+      <div class="kpi-val text-danger">{{ nb_sans_titre }}</div>
+      <div class="kpi-label">Parcelles sans titre</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card border-start border-4 border-primary">
+      <div class="kpi-val text-primary">{{ nb_total }}</div>
+      <div class="kpi-label">Total parcelles cadastrées</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Graphe principal -->
+  <div class="col-md-8">
+    <div class="section-card">
+      <h5><i class="bi bi-bar-chart-steps me-2"></i>Taux de titrement par commune (%)</h5>
+      <canvas id="chartTaux" height="380"></canvas>
+    </div>
+  </div>
+  <!-- Légende + interprétation -->
+  <div class="col-md-4">
+    <div class="section-card mb-3">
+      <h6 class="text-muted">Seuils de risque</h6>
+      <div class="d-flex flex-column gap-2 mt-2">
+        <div class="d-flex align-items-center gap-2">
+          <div style="width:16px;height:16px;border-radius:3px;background:#198754"></div>
+          <span class="small">≥ 80% — Satisfaisant</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <div style="width:16px;height:16px;border-radius:3px;background:#ffc107"></div>
+          <span class="small">50–79% — Modéré</span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <div style="width:16px;height:16px;border-radius:3px;background:#dc3545"></div>
+          <span class="small">&lt; 50% — Risque élevé</span>
+        </div>
+      </div>
+    </div>
+    <div class="section-card">
+      <h6 class="text-muted mb-3">Détail par commune</h6>
+      <div id="tableDetail" class="table-responsive" style="max-height:320px;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Graphe comparatif titrées vs sans titre -->
+<div class="row g-4 mt-1">
+  <div class="col-md-6">
+    <div class="section-card">
+      <h5><i class="bi bi-layers me-2"></i>Parcelles titrées vs sans titre</h5>
+      <canvas id="chartStacked" height="260"></canvas>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="section-card">
+      <h5><i class="bi bi-pie-chart me-2"></i>Répartition globale</h5>
+      <canvas id="chartDonut" height="260"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const D = {{ data|safe }};
+
+// 1. Barres taux de titrement
+new Chart(document.getElementById('chartTaux'), {
+  type: 'bar',
+  data: {
+    labels: D.noms,
+    datasets: [{
+      label: 'Taux de titrement (%)',
+      data: D.taux,
+      backgroundColor: D.couleurs,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.raw.toFixed(1)}% — ${D.titrées[ctx.dataIndex]}/${D.total[ctx.dataIndex]} parcelles`
+        }
+      }
+    },
+    scales: {
+      x: { beginAtZero: true, max: 100,
+           title: { display: true, text: 'Taux (%)' }},
+    }
+  }
+});
+
+// 2. Stacked barres titrées vs sans titre
+new Chart(document.getElementById('chartStacked'), {
+  type: 'bar',
+  data: {
+    labels: D.noms,
+    datasets: [
+      { label: 'Titrées',    data: D.titrées,
+        backgroundColor: '#198754', borderRadius: 4 },
+      { label: 'Sans titre', data: D.total.map((t,i) => t - D.titrées[i]),
+        backgroundColor: '#dc3545', borderRadius: 4 },
+    ]
+  },
+  options: {
+    scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true }},
+    plugins: { legend: { position: 'bottom' }}
+  }
+});
+
+// 3. Donut global
+const totalTitrees  = D.titrées.reduce((a,b) => a+b, 0);
+const totalSansTitre = D.total.reduce((a,b) => a+b, 0) - totalTitrees;
+new Chart(document.getElementById('chartDonut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Parcelles titrées', 'Sans titre'],
+    datasets: [{ data: [totalTitrees, totalSansTitre],
+      backgroundColor: ['#198754','#dc3545'] }]
+  },
+  options: { plugins: { legend: { position: 'bottom' }}}
+});
+
+// Tableau détail
+const tbl = document.getElementById('tableDetail');
+let html = '<table class="table table-sm table-hover mb-0"><thead><tr><th>Commune</th><th class="text-end">Taux</th><th class="text-end">N</th></tr></thead><tbody>';
+D.noms.slice().reverse().forEach((n,i) => {
+  const idx = D.noms.length - 1 - i;
+  const t = D.taux[idx];
+  const cl = t >= 80 ? 'text-success' : t >= 50 ? 'text-warning' : 'text-danger';
+  html += `<tr><td class="small">${n}</td><td class="text-end small ${cl}"><b>${t.toFixed(1)}%</b></td><td class="text-end small">${D.titrées[idx]}/${D.total[idx]}</td></tr>`;
+});
+html += '</tbody></table>';
+tbl.innerHTML = html;
+</script>
+{% endblock %}

@@ -1,0 +1,114 @@
+﻿{% extends "base.html" %}
+{% block title %}Propriétaires{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-people me-2"></i>Propriétaires fonciers</h1>
+  <p>Parties prenantes du registre foncier – LADM (LA_Party) · Données RGPD sensibles</p>
+</div>
+
+<div class="alert alert-warning d-flex align-items-center mb-4">
+  <i class="bi bi-shield-lock me-2 fs-5"></i>
+  <span><strong>Données personnelles sensibles (RGPD) :</strong>
+    CIN, téléphone, adresse et date de naissance sont protégés.
+    Accès restreint aux agents habilités.</span>
+</div>
+
+<div class="section-card mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <input type="text" id="searchProprio" class="form-control form-control-sm"
+             placeholder="Nom, CIN…" oninput="filterProprios()">
+    </div>
+    <div class="col-md-2">
+      <select id="filterType" class="form-select form-select-sm" onchange="filterProprios()">
+        <option value="">Tous types</option>
+        <option value="Personne physique">Personne physique</option>
+        <option value="Personne morale">Personne morale</option>
+      </select>
+    </div>
+    <div class="col-auto d-flex gap-2">
+      <span class="badge bg-secondary" id="countProprios">{{ proprietaires|length }} propriétaires</span>
+      <!-- Export dropdown -->
+      <div class="dropdown">
+        <button class="btn btn-sm btn-outline-success dropdown-toggle" type="button" data-bs-toggle="dropdown" title="Exporter les propriétaires">
+          <i class="bi bi-download me-1"></i><span class="d-none d-md-inline">Export</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="{{ url_for('export.export_excel_proprietaires') }}"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Excel</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3" id="gridProprios">
+  {% for p in proprietaires %}
+  <div class="col-md-4 proprio-card"
+       data-type="{{ p.type }}" data-search="{{ p.nom|lower }} {{ p.cin|lower }}">
+    <div class="card h-100 shadow-sm border-0">
+      <div class="card-body">
+        <div class="d-flex align-items-start gap-3">
+          <div class="rounded-circle bg-{{ 'primary' if p.type == 'Personne physique' else 'warning' }}
+                      text-white d-flex align-items-center justify-content-center"
+               style="width:48px;height:48px;font-size:1.3rem;flex-shrink:0">
+            <i class="bi bi-{{ 'person' if p.type == 'Personne physique' else 'building' }}"></i>
+          </div>
+          <div class="flex-grow-1 overflow-hidden">
+            <div class="fw-bold text-truncate" title="{{ p.nom }}">{{ p.nom }}</div>
+            <small class="text-muted">
+              <span class="badge bg-{{ 'primary' if p.type == 'Personne physique' else 'warning text-dark' }} me-1">
+                {{ p.type }}
+              </span>
+              <code>{{ p.id }}</code>
+            </small>
+          </div>
+        </div>
+        <hr class="my-2">
+        <div class="row g-1 small">
+          <div class="col-5 text-muted">CIN / RCCM</div>
+          <div class="col-7 fw-semibold text-truncate" title="{{ p.cin }}">
+            <i class="bi bi-lock-fill text-warning me-1" title="Donnée protégée"></i>
+            {{ p.cin[:8] }}…
+          </div>
+          {% if p.tel %}
+          <div class="col-5 text-muted">Téléphone</div>
+          <div class="col-7">{{ p.tel }}</div>
+          {% endif %}
+          {% if p.adresse %}
+          <div class="col-5 text-muted">Adresse</div>
+          <div class="col-7 text-truncate" title="{{ p.adresse }}">{{ p.adresse }}</div>
+          {% endif %}
+          <div class="col-5 text-muted">Titres</div>
+          <div class="col-7">
+            <span class="badge bg-success">{{ p.nbTitres|default('0') }}</span>
+          </div>
+          {% if p.valeur_fmt %}
+          <div class="col-5 text-muted">Valeur totale</div>
+          <div class="col-7 fw-semibold">{{ p.valeur_fmt }} Fbu</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function filterProprios() {
+  const q = document.getElementById('searchProprio').value.toLowerCase();
+  const t = document.getElementById('filterType').value;
+  let count = 0;
+  document.querySelectorAll('.proprio-card').forEach(el => {
+    const ok = (!q || el.dataset.search.includes(q))
+             && (!t || el.dataset.type === t);
+    el.style.display = ok ? '' : 'none';
+    if (ok) count++;
+  });
+  document.getElementById('countProprios').textContent = count + ' propriétaires';
+}
+</script>
+{% endblock %}
+

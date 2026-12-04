@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}{{ meta.titre }}{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb + nav -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('graphes_nx') }}">Graphes NX</a></li>
+      <li class="breadcrumb-item active">{{ meta.titre }}</li>
+    </ol>
+  </nav>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('graphe_nx_png', nom=nom) }}"
+       class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-download me-1"></i>Télécharger PNG
+    </a>
+    <a href="{{ url_for('graphes_nx') }}" class="btn btn-sm btn-outline-primary">
+      <i class="bi bi-grid me-1"></i>Tous les graphes
+    </a>
+  </div>
+</div>
+
+<!-- En-tête -->
+<div class="page-header mb-3">
+  <h1><i class="bi {{ meta.icone }} me-2"></i>{{ meta.titre }}</h1>
+  <p>{{ meta.desc }}</p>
+</div>
+
+{% if erreur %}
+<div class="alert alert-danger d-flex gap-2">
+  <i class="bi bi-exclamation-triangle-fill mt-1 flex-shrink-0"></i>
+  <div><strong>Erreur de génération :</strong> {{ erreur }}</div>
+</div>
+{% elif img %}
+
+<!-- Graphe principal -->
+<div class="section-card p-2">
+  <!-- Barre d'outils -->
+  <div class="d-flex justify-content-between align-items-center px-2 py-2 border-bottom mb-2">
+    <div class="d-flex gap-2">
+      <button class="btn btn-sm btn-outline-secondary" onclick="zoomIn()" title="Zoom +">
+        <i class="bi bi-zoom-in"></i>
+      </button>
+      <button class="btn btn-sm btn-outline-secondary" onclick="zoomOut()" title="Zoom -">
+        <i class="bi bi-zoom-out"></i>
+      </button>
+      <button class="btn btn-sm btn-outline-secondary" onclick="resetZoom()" title="Réinitialiser">
+        <i class="bi bi-arrows-angle-contract"></i>
+      </button>
+      <button class="btn btn-sm btn-outline-secondary" onclick="toggleFullscreen()" title="Plein écran">
+        <i class="bi bi-fullscreen"></i>
+      </button>
+    </div>
+    <div class="d-flex gap-2">
+      <!-- Autres graphes -->
+      {% for n, m in graphes.items() %}
+      {% if n != nom %}
+      <a href="{{ url_for('graphe_nx_view', nom=n) }}"
+         class="btn btn-sm btn-outline-{{ m.couleur }}" title="{{ m.titre }}">
+        <i class="bi {{ m.icone }}"></i>
+      </a>
+      {% endif %}
+      {% endfor %}
+      <a href="{{ url_for('graphe_nx_sparql') }}"
+         class="btn btn-sm btn-outline-secondary" title="Graphe SPARQL">
+        <i class="bi bi-terminal"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- Image du graphe -->
+  <div id="graphContainer" style="overflow:hidden;cursor:grab;background:#fafafa;
+                                   border-radius:8px;text-align:center;
+                                   min-height:500px">
+    <img id="graphImg"
+         src="data:image/png;base64,{{ img }}"
+         alt="{{ meta.titre }}"
+         style="max-width:100%;height:auto;transform-origin:center center;
+                transition:transform .2s ease;user-select:none"
+         draggable="false">
+  </div>
+</div>
+
+<!-- Légende couleurs -->
+<div class="section-card mt-3">
+  <h6 class="mb-3"><i class="bi bi-palette me-2"></i>Légende</h6>
+  <div class="d-flex flex-wrap gap-3">
+    {% for label, color in [
+      ('Parcelle','#4e79a7'),('TitreFoncier','#f28e2b'),
+      ('Propriétaire','#e15759'),('PersonneMorale','#b07aa1'),
+      ('Commune','#76b7b2'),('Province','#59a14f'),
+      ('Mutation','#edc948'),('ActeNotarié','#ff9da7'),
+      ('Droit','#9c755f'),('GeoNames','#bab0ac'),('Ontologie','#d37295'),
+    ] %}
+    <div class="d-flex align-items-center gap-2">
+      <div class="rounded-circle flex-shrink-0"
+           style="width:16px;height:16px;background:{{ color }};
+                  border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)"></div>
+      <span class="small">{{ label }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="mt-2 small text-muted">
+    <i class="bi bi-info-circle me-1"></i>
+    Généré avec <strong>NetworkX {{ '' }}</strong> et <strong>Matplotlib</strong>
+    — Layout force-directed (spring) —
+    Données : graphe RDF/OWL LADM ISO 19152
+  </div>
+</div>
+
+{% else %}
+<div class="section-card text-center py-5 text-muted">
+  <i class="bi bi-diagram-3 fs-1 d-block mb-3 opacity-25"></i>
+  <p>Aucune image générée.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let scale = 1;
+const img = document.getElementById('graphImg');
+
+function zoomIn()    { scale = Math.min(scale + 0.2, 4);   applyZoom(); }
+function zoomOut()   { scale = Math.max(scale - 0.2, 0.3); applyZoom(); }
+function resetZoom() { scale = 1; applyZoom(); }
+function applyZoom() {
+  if (img) img.style.transform = `scale(${scale})`;
+}
+
+// Zoom molette
+document.getElementById('graphContainer')?.addEventListener('wheel', e => {
+  e.preventDefault();
+  e.deltaY < 0 ? zoomIn() : zoomOut();
+}, { passive: false });
+
+// Plein écran
+function toggleFullscreen() {
+  const c = document.getElementById('graphContainer');
+  if (!document.fullscreenElement) {
+    c.requestFullscreen?.();
+  } else {
+    document.exitFullscreen?.();
+  }
+}
+
+// Drag pour déplacer l'image en mode zoom
+let isDragging = false, startX, startY, scrollLeft, scrollTop;
+const c = document.getElementById('graphContainer');
+if (c) {
+  c.addEventListener('mousedown', e => {
+    isDragging = true; startX = e.pageX; startY = e.pageY;
+    scrollLeft = c.scrollLeft; scrollTop = c.scrollTop;
+    c.style.cursor = 'grabbing';
+  });
+  c.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    c.scrollLeft = scrollLeft - (e.pageX - startX);
+    c.scrollTop  = scrollTop  - (e.pageY - startY);
+  });
+  ['mouseup','mouseleave'].forEach(ev =>
+    c.addEventListener(ev, () => { isDragging = false; c.style.cursor = 'grab'; })
+  );
+}
+</script>
+{% endblock %}

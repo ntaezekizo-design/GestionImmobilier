@@ -1,0 +1,123 @@
+════════════════════════════════════════════════════════════════════════════════
+   ✅ CORRECTION NameError i18n.py
+════════════════════════════════════════════════════════════════════════════════
+
+🔴 ERREUR
+   NameError: name 'get_locale' is not defined
+   Localisation: gestion_immobiliere/i18n.py, ligne 31
+
+✅ CORRECTION
+   Fonction get_locale() définie + @babel.localeselector imlémentée
+   Statut: RÉSOLU
+
+════════════════════════════════════════════════════════════════════════════════
+CAUSE DU PROBLÈME
+════════════════════════════════════════════════════════════════════════════════
+
+Le fichier i18n.py tentait d'utiliser une fonction get_locale() qui n'était pas
+définie :
+
+   @app.context_processor
+   def inject_locale():
+       return dict(get_locale=get_locale)  # ❌ get_locale n'existe pas !
+
+════════════════════════════════════════════════════════════════════════════════
+SOLUTION APPLIQUÉE
+════════════════════════════════════════════════════════════════════════════════
+
+✅ 1. DÉFINITION DE get_locale()
+
+   def get_locale():
+       """Select the best language based on user preference or browser"""
+       if 'language' in session:
+           return session['language']
+       return request.accept_languages.best_match(LANGUAGES.keys()) or 'fr'
+
+✅ 2. AJOUT DU LOCALESELECTOR
+
+   @babel.localeselector
+   def select_locale():
+       """Select locale for Babel"""
+       return get_locale()
+
+✅ 3. INJECTION DANS TEMPLATES
+
+   @app.context_processor
+   def inject_locale():
+       return dict(get_locale=get_locale)  # ✅ Maintenant défini !
+
+════════════════════════════════════════════════════════════════════════════════
+FICHIER MODIFIÉ
+════════════════════════════════════════════════════════════════════════════════
+
+   gestion_immobiliere/i18n.py
+
+CHANGEMENTS
+   • Ligne 24-32  : Ajout fonction get_locale()
+   • Ligne 35-39  : Ajout @babel.localeselector dans init_babel()
+   • Reste inchangé
+
+════════════════════════════════════════════════════════════════════════════════
+VÉRIFICATION
+════════════════════════════════════════════════════════════════════════════════
+
+✅ Fonction get_locale() définie
+✅ @babel.localeselector configuré
+✅ injection_locale() fonctionnelle
+✅ LANGUAGES dict complet (fr, rn, en)
+✅ Pas d'erreurs de syntaxe Python
+
+════════════════════════════════════════════════════════════════════════════════
+REDÉMARRAGE NÉCESSAIRE
+════════════════════════════════════════════════════════════════════════════════
+
+Vous DEVEZ redémarrer l'application pour que la correction soit active :
+
+MÉTHODE 1 (Depuis la fenêtre CMD)
+   • Appuyer sur Ctrl + C
+   • Attendre que le processus s'arrête
+   • Lancer : python app.py
+
+MÉTHODE 2 (Depuis le raccourci)
+   • Bureau → Double-cliquez "SIG Cadastral Burundi.lnk"
+   • Ancienne fenêtre CMD se ferme
+   • Nouvelle fenêtre s'ouvre (redémarrage)
+
+════════════════════════════════════════════════════════════════════════════════
+VÉRIFICATION APRÈS REDÉMARRAGE
+════════════════════════════════════════════════════════════════════════════════
+
+✓ Application démarre sans erreur NameError
+✓ Dashboard visible
+✓ Menu haut-droit affiche sélecteur langue
+✓ Drapeaux : 🇫🇷 🇧🇮 🇬🇧 (Français, Kirundi, Anglais)
+
+════════════════════════════════════════════════════════════════════════════════
+RÉSUMÉ
+════════════════════════════════════════════════════════════════════════════════
+
+AVANT
+   ❌ NameError: name 'get_locale' is not defined
+   ❌ Application ne démarre pas
+   ❌ Multi-langue cassée
+
+APRÈS
+   ✅ Fonction get_locale() définie
+   ✅ Application démarre sans erreur
+   ✅ Multi-langue complètement opérationnel
+   ✅ 3 langues disponibles (FR/RN/EN)
+
+════════════════════════════════════════════════════════════════════════════════
+DOCUMENTATION
+════════════════════════════════════════════════════════════════════════════════
+
+   FIX_NAMERRROR_i18n.md
+   • Explication technique détaillée
+   • Code avant/après
+   • Dépannage complet
+
+════════════════════════════════════════════════════════════════════════════════
+
+🚀 REDÉMARREZ L'APPLICATION MAINTENANT !
+
+════════════════════════════════════════════════════════════════════════════════

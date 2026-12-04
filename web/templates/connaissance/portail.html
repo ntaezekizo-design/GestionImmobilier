@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Graphes de connaissances{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-diagram-3-fill me-2"></i>Graphes de Connaissances</h1>
+  <p>
+    Modèle sémantique RDF/OWL fondé sur <strong>LADM ISO 19152</strong>,
+    <strong>GeoSPARQL</strong> et <strong>PROV-O</strong> — 
+    Exploration, visualisation et interrogation du graphe cadastral burundais
+  </p>
+</div>
+
+<!-- KPI du graphe -->
+<div class="row g-3 mb-4">
+  <div class="col-md-2 col-6">
+    <div class="kpi-card border-start border-4 border-primary text-center">
+      <div class="kpi-val text-primary">{{ stats.total_triplets }}</div>
+      <div class="kpi-label">Triplets RDF</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-6">
+    <div class="kpi-card border-start border-4 border-success text-center">
+      <div class="kpi-val text-success">{{ nb_classes }}</div>
+      <div class="kpi-label">Classes OWL</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-6">
+    <div class="kpi-card border-start border-4 border-info text-center">
+      <div class="kpi-val text-info">{{ nb_obj_props }}</div>
+      <div class="kpi-label">Propriétés d'objet</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-6">
+    <div class="kpi-card border-start border-4 border-warning text-center">
+      <div class="kpi-val text-warning">{{ nb_data_props }}</div>
+      <div class="kpi-label">Propriétés de données</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-6">
+    <div class="kpi-card border-start border-4 border-danger text-center">
+      <div class="kpi-val text-danger">{{ nb_individus }}</div>
+      <div class="kpi-label">Individus ABox</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-6">
+    <div class="kpi-card border-start border-4 border-secondary text-center">
+      <div class="kpi-val text-secondary">{{ ns_used|length }}</div>
+      <div class="kpi-label">Espaces de noms</div>
+    </div>
+  </div>
+</div>
+
+<!-- Espaces de noms utilisés -->
+<div class="section-card mb-4">
+  <h5><i class="bi bi-tags me-2"></i>Standards et espaces de noms utilisés</h5>
+  <div class="row g-3 mt-1">
+    {% set standards = [
+      ("LADM ISO 19152","ladm:","Modèle d'Administration Foncière (Land Administration Domain Model)","success","https://www.iso.org/standard/70732.html"),
+      ("GeoSPARQL 1.1","geo:","Représentation géométrique et relations spatiales (OGC)","warning","https://opengeospatial.github.io/ogc-geosparql/"),
+      ("PROV-O W3C","prov:","Ontologie de provenance et traçabilité (W3C)","purple","https://www.w3.org/TR/prov-o/"),
+      ("OWL 2 W3C","owl:","Langage d'ontologie Web (Web Ontology Language)","danger","https://www.w3.org/TR/owl2-overview/"),
+      ("GeoNames","gn:","Données géographiques liées (Linked Open Data)","info","https://www.geonames.org/ontology/"),
+      ("SHACL W3C","sh:","Contraintes et validation du graphe (Shapes Constraint Language)","dark","https://www.w3.org/TR/shacl/"),
+    ] %}
+    {% for name, prefix, desc, color, url in standards %}
+    <div class="col-md-4">
+      <div class="d-flex gap-3 p-3 rounded border bg-{{ color }} bg-opacity-10">
+        <div>
+          <div class="fw-bold">{{ name }}</div>
+          <code class="text-{{ color }}">{{ prefix }}</code>
+          <p class="text-muted small mb-1 mt-1">{{ desc }}</p>
+          <a href="{{ url }}" target="_blank" class="small">
+            <i class="bi bi-box-arrow-up-right me-1"></i>Documentation
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Accès aux sections -->
+<div class="row g-4">
+  <div class="col-md-3">
+    <a href="{{ url_for('connaissance_ontologie') }}" class="text-decoration-none">
+      <div class="card h-100 border-0 shadow-sm graph-card">
+        <div class="card-body text-center py-4">
+          <div class="rounded-circle bg-success bg-opacity-10 d-inline-flex
+                      align-items-center justify-content-center mb-3" style="width:60px;height:60px">
+            <i class="bi bi-diagram-2 fs-2 text-success"></i>
+          </div>
+          <h6 class="card-title">Explorateur d'ontologie</h6>
+          <p class="card-text text-muted small">
+            Hiérarchie des classes LADM, propriétés d'objet et de données, liens de sous-classement.
+          </p>
+          <span class="badge bg-success">TBox</span>
+          <span class="badge bg-secondary">OWL/RDFS</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-3">
+    <a href="{{ url_for('connaissance_graphe_rdf') }}" class="text-decoration-none">
+      <div class="card h-100 border-0 shadow-sm graph-card">
+        <div class="card-body text-center py-4">
+          <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex
+                      align-items-center justify-content-center mb-3" style="width:60px;height:60px">
+            <i class="bi bi-share-fill fs-2 text-primary"></i>
+          </div>
+          <h6 class="card-title">Graphe RDF complet</h6>
+          <p class="card-text text-muted small">
+            Visualisation interactive des individus (ABox) : parcelles, titres, propriétaires, mutations.
+          </p>
+          <span class="badge bg-primary">ABox</span>
+          <span class="badge bg-secondary">Vis.js</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-3">
+    <a href="{{ url_for('connaissance_sparql_graphe') }}" class="text-decoration-none">
+      <div class="card h-100 border-0 shadow-sm graph-card">
+        <div class="card-body text-center py-4">
+          <div class="rounded-circle bg-warning bg-opacity-10 d-inline-flex
+                      align-items-center justify-content-center mb-3" style="width:60px;height:60px">
+            <i class="bi bi-search fs-2 text-warning"></i>
+          </div>
+          <h6 class="card-title">SPARQL → Graphe</h6>
+          <p class="card-text text-muted small">
+            Requête SPARQL SELECT et affichage du résultat comme graphe de nœuds et liens.
+          </p>
+          <span class="badge bg-warning text-dark">SPARQL 1.1</span>
+          <span class="badge bg-secondary">Interactif</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-md-3">
+    <a href="{{ url_for('connaissance_statistiques') }}" class="text-decoration-none">
+      <div class="card h-100 border-0 shadow-sm graph-card">
+        <div class="card-body text-center py-4">
+          <div class="rounded-circle bg-info bg-opacity-10 d-inline-flex
+                      align-items-center justify-content-center mb-3" style="width:60px;height:60px">
+            <i class="bi bi-graph-up fs-2 text-info"></i>
+          </div>
+          <h6 class="card-title">Statistiques du graphe</h6>
+          <p class="card-text text-muted small">
+            Métriques : densité, degrés, distribution des prédicats, namespaces utilisés.
+          </p>
+          <span class="badge bg-info text-dark">Métriques</span>
+          <span class="badge bg-secondary">Chart.js</span>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- Aperçu du modèle -->
+<div class="section-card mt-4">
+  <h5><i class="bi bi-layers me-2"></i>Architecture du graphe de connaissances</h5>
+  <div class="row g-3 mt-1">
+    <div class="col-md-7">
+      <div class="p-3 bg-light rounded font-monospace small" style="line-height:2">
+        <span class="text-primary">parcelle:P001</span>
+        <span class="text-muted"> rdf:type </span>
+        <span class="text-success">cadastre:Parcelle</span> ;<br>
+        &nbsp;&nbsp;&nbsp;
+        <span class="text-muted">cadastre:numeroParcelle </span>
+        <span class="text-warning">"BJM-001-2020"</span> ;<br>
+        &nbsp;&nbsp;&nbsp;
+        <span class="text-muted">cadastre:estSitueDans </span>
+        <span class="text-purple">commune:C001</span> ;<br>
+        &nbsp;&nbsp;&nbsp;
+        <span class="text-muted">geo:hasGeometry </span>
+        <span class="text-info">parcelle:P001_geom</span> ;<br>
+        &nbsp;&nbsp;&nbsp;
+        <span class="text-muted">cadastre:aPourTitre </span>
+        <span class="text-danger">titre:T001</span> .<br><br>
+        <span class="text-danger">titre:T001</span>
+        <span class="text-muted"> cadastre:aPourProprietaire </span>
+        <span class="text-warning">proprio:PR001</span> ;<br>
+        &nbsp;&nbsp;&nbsp;
+        <span class="text-muted">prov:wasGeneratedBy </span>
+        <span class="text-secondary">activite:M001</span> .<br><br>
+        <span class="text-secondary">activite:M001</span>
+        <span class="text-muted"> rdf:type </span>
+        <span class="text-purple">cadastre:MutationFonciere</span> ;<br>
+        &nbsp;&nbsp;&nbsp;
+        <span class="text-muted">rdf:type </span>
+        <span class="text-purple">prov:Activity</span> .
+      </div>
+    </div>
+    <div class="col-md-5">
+      <table class="table table-sm table-borderless small">
+        <tbody>
+          <tr><td><code class="text-muted">rdf:type</code></td><td>Instanciation de classe</td></tr>
+          <tr><td><code class="text-primary">cadastre:*</code></td><td>Ontologie locale LADM</td></tr>
+          <tr><td><code class="text-success">geo:hasGeometry</code></td><td>Lien GeoSPARQL</td></tr>
+          <tr><td><code class="text-warning">prov:wasGeneratedBy</code></td><td>Traçabilité PROV-O</td></tr>
+          <tr><td><code class="text-info">gn:*</code></td><td>Données liées GeoNames</td></tr>
+          <tr><td><code class="text-danger">sh:*</code></td><td>Contraintes SHACL</td></tr>
+        </tbody>
+      </table>
+      <div class="d-flex flex-wrap gap-1 mt-2">
+        {% for ns in ns_used %}
+        <code class="badge bg-secondary">{{ ns }}</code>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<style>
+.graph-card{transition:transform .15s,box-shadow .15s;cursor:pointer}
+.graph-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.12)!important}
+.text-purple{color:#6610f2}
+</style>
+{% endblock %}

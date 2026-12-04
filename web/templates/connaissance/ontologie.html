@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Explorateur d'ontologie{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/dist/vis-network.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/dist/vis-network.min.css">
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('connaissance') }}">Connaissances</a></li>
+      <li class="breadcrumb-item active">Ontologie LADM</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="page-header mb-3">
+  <h1><i class="bi bi-diagram-2 me-2"></i>Explorateur d'ontologie — TBox</h1>
+  <p>Hiérarchie des classes, propriétés d'objet et de données du modèle LADM ISO 19152</p>
+</div>
+
+<div class="row g-4">
+  <!-- Graphe hiérarchie (Vis.js) -->
+  <div class="col-md-7">
+    <div class="section-card p-0 overflow-hidden">
+      <div class="d-flex justify-content-between align-items-center px-3 pt-3 pb-2 border-bottom">
+        <h5 class="mb-0"><i class="bi bi-share me-2"></i>Hiérarchie des classes</h5>
+        <div class="d-flex gap-2">
+          <select id="selLayout" class="form-select form-select-sm w-auto" onchange="changeLayout()">
+            <option value="hierarchical">Hiérarchique</option>
+            <option value="barnesHut">Force-directed</option>
+            <option value="repulsion">Répulsion</option>
+          </select>
+          <button class="btn btn-sm btn-outline-secondary" onclick="network.fit()">
+            <i class="bi bi-arrows-fullscreen"></i>
+          </button>
+        </div>
+      </div>
+      <div id="ontoNet" style="height:500px;background:#fafafa"></div>
+      <!-- Légende -->
+      <div class="px-3 py-2 border-top d-flex flex-wrap gap-3 small">
+        {% for label, color in [("cadastre: (local)","#0d6efd"),("ladm: (LADM)","#198754"),
+                                 ("geo: (GeoSPARQL)","#fd7e14"),("prov: (PROV-O)","#6610f2"),
+                                 ("Autre","#6c757d")] %}
+        <span>
+          <span style="display:inline-block;width:12px;height:12px;border-radius:50%;
+                       background:{{ color }};margin-right:4px"></span>{{ label }}
+        </span>
+        {% endfor %}
+        <span class="text-muted ms-2">— — subClassOf</span>
+        <span class="text-muted">——→ objectProperty</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tableau classes -->
+  <div class="col-md-5">
+    <div class="section-card" style="max-height:560px;overflow-y:auto">
+      <h5><i class="bi bi-list-ul me-2"></i>Classes ({{ classes|length }})</h5>
+      <input type="text" id="searchClass" class="form-control form-control-sm mb-2"
+             placeholder="Rechercher une classe…" oninput="filterClasses()">
+      <div id="classList">
+        {% for cls in classes %}
+        <div class="class-row d-flex gap-2 align-items-start py-2 border-bottom"
+             data-name="{{ cls.id|lower }}">
+          <div class="flex-shrink-0 mt-1">
+            <span class="badge {% if cls.local %}bg-primary{% else %}bg-secondary{% endif %}" style="font-size:.7rem">
+              {% if cls.local %}local{% else %}ext{% endif %}
+            </span>
+          </div>
+          <div class="flex-grow-1">
+            <div class="fw-semibold small">{{ cls.id }}</div>
+            {% if cls.label and cls.label != cls.id %}
+            <div class="text-muted" style="font-size:.78rem">{{ cls.label }}</div>
+            {% endif %}
+            {% if cls.comment %}
+            <div class="text-muted" style="font-size:.74rem">{{ cls.comment }}</div>
+            {% endif %}
+            {% if cls.parents %}
+            <div class="mt-1">
+              {% for p in cls.parents %}
+              <span class="badge bg-light text-dark border" style="font-size:.68rem">↑ {{ p }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Propriétés d'objet -->
+<div class="section-card mt-4">
+  <h5><i class="bi bi-arrow-left-right me-2"></i>Propriétés d'objet ({{ obj_props|length }})</h5>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover table-cadastre mb-0" id="tblObjProps">
+      <thead>
+        <tr>
+          <th>Nom</th><th>Libellé</th><th>Domaine</th><th>Codomaine</th><th>Inverse</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in obj_props %}
+        <tr>
+          <td><code class="text-primary small">{{ p.id }}</code></td>
+          <td class="small">{{ p.label }}</td>
+          <td><code class="text-success small">{{ p.domain }}</code></td>
+          <td><code class="text-warning small">{{ p.range }}</code></td>
+          <td><code class="text-muted small">{{ p.inverse or '—' }}</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Propriétés de données -->
+<div class="section-card mt-4">
+  <h5><i class="bi bi-123 me-2"></i>Propriétés de données ({{ data_props|length }})</h5>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover table-cadastre mb-0">
+      <thead>
+        <tr><th>Nom</th><th>Libellé</th><th>Domaine</th><th>Type XSD</th></tr>
+      </thead>
+      <tbody>
+        {% for p in data_props %}
+        <tr>
+          <td><code class="text-info small">{{ p.id }}</code></td>
+          <td class="small">{{ p.label }}</td>
+          <td><code class="text-success small">{{ p.domain }}</code></td>
+          <td><code class="text-warning small">{{ p.range }}</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const GD = {{ graph_data|safe }};
+
+const nodes = new vis.DataSet(GD.nodes);
+const edges = new vis.DataSet(GD.edges);
+const container = document.getElementById('ontoNet');
+let network;
+
+function buildNetwork(solver) {
+  const opts = {
+    physics: solver === 'hierarchical'
+      ? { enabled: false }
+      : { solver, stabilization: { iterations: 200 }},
+    layout: solver === 'hierarchical'
+      ? { hierarchical: { direction: 'UD', sortMethod: 'directed', levelSeparation: 100 }}
+      : {},
+    interaction: { hover: true, tooltipDelay: 100 },
+    edges: { smooth: { type: 'cubicBezier', forceDirection: 'vertical', roundness: 0.4 }},
+  };
+  if (network) network.destroy();
+  network = new vis.Network(container, { nodes, edges }, opts);
+}
+buildNetwork('hierarchical');
+
+function changeLayout() {
+  buildNetwork(document.getElementById('selLayout').value);
+}
+
+function filterClasses() {
+  const q = document.getElementById('searchClass').value.toLowerCase();
+  document.querySelectorAll('.class-row').forEach(r => {
+    r.style.display = (!q || r.dataset.name.includes(q)) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

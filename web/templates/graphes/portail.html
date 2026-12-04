@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}Graphes & Visualisations{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-bar-chart-fill me-2"></i>Graphes & Visualisations</h1>
+  <p>Analyses visuelles des données cadastrales du Burundi — Chart.js · Vis.js · Leaflet</p>
+</div>
+
+<div class="row g-4">
+
+  <!-- ÉDITEUR EN VEDETTE -->
+  <div class="col-12">
+    <a href="{{ url_for('graphe_editeur') }}" class="text-decoration-none">
+      <div class="card border-0 shadow graph-card"
+           style="background:linear-gradient(135deg,#0d6efd 0%,#0a58ca 100%);color:white">
+        <div class="card-body d-flex align-items-center gap-4 py-4 px-5">
+          <div class="rounded-circle bg-white bg-opacity-25 d-flex align-items-center
+                      justify-content-center flex-shrink-0" style="width:72px;height:72px">
+            <i class="bi bi-pencil-square fs-1 text-white"></i>
+          </div>
+          <div>
+            <h4 class="mb-1 text-white">Éditeur interactif de graphes</h4>
+            <p class="mb-2 text-white opacity-75">
+              Créez vos propres visualisations : choisissez vos données, le type de graphe,
+              les couleurs, personnalisez chaque détail et exportez en PNG ou SVG.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <span class="badge bg-white text-primary">9 types de graphes</span>
+              <span class="badge bg-white text-primary">17 sources de données</span>
+              <span class="badge bg-white text-primary">7 palettes</span>
+              <span class="badge bg-white text-primary">Export PNG / SVG</span>
+              <span class="badge bg-white text-primary">Sauvegarde locale</span>
+            </div>
+          </div>
+          <div class="ms-auto flex-shrink-0">
+            <span class="btn btn-light btn-lg px-4">
+              <i class="bi bi-arrow-right me-1"></i>Ouvrir l'éditeur
+            </span>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 1. Taux de titrement -->
+  <div class="col-md-4">
+    <a href="{{ url_for('graphe_titrement') }}" class="text-decoration-none">
+      <div class="card h-100 border-0 shadow-sm graph-card">
+        <div class="card-body text-center py-4">
+          <div class="graph-icon bg-success bg-opacity-10 text-success">
+            <i class="bi bi-bar-chart-steps fs-2"></i>
+          </div>
+          <h5 class="card-title mt-3">Taux de titrement</h5>
+          <p class="card-text text-muted small">
+            Barres comparatives du taux de titrement par commune,
+            avec seuils de risque colorés.
+          </p>
+          <span class="badge bg-success">Barres</span>
+          <span class="badge bg-secondary">Comparatif</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 2. Valeur foncière -->
+  <div class="col-md-4">
+    <a href="{{ url_for('graphe_valeur') }}" class="text-decoration-none">
+      <div class="card h-100 border-0 shadow-sm graph-card">
+        <div class="card-body text-center py-4">
+          <div class="graph-icon bg-primary bg-opacity-10 text-primary">
+            <i class="bi bi-pie-chart-fill fs-2"></i>
+          </div>
+          <h5 class="card-title mt-3">Valeur foncière</h5>
+          <p class="card-text text-muted small">
+            Répartition de la valeur foncière par commune
+            (donut + barres), en Fbu.
+          </p>
+          <span class="badge bg-primary">Donut</span>
+          <span class="badge bg-secondary">Barres</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 3. Mutations dans le temps -->
+  <div class="col-md-4">
+    <a href="{{ url_for('graphe_mutations_temps') }}" class="text-decoration-none">
+      <div class="card h-100 border-0 shadow-sm graph-card">
+        <div class="card-body text-center py-4">
+          <div class="graph-icon bg-warning bg-opacity-10 text-warning">
+            <i class="bi bi-graph-up-arrow fs-2"></i>
+          </div>
+          <h5 class="card-title mt-3">Évolution des mutations</h5>
+          <p class="card-text text-muted small">
+            Courbe d'évolution du nombre et du volume
+            des mutations foncières par année.
+          </p>
+          <span class="badge bg-warning text-dark">Courbe</span>
+          <span class="badge bg-secondary">Timeline</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 4. Usages des parcelles -->
+  <div class="col-md-4">
+    <a href="{{ url_for('graphe_usages') }}" class="text-decoration-none">
+      <div class="card h-100 border-0 shadow-sm graph-card">
+        <div class="card-body text-center py-4">
+          <div class="graph-icon bg-info bg-opacity-10 text-info">
+            <i class="bi bi-pie-chart fs-2"></i>
+          </div>
+          <h5 class="card-title mt-3">Usages des parcelles</h5>
+          <p class="card-text text-muted small">
+            Répartition des parcelles par usage
+            (résidentiel, agricole, commercial…).
+          </p>
+          <span class="badge bg-info text-dark">Donut</span>
+          <span class="badge bg-secondary">Superficie</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 5. Réseau de propriété -->
+  <div class="col-md-4">
+    <a href="{{ url_for('graphe_reseau') }}" class="text-decoration-none">
+      <div class="card h-100 border-0 shadow-sm graph-card">
+        <div class="card-body text-center py-4">
+          <div class="graph-icon bg-danger bg-opacity-10 text-danger">
+            <i class="bi bi-diagram-3 fs-2"></i>
+          </div>
+          <h5 class="card-title mt-3">Réseau de propriété</h5>
+          <p class="card-text text-muted small">
+            Graphe interactif des liens propriétaires → titres → parcelles
+            et mutations foncières.
+          </p>
+          <span class="badge bg-danger">Réseau</span>
+          <span class="badge bg-secondary">Vis.js</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 6. Distribution des prix -->
+  <div class="col-md-4">
+    <a href="{{ url_for('graphe_prix') }}" class="text-decoration-none">
+      <div class="card h-100 border-0 shadow-sm graph-card">
+        <div class="card-body text-center py-4">
+          <div class="graph-icon bg-orange bg-opacity-10" style="color:#fd7e14">
+            <i class="bi bi-currency-exchange fs-2"></i>
+          </div>
+          <h5 class="card-title mt-3">Prix des mutations</h5>
+          <p class="card-text text-muted small">
+            Histogramme et nuage de points des prix de cession,
+            avec détection des transactions suspectes.
+          </p>
+          <span class="badge" style="background:#fd7e14">Histogramme</span>
+          <span class="badge bg-danger">Anomalies</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 7. Radar des risques -->
+  <div class="col-md-4">
+    <a href="{{ url_for('graphe_risques') }}" class="text-decoration-none">
+      <div class="card h-100 border-0 shadow-sm graph-card">
+        <div class="card-body text-center py-4">
+          <div class="graph-icon bg-secondary bg-opacity-10 text-secondary">
+            <i class="bi bi-bullseye fs-2"></i>
+          </div>
+          <h5 class="card-title mt-3">Radar des risques</h5>
+          <p class="card-text text-muted small">
+            Radar multi-axes des indicateurs de risque par province :
+            titrement, chevauchements, activité mutative.
+          </p>
+          <span class="badge bg-secondary">Radar</span>
+          <span class="badge bg-warning text-dark">Risques</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- 8. Timeline PROV-O -->
+  <div class="col-md-4">
+    <a href="{{ url_for('graphe_timeline') }}" class="text-decoration-none">
+      <div class="card h-100 border-0 shadow-sm graph-card">
+        <div class="card-body text-center py-4">
+          <div class="graph-icon bg-primary bg-opacity-10 text-primary">
+            <i class="bi bi-clock-history fs-2"></i>
+          </div>
+          <h5 class="card-title mt-3">Timeline PROV-O</h5>
+          <p class="card-text text-muted small">
+            Historique visuel des mutations d'une parcelle :
+            chaîne de provenance PROV-O sur une frise chronologique.
+          </p>
+          <span class="badge bg-primary">Timeline</span>
+          <span class="badge bg-secondary">PROV-O</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<style>
+.graph-card { transition: transform .15s, box-shadow .15s; cursor: pointer; }
+.graph-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,.12) !important; }
+.graph-icon {
+  width: 68px; height: 68px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+</style>
+{% endblock %}

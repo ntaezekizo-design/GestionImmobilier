@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Évolution des mutations{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('graphes') }}">Graphes</a></li>
+      <li class="breadcrumb-item active">Évolution des mutations</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="kpi-card border-start border-4 border-warning">
+      <div class="kpi-val text-warning">{{ total_mutations }}</div>
+      <div class="kpi-label">Total mutations enregistrées</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12">
+    <div class="section-card">
+      <h5><i class="bi bi-graph-up-arrow me-2"></i>Nombre de mutations par année</h5>
+      <canvas id="chartNb" height="200"></canvas>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="section-card">
+      <h5><i class="bi bi-currency-exchange me-2"></i>Volume financier par année (M Fbu)</h5>
+      <canvas id="chartPrix" height="240"></canvas>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="section-card">
+      <h5><i class="bi bi-pie-chart me-2"></i>Types de mutation</h5>
+      <canvas id="chartTypes" height="240"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const D = {{ data|safe }};
+const palette = ['#0d6efd','#198754','#ffc107','#dc3545','#fd7e14'];
+
+// Courbe nombre de mutations
+new Chart(document.getElementById('chartNb'), {
+  type: 'line',
+  data: {
+    labels: D.annees,
+    datasets: [{
+      label: 'Mutations par année',
+      data: D.nb_mutations,
+      borderColor: '#ffc107',
+      backgroundColor: 'rgba(255,193,7,.15)',
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: '#ffc107',
+      pointRadius: 6,
+    }]
+  },
+  options: {
+    plugins: { legend: { position: 'bottom' }},
+    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 }}}
+  }
+});
+
+// Barres volume financier
+new Chart(document.getElementById('chartPrix'), {
+  type: 'bar',
+  data: {
+    labels: D.annees,
+    datasets: [{
+      label: 'Volume (M Fbu)',
+      data: D.prix_m,
+      backgroundColor: D.annees.map(a => parseInt(a) >= 2023 ? '#dc3545' : '#0d6efd'),
+      borderRadius: 5,
+    }]
+  },
+  options: {
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.raw.toFixed(1)} M Fbu` }}
+    },
+    scales: { y: { beginAtZero: true, title: { display: true, text: 'M Fbu' }}}
+  }
+});
+
+// Donut types de mutation
+new Chart(document.getElementById('chartTypes'), {
+  type: 'doughnut',
+  data: {
+    labels: D.types_labels,
+    datasets: [{ data: D.types_counts, backgroundColor: palette }]
+  },
+  options: { plugins: { legend: { position: 'bottom' }}}
+});
+</script>
+{% endblock %}

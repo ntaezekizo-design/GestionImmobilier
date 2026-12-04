@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Saisie des données{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-pencil-square me-2"></i>Portail de saisie</h1>
+  <p>Enregistrement des données cadastrales du Burundi dans le graphe RDF (LADM ISO 19152)</p>
+</div>
+
+<!-- Statistiques actuelles -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="kpi-card border-start border-4 border-primary text-center">
+      <div class="kpi-val text-primary">{{ stats.parcelles }}</div>
+      <div class="kpi-label">Parcelles</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card border-start border-4 border-success text-center">
+      <div class="kpi-val text-success">{{ stats.titres }}</div>
+      <div class="kpi-label">Titres fonciers</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card border-start border-4 border-info text-center">
+      <div class="kpi-val text-info">{{ stats.proprietaires }}</div>
+      <div class="kpi-label">Propriétaires</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card border-start border-4 border-warning text-center">
+      <div class="kpi-val text-warning">{{ stats.mutations }}</div>
+      <div class="kpi-label">Mutations</div>
+    </div>
+  </div>
+</div>
+
+<!-- Cartes d'accès aux formulaires -->
+<div class="row g-4">
+
+  <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body text-center py-4">
+        <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex
+                    align-items-center justify-content-center mb-3"
+             style="width:64px;height:64px">
+          <i class="bi bi-grid-3x3-gap fs-2 text-primary"></i>
+        </div>
+        <h5 class="card-title">Nouvelle parcelle</h5>
+        <p class="card-text text-muted small">
+          Enregistrer une parcelle cadastrale avec sa géométrie WKT,
+          son usage et sa commune (LADM LA_SpatialUnit).
+        </p>
+        <a href="{{ url_for('saisie_parcelle') }}" class="btn btn-primary w-100">
+          <i class="bi bi-plus-circle me-1"></i>Ajouter une parcelle
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body text-center py-4">
+        <div class="rounded-circle bg-success bg-opacity-10 d-inline-flex
+                    align-items-center justify-content-center mb-3"
+             style="width:64px;height:64px">
+          <i class="bi bi-file-earmark-text fs-2 text-success"></i>
+        </div>
+        <h5 class="card-title">Nouveau titre foncier</h5>
+        <p class="card-text text-muted small">
+          Créer un titre foncier, associer une parcelle à son propriétaire
+          et définir la valeur estimée en Fbu (LADM LA_BAUnit).
+        </p>
+        <a href="{{ url_for('saisie_titre') }}" class="btn btn-success w-100">
+          <i class="bi bi-plus-circle me-1"></i>Ajouter un titre
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body text-center py-4">
+        <div class="rounded-circle bg-info bg-opacity-10 d-inline-flex
+                    align-items-center justify-content-center mb-3"
+             style="width:64px;height:64px">
+          <i class="bi bi-person-plus fs-2 text-info"></i>
+        </div>
+        <h5 class="card-title">Nouveau propriétaire</h5>
+        <p class="card-text text-muted small">
+          Enregistrer une personne physique ou morale avec ses informations
+          d'identification (LADM LA_Party, données RGPD protégées).
+        </p>
+        <a href="{{ url_for('saisie_proprietaire') }}" class="btn btn-info w-100">
+          <i class="bi bi-plus-circle me-1"></i>Ajouter un propriétaire
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body text-center py-4">
+        <div class="rounded-circle bg-warning bg-opacity-10 d-inline-flex
+                    align-items-center justify-content-center mb-3"
+             style="width:64px;height:64px">
+          <i class="bi bi-arrow-left-right fs-2 text-warning"></i>
+        </div>
+        <h5 class="card-title">Nouvelle mutation foncière</h5>
+        <p class="card-text text-muted small">
+          Enregistrer un transfert de propriété (vente, donation, héritage)
+          avec traçabilité PROV-O automatique.
+        </p>
+        <a href="{{ url_for('saisie_mutation') }}" class="btn btn-warning w-100">
+          <i class="bi bi-plus-circle me-1"></i>Ajouter une mutation
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body text-center py-4">
+        <div class="rounded-circle bg-secondary bg-opacity-10 d-inline-flex
+                    align-items-center justify-content-center mb-3"
+             style="width:64px;height:64px">
+          <i class="bi bi-file-richtext fs-2 text-secondary"></i>
+        </div>
+        <h5 class="card-title">Nouvel acte notarié</h5>
+        <p class="card-text text-muted small">
+          Enregistrer un acte notarié source d'un droit foncier
+          (LADM LA_Source / PROV-O Entity).
+        </p>
+        <a href="{{ url_for('saisie_acte') }}" class="btn btn-secondary w-100">
+          <i class="bi bi-plus-circle me-1"></i>Ajouter un acte
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm bg-light">
+      <div class="card-body text-center py-4">
+        <div class="rounded-circle bg-danger bg-opacity-10 d-inline-flex
+                    align-items-center justify-content-center mb-3"
+             style="width:64px;height:64px">
+          <i class="bi bi-database-fill-gear fs-2 text-danger"></i>
+        </div>
+        <h5 class="card-title">Triplets RDF</h5>
+        <p class="card-text text-muted small">
+          Total actuel dans le graphe :
+          <strong class="text-danger">{{ stats.total_triplets }}</strong> triplets.
+          Toute saisie est persistée immédiatement dans <code>data/cadastre.ttl</code>.
+        </p>
+        <a href="{{ url_for('sparql_explorer') }}" class="btn btn-outline-danger w-100">
+          <i class="bi bi-search me-1"></i>Explorer (SPARQL)
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

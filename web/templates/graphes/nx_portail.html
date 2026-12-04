@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Graphes NetworkX{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-diagram-3-fill me-2"></i>Graphes de Connaissances — NetworkX</h1>
+  <p>Visualisations style académique générées avec NetworkX et Matplotlib — nœuds colorés par type, arêtes étiquetées</p>
+</div>
+
+{% if erreur %}
+<div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-2"></i>{{ erreur }}</div>
+{% endif %}
+
+<!-- Graphes prédéfinis -->
+<div class="row g-4 mb-4">
+  {% for nom, meta in graphes.items() %}
+  <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm graph-card">
+      <div class="card-body d-flex flex-column text-center py-4">
+        <div class="rounded-circle bg-{{ meta.couleur }} bg-opacity-10
+                    d-inline-flex align-items-center justify-content-center
+                    mx-auto mb-3" style="width:64px;height:64px">
+          <i class="bi {{ meta.icone }} fs-2 text-{{ meta.couleur }}"></i>
+        </div>
+        <h5 class="card-title fw-bold">{{ meta.titre }}</h5>
+        <p class="card-text text-muted small flex-grow-1">{{ meta.desc }}</p>
+        <div class="d-flex gap-2 mt-3 justify-content-center">
+          <a href="{{ url_for('graphe_nx_view', nom=nom) }}"
+             class="btn btn-{{ meta.couleur }} px-4">
+            <i class="bi bi-eye me-1"></i>Afficher
+          </a>
+          <a href="{{ url_for('graphe_nx_png', nom=nom) }}"
+             class="btn btn-outline-secondary">
+            <i class="bi bi-download"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- Carte SPARQL personnalisé -->
+  <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm graph-card border-dashed">
+      <div class="card-body d-flex flex-column text-center py-4">
+        <div class="rounded-circle bg-secondary bg-opacity-10
+                    d-inline-flex align-items-center justify-content-center
+                    mx-auto mb-3" style="width:64px;height:64px">
+          <i class="bi bi-terminal fs-2 text-secondary"></i>
+        </div>
+        <h5 class="card-title fw-bold">Graphe SPARQL libre</h5>
+        <p class="card-text text-muted small flex-grow-1">
+          Saisissez votre propre requête SPARQL SELECT et visualisez
+          le résultat comme graphe NetworkX.
+        </p>
+        <a href="{{ url_for('graphe_nx_sparql') }}"
+           class="btn btn-outline-secondary mt-3 px-4">
+          <i class="bi bi-play-fill me-1"></i>Ouvrir l'éditeur
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Légende des types -->
+<div class="section-card">
+  <h5><i class="bi bi-palette me-2"></i>Légende — Couleurs des nœuds</h5>
+  <div class="d-flex flex-wrap gap-3 mt-2">
+    {% set types = [
+      ('Parcelle',       '#4e79a7', 'Unité spatiale cadastrale (LA_SpatialUnit)'),
+      ('TitreFoncier',   '#f28e2b', 'Titre foncier officiel (LA_BAUnit)'),
+      ('Propriétaire',   '#e15759', 'Personne physique ou morale (LA_Party)'),
+      ('PersonneMorale', '#b07aa1', 'Société ou organisation'),
+      ('Commune',        '#76b7b2', 'Commune burundaise'),
+      ('Province',       '#59a14f', 'Province (réforme 2025)'),
+      ('Mutation',       '#edc948', 'Mutation foncière (prov:Activity)'),
+      ('ActeNotarié',    '#ff9da7', 'Acte notarié (LA_Source)'),
+      ('Droit',          '#9c755f', 'Droit foncier (LA_RRR)'),
+      ('GeoNames',       '#bab0ac', 'Données liées GeoNames'),
+      ('Ontologie',      '#d37295', 'Classe OWL / TBox'),
+    ] %}
+    {% for label, color, desc in types %}
+    <div class="d-flex align-items-center gap-2" title="{{ desc }}">
+      <div class="rounded-circle flex-shrink-0"
+           style="width:18px;height:18px;background:{{ color }};
+                  border:2px solid white;box-shadow:0 1px 3px rgba(0,0,0,.2)"></div>
+      <span class="small fw-semibold">{{ label }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Nouvelle mutation foncière{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('saisie') }}">Saisie</a></li>
+      <li class="breadcrumb-item active">Nouvelle mutation</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="row g-4 justify-content-center">
+  <div class="col-md-7">
+    <div class="section-card">
+      <h5><i class="bi bi-arrow-left-right me-2 text-warning"></i>Enregistrement d'une mutation foncière</h5>
+      <p class="text-muted small mb-4">
+        Chaque mutation est tracée automatiquement dans le graphe PROV-O :
+        <code>prov:Activity</code> + <code>prov:wasGeneratedBy</code>.
+      </p>
+
+      {% if erreurs %}
+      <div class="alert alert-danger">
+        <ul class="mb-0">{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+      {% endif %}
+
+      <form method="POST" novalidate id="formMutation">
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">
+              Type de mutation <span class="text-danger">*</span>
+            </label>
+            <select name="type_mutation" class="form-select" required onchange="togglePrix()">
+              <option value="">— Sélectionner —</option>
+              {% for t in types_mutation %}
+              <option value="{{ t }}"
+                {% if form and form.type_mutation == t %}selected{% endif %}>{{ t }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">
+              Date de mutation <span class="text-danger">*</span>
+            </label>
+            <input name="date_mutation" type="date" class="form-control"
+                   value="{{ form.date_mutation if form else '' }}"
+                   max="2026-11-17" required>
+          </div>
+        </div>
+
+        <!-- Prix -->
+        <div class="mb-3" id="boxPrix">
+          <label class="form-label fw-semibold">
+            Prix de cession (Fbu)
+            <span class="text-muted small" id="prixNote">(0 pour donation/héritage)</span>
+          </label>
+          <div class="input-group">
+            <input name="prix_mutation" type="number" min="0" step="1000"
+                   class="form-control"
+                   value="{{ form.prix_mutation if form else '0' }}"
+                   placeholder="ex: 25000000">
+            <span class="input-group-text fw-bold">Fbu</span>
+          </div>
+        </div>
+
+        <!-- Titre -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            Titre foncier concerné <span class="text-danger">*</span>
+          </label>
+          <select name="titre" class="form-select" required>
+            <option value="">— Sélectionner un titre —</option>
+            {% for tid, tnum in titres %}
+            <option value="{{ tid }}"
+              {% if form and form.titre == tid %}selected{% endif %}>
+              {{ tnum }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Vendeur / Cédant -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            Vendeur / Cédant <span class="text-danger">*</span>
+          </label>
+          <select name="vendeur" class="form-select" required id="selVendeur"
+                  onchange="checkSameParty()">
+            <option value="">— Sélectionner —</option>
+            {% for pid, pnom in proprietaires %}
+            <option value="{{ pid }}"
+              {% if form and form.vendeur == pid %}selected{% endif %}>
+              {{ pnom }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Acheteur / Bénéficiaire -->
+        <div class="mb-4">
+          <label class="form-label fw-semibold">
+            Acheteur / Bénéficiaire <span class="text-danger">*</span>
+          </label>
+          <select name="acheteur" class="form-select" required id="selAcheteur"
+                  onchange="checkSameParty()">
+            <option value="">— Sélectionner —</option>
+            {% for pid, pnom in proprietaires %}
+            <option value="{{ pid }}"
+              {% if form and form.acheteur == pid %}selected{% endif %}>
+              {{ pnom }}
+            </option>
+            {% endfor %}
+          </select>
+          <div class="text-danger small mt-1 d-none" id="warnSameParty">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            Le vendeur et l'acheteur ne peuvent pas être la même personne.
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-warning px-4" id="btnSubmit">
+            <i class="bi bi-save me-1"></i>Enregistrer la mutation
+          </button>
+          <a href="{{ url_for('saisie') }}" class="btn btn-outline-secondary">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <!-- Aperçu PROV-O -->
+    <div class="section-card mb-3">
+      <h6><i class="bi bi-diagram-3 me-2"></i>Traçabilité PROV-O</h6>
+      <div class="d-flex flex-column gap-2 small">
+        <div class="p-2 bg-light rounded">
+          <strong>prov:Activity</strong><br>
+          <span class="text-muted">La mutation en cours</span>
+        </div>
+        <div class="text-center">
+          <i class="bi bi-arrow-down text-primary"></i>
+        </div>
+        <div class="p-2 bg-light rounded">
+          <strong>prov:wasGeneratedBy</strong><br>
+          <span class="text-muted">Lien titre ↔ mutation</span>
+        </div>
+        <div class="text-center">
+          <i class="bi bi-arrow-down text-primary"></i>
+        </div>
+        <div class="p-2 bg-light rounded">
+          <strong>prov:wasAssociatedWith</strong><br>
+          <span class="text-muted">Acheteur (prov:Agent)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-warning small">
+      <i class="bi bi-cpu me-2"></i>
+      <strong>Détection IA :</strong> Après enregistrement, le module
+      Isolation Forest calculera automatiquement un score d'anomalie
+      pour cette mutation lors de la prochaine analyse.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function togglePrix() {
+  const t = document.querySelector('[name=type_mutation]').value;
+  const note = document.getElementById('prixNote');
+  if (t === 'Donation' || t === 'Heritage') {
+    document.querySelector('[name=prix_mutation]').value = '0';
+    note.textContent = '(0 pour ' + t.toLowerCase() + ')';
+  } else {
+    note.textContent = '';
+  }
+}
+
+function checkSameParty() {
+  const v = document.getElementById('selVendeur').value;
+  const a = document.getElementById('selAcheteur').value;
+  const warn = document.getElementById('warnSameParty');
+  const btn  = document.getElementById('btnSubmit');
+  const same = v && a && v === a;
+  warn.classList.toggle('d-none', !same);
+  btn.disabled = same;
+}
+</script>
+{% endblock %}

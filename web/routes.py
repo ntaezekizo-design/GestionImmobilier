@@ -1,0 +1,475 @@
+"""
+Toutes les routes Flask de l'application cadastrale.
+"""
+
+import json
+from pathlib import Path
+from flask import render_template, request, jsonify, redirect, url_for, flash
+
+from .graphe_singleton import get_graphe, recharger_graphe
+from gestion_immobiliere.sparql.requetes         import MoteurSPARQL
+from gestion_immobiliere.sparql.queries          import REQUETES
+from gestion_immobiliere.validation.validateur   import ValidateurSHACL
+from gestion_immobiliere.raisonnement.detecteur  import DetecteurChevauchements
+from gestion_immobiliere.ia.detecteur_fraude     import DetecteurFraude
+from gestion_immobiliere.indicateurs.calculateur import CalculateurIndicateurs
+from gestion_immobiliere.ontologie.namespaces    import CADASTRE, PARCELLE, TITRE, PROPRIO
+from rdflib.namespace import RDF
+
+
+def register_routes(app, cache):
+
+    # ════════════════════════════════════════════════════════════════════════
+    # ACCUEIL / DASHBOARD
+    # ════════════════════════════════════════════════════════════════════════
+
+    @app.route("/")
+    def index():
+        return redirect(url_for("dashboard"))
+
+    @app.route("/dashboard")
+    @cache.cached(timeout=120)
+    def dashboard():
+        gc   = get_graphe()
+        calc = CalculateurIndicateurs(gc)
+        ind  = calc.calculer()
+        stats = gc.stats()
+
+        # KPI pour les cartes
+        kpis = {
+            "nb_parcelles"       : stats["parcelles"],
+            "nb_titres"          : stats["titres"],
+            "nb_proprietaires"   : stats.get("proprietaires", 0),
+            "nb_mutations"       : stats["mutations"],
+            "taux_titrement"     : ind.taux_titrement_global,
+            "nb_sans_titre"      : ind.nb_sans_titre,
+            "nb_chevauchements"  : ind.nb_chevauchements,
+            "nb_suspects"        : ind.nb_mutations_suspectes,
+            "valeur_totale"      : ind.valeur_totale_fcfa,
+            "risque_global"      : ind.risque_global,
+            "risque_rgpd"        : ind.risque_rgpd,
+            "total_triplets"     : stats["total_triplets"],
+        }
+
+        # Données pour Chart.js — taux de titrement par commune
+        comm_noms  = [c.nom for c in ind.communes]
+        comm_taux  = [c.taux_titrement for c in ind.communes]
+        comm_vals  = [round(c.valeur_fcfa / 1_000_000, 1) for c in ind.communes]
+        comm_parc  = [c.nb_parcelles for c in ind.communes]
+
+        return render_template(
+            "dashboard.html",
+            kpis=kpis,
+            communes=ind.communes,
+            comm_noms=json.dumps(comm_noms,  ensure_ascii=False),
+            comm_taux=json.dumps(comm_taux),
+            comm_vals=json.dumps(comm_vals),
+            comm_parc=json.dumps(comm_parc),
+            alertes_rgpd=ind.alertes_rgpd,
+        )
+
+    # ════════════════════════════════════════════════════════════════════════
+    # PARCELLES
+    # ════════════════════════════════════════════════════════════════════════
+
+    @app.route("/parcelles")
+    def parcelles():
+        gc     = get_graphe()
+        moteur = MoteurSPARQL(gc)
+        from gestion_immobiliere.sparql.queries import PREFIXES
+        rows = moteur.executer_brut(PREFIXES + """
+            SELECT ?p ?numero ?usage ?superficie ?commune ?nomCommune ?titre ?numTitre
+            WHERE {
+                ?p rdf:type              cadastre:Parcelle ;
+                   cadastre:numeroParcelle ?numero ;
+                   cadastre:usageParcelle  ?usage ;
+                   cadastre:superficie     ?superficie ;
+                   cadastre:estSitueDans   ?commune .
+                ?commune cadastre:nomCommune ?nomCommune .
+                OPTIONAL {
+                    ?p   cadastre:aPourTitre  ?titre .
+                    ?titre cadastre:numeroTitre ?numTitre .
+                }
+            } ORDER BY ?commune ?numero
+        """)
+        # Ajout id court
+        for r in rows:
+            r["id"] = r.get("p", "").rsplit("/", 1)[-1]
+        return render_template("parcelles.html", parcelles=rows)
+
+    @app.route("/parcelles/<pid>")
+    def parcelle_detail(pid):
+        gc     = get_graphe()
+        moteur = MoteurSPARQL(gc)
+        # Historique PROV-O
+        hist = moteur.historique_parcelle(pid)
+        # Infos de base
+        from gestion_immobiliere.sparql.queries import PREFIXES
+        infos = moteur.executer_brut(PREFIXES + f"""
+            SELECT ?numero ?usage ?superficie ?commune ?nomCommune ?wkt
+            WHERE {{
+                parcelle:{pid} cadastre:numeroParcelle ?numero ;
+                               cadastre:usageParcelle  ?usage ;
+                               cadastre:superficie     ?superficie ;
+                               cadastre:estSitueDans   ?commune ;
+                               geo:hasGeometry         ?geom .
+                ?geom geo:asWKT ?wkt .
+                ?commune cadastre:nomCommune ?nomCommune .
+            }}
+        """)
+        info = infos[0] if infos else {}
+        return render_template("parcelle_detail.html",
+                               pid=pid, info=info, historique=hist)
+
+    # ════════════════════════════════════════════════════════════════════════
+    # TITRES FONCIERS
+    # ════════════════════════════════════════════════════════════════════════
+
+    @app.route("/titres")
+    def titres():
+        gc     = get_graphe()
+        moteur = MoteurSPARQL(gc)
+        from gestion_immobiliere.sparql.queries import PREFIXES
+        rows = moteur.executer_brut(PREFIXES + """
+            SELECT ?t ?numTitre ?dateEnreg ?valeur ?proprio ?nomProprio
+                   ?parcelle ?numParc ?usage
+            WHERE {
+                ?t rdf:type                  cadastre:TitreFoncier ;
+                   cadastre:numeroTitre       ?numTitre ;
+                   cadastre:dateEnregistrement ?dateEnreg ;
+                   cadastre:valeurEstimee      ?valeur ;
+                   cadastre:aPourProprietaire  ?proprio .
+                ?proprio cadastre:nomProprietaire ?nomProprio .
+                OPTIONAL {
+                    ?parcelle cadastre:aPourTitre    ?t ;
+                              cadastre:numeroParcelle ?numParc ;
+                              cadastre:usageParcelle  ?usage .
+                }
+            } ORDER BY ?numTitre
+        """)
+        for r in rows:
+            r["id"] = r.get("t", "").rsplit("/", 1)[-1]
+            if r.get("valeur"):
+                r["valeur_fmt"] = f"{float(r['valeur']):,.0f}"
+        return render_template("titres.html", titres=rows)
+
+    # ════════════════════════════════════════════════════════════════════════
+    # PROPRIÉTAIRES
+    # ════════════════════════════════════════════════════════════════════════
+
+    @app.route("/proprietaires")
+    def proprietaires():
+        gc = get_graphe()
+        g  = gc.g
+        from rdflib.namespace import RDF
+        from gestion_immobiliere.ontologie.namespaces import CADASTRE, PROPRIO
+
+        rows = []
+        # Itération directe sur le graphe — pas de GROUP BY/HAVING
+        seen = set()
+        for ptype, type_label in [
+            (CADASTRE["PersonnePhysique"], "Personne physique"),
+            (CADASTRE["PersonneMorale"],   "Personne morale"),
+        ]:
+            for pr in g.subjects(RDF.type, ptype):
+                pid = str(pr).rsplit("/", 1)[-1]
+                if pid in seen:
+                    continue
+                seen.add(pid)
+
+                nom  = str(next(g.objects(pr, CADASTRE["nomProprietaire"]), ""))
+                cin  = str(next(g.objects(pr, CADASTRE["cinProprietaire"]), ""))
+                tel  = str(next(g.objects(pr, CADASTRE["telephoneProprietaire"]), ""))
+                adr  = str(next(g.objects(pr, CADASTRE["adresseProprietaire"]), ""))
+
+                # Comptage des titres et valeur totale
+                titres = list(g.subjects(CADASTRE["aPourProprietaire"], pr))
+                nb_titres   = len(titres)
+                valeur_tot  = sum(
+                    float(str(v))
+                    for t in titres
+                    for v in g.objects(t, CADASTRE["valeurEstimee"])
+                    if str(v).replace(".", "").isdigit()
+                )
+                row = {
+                    "pr"           : str(pr),
+                    "id"           : pid,
+                    "nom"          : nom,
+                    "cin"          : cin,
+                    "tel"          : tel,
+                    "adresse"      : adr,
+                    "type"         : type_label,
+                    "nbTitres"     : str(nb_titres),
+                    "valeurTotale" : str(valeur_tot),
+                    "valeur_fmt"   : f"{valeur_tot:,.0f}" if valeur_tot else "",
+                }
+                rows.append(row)
+
+        rows.sort(key=lambda r: r["nom"])
+        return render_template("proprietaires.html", proprietaires=rows)
+
+    # ════════════════════════════════════════════════════════════════════════
+    # SPARQL EXPLORER
+    # ════════════════════════════════════════════════════════════════════════
+
+    @app.route("/sparql", methods=["GET", "POST"])
+    def sparql_explorer():
+        gc      = get_graphe()
+        moteur  = MoteurSPARQL(gc)
+        resultats = []
+        requete_sel = request.form.get("requete_nom", "")
+        sparql_brut = request.form.get("sparql_brut", "")
+        params = {
+            "parcelle_uri": request.form.get("parcelle_uri", ""),
+            "proprio_uri" : request.form.get("proprio_uri", ""),
+            "date_debut"  : request.form.get("date_debut", "2015-01-01"),
+            "date_fin"    : request.form.get("date_fin", "2026-12-31"),
+        }
+        erreur = None
+        colonnes = []
+
+        if request.method == "POST":
+            try:
+                if sparql_brut.strip():
+                    resultats = moteur.executer_brut(sparql_brut, params)
+                elif requete_sel:
+                    resultats = moteur.executer(requete_sel, params)
+                colonnes = list(resultats[0].keys()) if resultats else []
+            except Exception as e:
+                erreur = str(e)
+
+        # Catalogue affiché dans le sélecteur
+        catalogue = [
+            {"nom": m["nom"], "titre": m["titre"],
+             "params": m.get("parametres", [])}
+            for m in REQUETES.values()
+        ]
+        return render_template(
+            "sparql.html",
+            catalogue=catalogue,
+            resultats=resultats,
+            colonnes=colonnes,
+            requete_sel=requete_sel,
+            sparql_brut=sparql_brut,
+            params=params,
+            erreur=erreur,
+        )
+
+    # API JSON pour SPARQL (utilisé par JS)
+    @app.route("/api/sparql", methods=["POST"])
+    def api_sparql():
+        gc     = get_graphe()
+        moteur = MoteurSPARQL(gc)
+        data   = request.get_json(force=True)
+        nom    = data.get("nom", "")
+        params = data.get("params", {})
+        try:
+            if nom:
+                rows = moteur.executer(nom, params or None)
+            else:
+                rows = moteur.executer_brut(data.get("sparql", ""), params or None)
+            return jsonify({"ok": True, "rows": rows,
+                            "count": len(rows)})
+        except Exception as e:
+            return jsonify({"ok": False, "error": str(e)}), 400
+
+    # ════════════════════════════════════════════════════════════════════════
+    # VALIDATION SHACL
+    # ════════════════════════════════════════════════════════════════════════
+
+    @app.route("/validation", methods=["GET", "POST"])
+    def validation():
+        gc = get_graphe()
+        rapport = None
+        doublons = []
+        sans_titre = []
+
+        if request.method == "POST":
+            v = ValidateurSHACL(gc)
+            rapport    = v.valider()
+            doublons   = v.verifier_unicite_titres()
+            sans_titre = v.verifier_parcelles_sans_titre()
+
+        return render_template(
+            "validation.html",
+            rapport=rapport,
+            doublons=doublons,
+            sans_titre=sans_titre,
+        )
+
+    @app.route("/api/valider")
+    def api_valider():
+        gc = get_graphe()
+        v  = ValidateurSHACL(gc)
+        r  = v.valider()
+        return jsonify({
+            "conforme"      : r["conforme"],
+            "nb_violations" : r["nb_violations"],
+            "violations"    : r["violations"][:20],
+        })
+
+    # ════════════════════════════════════════════════════════════════════════
+    # CHEVAUCHEMENTS
+    # ════════════════════════════════════════════════════════════════════════
+
+    @app.route("/chevauchements")
+    @cache.cached(timeout=300)
+    def chevauchements():
+        gc  = get_graphe()
+        det = DetecteurChevauchements(gc)
+        chev_list = det.detecter()
+
+        # Préparer données JSON pour la carte Leaflet
+        carte_data = []
+        for c in chev_list:
+            if c.wkt_intersection:
+                carte_data.append({
+                    "num_p1"   : c.num_p1,
+                    "num_p2"   : c.num_p2,
+                    "commune"  : c.nom_commune,
+                    "gravite"  : c.gravite,
+                    "surface"  : c.superficie_intersection,
+                    "pct_p1"   : c.pourcentage_p1,
+                    "pct_p2"   : c.pourcentage_p2,
+                    "wkt"      : c.wkt_intersection,
+                })
+
+        # Toutes les parcelles pour la carte
+        from gestion_immobiliere.sparql.queries import PREFIXES
+        moteur = MoteurSPARQL(gc)
+        parc_rows = moteur.executer_brut(PREFIXES + """
+            SELECT ?num ?wkt ?commune
+            WHERE {
+                ?p cadastre:numeroParcelle ?num ;
+                   geo:hasGeometry ?geom ;
+                   cadastre:estSitueDans ?c .
+                ?geom geo:asWKT ?wkt .
+                ?c cadastre:nomCommune ?commune .
+            }
+        """)
+
+        return render_template(
+            "chevauchements.html",
+            chevauchements=chev_list,
+            carte_data=json.dumps(carte_data),
+            parcelles_data=json.dumps(parc_rows),
+        )
+
+    # ════════════════════════════════════════════════════════════════════════
+    # DÉTECTION IA
+    # ════════════════════════════════════════════════════════════════════════
+
+    @app.route("/ia")
+    @cache.cached(timeout=300)
+    def ia():
+        gc      = get_graphe()
+        det     = DetecteurFraude(gc)
+        alertes = det.analyser()
+
+        # Score distribution for Chart.js
+        bins   = [i / 10 for i in range(10)]
+        counts = [sum(1 for a in alertes
+                      if b <= a.score_final < b + 0.1) for b in bins]
+        labels = [f"{b:.1f}–{b+0.1:.1f}" for b in bins]
+
+        # Tableau complet
+        rows = [{
+            "id"       : a.mutation_id.rsplit("/", 1)[-1],
+            "niveau"   : a.niveau,
+            "score"    : a.score_final,
+            "titre"    : a.numero_titre,
+            "type"     : a.type_mutation,
+            "date"     : a.date_mutation,
+            "prix"     : f"{a.prix_mutation:,.0f}",
+            "valeur"   : f"{a.valeur_estimee:,.0f}",
+            "vendeur"  : a.vendeur,
+            "acheteur" : a.acheteur,
+            "raisons"  : a.raisons,
+        } for a in alertes]
+
+        nb_critique = sum(1 for a in alertes if a.niveau == "Critique")
+        nb_suspect  = sum(1 for a in alertes if a.niveau == "Suspect")
+
+        return render_template(
+            "ia.html",
+            alertes=rows,
+            nb_critique=nb_critique,
+            nb_suspect=nb_suspect,
+            nb_total=len(alertes),
+            chart_labels=json.dumps(labels),
+            chart_counts=json.dumps(counts),
+        )
+
+    # ════════════════════════════════════════════════════════════════════════
+    # INDICATEURS / RISQUES
+    # ════════════════════════════════════════════════════════════════════════
+
+    @app.route("/indicateurs")
+    @cache.cached(timeout=300)
+    def indicateurs():
+        gc   = get_graphe()
+        calc = CalculateurIndicateurs(gc)
+
+        # Chevauchements et IA pour indicateurs complets
+        det_chev  = DetecteurChevauchements(gc)
+        chev_list = det_chev.detecter()
+        det_ia    = DetecteurFraude(gc)
+        alertes   = det_ia.analyser()
+
+        ind = calc.calculer(chevauchements=chev_list, alertes_ia=alertes)
+
+        # Données graphiques
+        comm_noms = [c.nom for c in ind.communes]
+        comm_taux = [c.taux_titrement for c in ind.communes]
+        comm_chev = [c.nb_chevauchements for c in ind.communes]
+        comm_mut  = [c.nb_mutations for c in ind.communes]
+
+        return render_template(
+            "indicateurs.html",
+            ind=ind,
+            comm_noms=json.dumps(comm_noms,  ensure_ascii=False),
+            comm_taux=json.dumps(comm_taux),
+            comm_chev=json.dumps(comm_chev),
+            comm_mut =json.dumps(comm_mut),
+        )
+
+    # ════════════════════════════════════════════════════════════════════════
+    # API JSON — données pour AJAX
+    # ════════════════════════════════════════════════════════════════════════
+
+    @app.route("/api/stats")
+    def api_stats():
+        gc = get_graphe()
+        return jsonify(gc.stats())
+
+    @app.route("/api/parcelles")
+    def api_parcelles():
+        gc     = get_graphe()
+        moteur = MoteurSPARQL(gc)
+        from gestion_immobiliere.sparql.queries import PREFIXES
+        rows = moteur.executer_brut(PREFIXES + """
+            SELECT ?p ?numero ?usage ?superficie ?commune ?nomCommune
+            WHERE {
+                ?p rdf:type              cadastre:Parcelle ;
+                   cadastre:numeroParcelle ?numero ;
+                   cadastre:usageParcelle  ?usage ;
+                   cadastre:superficie     ?superficie ;
+                   cadastre:estSitueDans   ?commune .
+                ?commune cadastre:nomCommune ?nomCommune .
+            } ORDER BY ?commune ?numero
+        """)
+        return jsonify(rows)
+
+    @app.route("/api/mutations_suspectes")
+    def api_mutations_suspectes():
+        gc     = get_graphe()
+        moteur = MoteurSPARQL(gc)
+        rows   = moteur.mutations_suspectes()
+        return jsonify(rows)
+
+    # Recharger le graphe (bouton admin)
+    @app.route("/admin/recharger", methods=["POST"])
+    def admin_recharger():
+        cache.clear()
+        recharger_graphe()
+        return jsonify({"ok": True, "message": "Graphe rechargé."})

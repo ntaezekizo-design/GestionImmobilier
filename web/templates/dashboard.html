@@ -1,0 +1,370 @@
+﻿{% extends "base.html" %}
+{% block title %}Tableau de bord{% endblock %}
+
+{% block content %}
+
+<!-- Page header style ENS Burundi -->
+<div class="page-header">
+  <div class="ph-role">
+    <i class="bi bi-shield-fill-check"></i>
+    SYSTÈME CADASTRAL — BURUNDI
+  </div>
+  <h1>Tableau de bord Administration</h1>
+  <p class="ph-sub">
+    République du Burundi — Gestion Immobilière et Cadastrale
+  </p>
+</div>
+
+<!-- ═══ KPI CARDS (style ENS : icône + grand chiffre + label) ═══ -->
+<div class="kpi-row">
+
+  <div class="kpi-card">
+    <div class="kpi-ic" style="background:#eff6ff">
+      <i class="bi bi-grid-3x3-gap" style="color:#3b82f6;font-size:1.3rem"></i>
+    </div>
+    <div class="kpi-num" style="color:#1d4ed8">{{ kpis.nb_parcelles }}</div>
+    <div class="kpi-lbl">Parcelles</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-ic" style="background:#f0fdf4">
+      <i class="bi bi-file-earmark-check" style="color:#22c55e;font-size:1.3rem"></i>
+    </div>
+    <div class="kpi-num" style="color:#15803d">{{ kpis.nb_titres }}</div>
+    <div class="kpi-lbl">Titres fonciers</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-ic" style="background:#fdf4ff">
+      <i class="bi bi-people" style="color:#a855f7;font-size:1.3rem"></i>
+    </div>
+    <div class="kpi-num" style="color:#7e22ce">{{ kpis.nb_chevauchements }}</div>
+    <div class="kpi-lbl">Chevauchements</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-ic" style="background:#fff7ed">
+      <i class="bi bi-cpu" style="color:#f97316;font-size:1.3rem"></i>
+    </div>
+    <div class="kpi-num" style="color:#c2410c">{{ kpis.nb_suspects }}</div>
+    <div class="kpi-lbl">Mutations suspectes</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-ic" style="background:#fef2f2">
+      <i class="bi bi-database" style="color:#ef4444;font-size:1.3rem"></i>
+    </div>
+    <div class="kpi-num" style="color:#b91c1c;font-size:1.35rem">{{ kpis.total_triplets }}</div>
+    <div class="kpi-lbl">Triplets RDF</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-ic" style="background:#fffbeb">
+      <i class="bi bi-currency-exchange" style="color:#d97706;font-size:1.3rem"></i>
+    </div>
+    <div class="kpi-num" style="color:#92400e;font-size:1.3rem">{{ "%.0f"|format(kpis.valeur_totale / 1000000) }}M</div>
+    <div class="kpi-lbl">Valeur (Fbu)</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-ic" style="background:#f0fdf4">
+      <i class="bi bi-percent" style="color:#059669;font-size:1.3rem"></i>
+    </div>
+    <div class="kpi-num {% if kpis.taux_titrement >= 80 %}text-success{% elif kpis.taux_titrement >= 50 %}text-warning{% else %}text-danger{% endif %}">
+      {{ "%.0f"|format(kpis.taux_titrement) }}%
+    </div>
+    <div class="kpi-lbl">Taux titrement</div>
+  </div>
+
+</div>
+
+<!-- ═══ Actions rapides ═══ -->
+<div class="sc mb-4">
+  <div class="sc-head">
+    <span><i class="bi bi-lightning-charge-fill"></i> Actions rapides</span>
+  </div>
+  <div class="sc-body">
+    <div class="row g-2">
+      {% for ep, ic, bg, ic_col, title, sub in [
+        ('parcelles',               'bi-grid-3x3-gap',    '#eff6ff','#3b82f6','Parcelles cadastrales',    'Consulter, filtrer, détailler'),
+        ('chevauchements',          'bi-intersect',       '#fef2f2','#ef4444','Chevauchements géom.',     'Shapely + GeoSPARQL'),
+        ('validation',              'bi-shield-check',    '#f0fdf4','#22c55e','Validation SHACL',         'Contraintes W3C SHACL'),
+        ('ia',                      'bi-cpu',             '#fff7ed','#f97316','Détection IA fraude',       'Isolation Forest'),
+        ('connaissance',            'bi-diagram-3-fill',  '#fdf4ff','#a855f7','Graphe de connaissances',  'RDF/OWL · LADM · PROV-O'),
+        ('sparql_explorer',         'bi-search',          '#f0f9ff','#0ea5e9','Explorateur SPARQL',       '12 requêtes prédéfinies'),
+        ('graphe_editeur',          'bi-pencil-square',   '#fefce8','#ca8a04','Éditeur de graphes',       'Chart.js · 9 types'),
+        ('saisie',                  'bi-plus-circle-fill','#f0fdf4','#16a34a','Saisie de données',        'Parcelle, titre, mutation'),
+      ] %}
+      <div class="col-md-3 col-6">
+        <a href="{{ url_for(ep) }}" class="qa">
+          <div class="qa-ic" style="background:{{ bg }}">
+            <i class="bi {{ ic }}" style="color:{{ ic_col }}"></i>
+          </div>
+          <div>
+            <div class="qa-t">{{ title }}</div>
+            <div class="qa-s">{{ sub }}</div>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Graphiques + Communes + Risque ═══ -->
+<div class="row g-3 mb-3">
+
+  <div class="col-lg-5">
+    <div class="sc h-100">
+      <div class="sc-head">
+        <span><i class="bi bi-bar-chart-steps"></i> Taux de titrement (%)</span>
+      </div>
+      <div class="sc-body">
+        <canvas id="chartTaux" height="240"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="sc h-100">
+      <div class="sc-head">
+        <span><i class="bi bi-pie-chart-fill"></i> Valeur foncière (M Fbu)</span>
+      </div>
+      <div class="sc-body">
+        <canvas id="chartValeur" height="240"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-3">
+    <div class="sc h-100">
+      <div class="sc-head">
+        <span><i class="bi bi-shield-exclamation"></i> Risque &amp; RGPD</span>
+      </div>
+      <div class="sc-body text-center">
+        <div class="mb-3 mt-1">
+          <span class="{% if kpis.risque_global == 'Critique' %}badge-critique
+            {% elif kpis.risque_global == 'Élevé' %}badge-eleve
+            {% elif kpis.risque_global == 'Modéré' %}badge-modere
+            {% else %}badge-faible{% endif %}"
+            style="font-size:.85rem;padding:5px 18px">
+            {{ kpis.risque_global }}
+          </span>
+        </div>
+        <div class="mb-3">
+          <div class="text-muted" style="font-size:.70rem">Taux de titrement</div>
+          <div class="fw-bold" style="font-size:1.5rem;
+            {% if kpis.taux_titrement >= 80 %}color:#15803d
+            {% elif kpis.taux_titrement >= 50 %}color:#a16207
+            {% else %}color:#b91c1c{% endif %}">
+            {{ "%.1f"|format(kpis.taux_titrement) }}%
+          </div>
+          <div class="taux-bar mx-auto mt-1" style="width:80%">
+            <div class="taux-fill {% if kpis.taux_titrement >= 80 %}bg-success{% elif kpis.taux_titrement >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                 style="width:{{ kpis.taux_titrement }}%"></div>
+          </div>
+        </div>
+        <div style="font-size:.78rem" class="text-start">
+          {% for label, val, col in [
+            ('Sans titre',         kpis.nb_sans_titre,       '#ef4444'),
+            ('Mutations suspectes',kpis.nb_suspects,         '#f97316'),
+            ('Chevauchements',     kpis.nb_chevauchements,   '#eab308'),
+          ] %}
+          <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+            <span class="text-muted">{{ label }}</span>
+            <span class="fw-bold" style="color:{{ col }}">{{ val }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% if alertes_rgpd %}
+        <div class="mt-2 d-flex align-items-center gap-1 justify-content-center"
+             style="font-size:.70rem;color:#d97706">
+          <i class="bi bi-shield-lock-fill"></i>
+          {{ alertes_rgpd|length }} alerte(s) RGPD
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Tableau communes + Graphe de connaissances ═══ -->
+<div class="row g-3">
+
+  <div class="col-lg-8">
+    <div class="sc">
+      <div class="sc-head">
+        <span><i class="bi bi-geo-alt-fill"></i> Statistiques par commune</span>
+        <a href="{{ url_for('indicateurs') }}" class="sc-action">Voir tout →</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table-cadastre">
+          <thead>
+            <tr>
+              <th>Commune</th>
+              <th class="text-end">Parcelles</th>
+              <th class="text-end">Titrées</th>
+              <th class="text-end">Taux %</th>
+              <th class="text-end">Valeur M Fbu</th>
+              <th class="text-end">Mutations</th>
+              <th>Risque</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in communes %}
+            <tr>
+              <td style="font-weight:600;font-size:.82rem">{{ c.nom }}</td>
+              <td class="text-end" style="font-size:.82rem">{{ c.nb_parcelles }}</td>
+              <td class="text-end" style="font-size:.82rem">{{ c.nb_titrées }}</td>
+              <td class="text-end">
+                <div class="d-flex align-items-center justify-content-end gap-2">
+                  <div class="taux-bar" style="width:42px">
+                    <div class="taux-fill
+                      {% if c.taux_titrement >= 80 %}bg-success
+                      {% elif c.taux_titrement >= 50 %}bg-warning
+                      {% else %}bg-danger{% endif %}"
+                      style="width:{{ c.taux_titrement }}%"></div>
+                  </div>
+                  <span style="font-size:.78rem;font-weight:600;
+                    {% if c.taux_titrement >= 80 %}color:#15803d
+                    {% elif c.taux_titrement >= 50 %}color:#a16207
+                    {% else %}color:#b91c1c{% endif %}">
+                    {{ "%.0f"|format(c.taux_titrement) }}%
+                  </span>
+                </div>
+              </td>
+              <td class="text-end" style="font-size:.78rem">{{ "%.1f"|format(c.valeur_fcfa / 1000000) }}</td>
+              <td class="text-end" style="font-size:.78rem">{{ c.nb_mutations }}</td>
+              <td>
+                <span class="{% if c.risque_chev == 'Critique' %}badge-critique
+                  {% elif c.risque_chev == 'Élevé' %}badge-eleve
+                  {% elif c.risque_chev == 'Modéré' %}badge-modere
+                  {% else %}badge-faible{% endif %}">
+                  {{ c.risque_chev }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Activité récente + Graphes de connaissances -->
+  <div class="col-lg-4 d-flex flex-column gap-3">
+
+    <div class="sc">
+      <div class="sc-head">
+        <span><i class="bi bi-clock-history"></i> Activité récente</span>
+      </div>
+      <div class="sc-body" style="font-size:.78rem">
+        {% for ep, ic, bg_c, ic_c, lbl, sub in [
+          ('connaissance',       'bi-diagram-3-fill', '#eff6ff','#3b82f6','Graphe RDF',          'LADM + GeoSPARQL + PROV-O'),
+          ('graphes_nx',         'bi-diagram-3',      '#fdf4ff','#a855f7','Graphes NetworkX',    'Visualisation académique'),
+          ('graphe_editeur',     'bi-pencil-square',  '#fefce8','#ca8a04','Éditeur graphes',     'Chart.js interactif'),
+          ('connaissance_sparql_graphe','bi-search',  '#f0f9ff','#0ea5e9','SPARQL → Graphe',     '6 requêtes prédéfinies'),
+        ] %}
+        <a href="{{ url_for(ep) }}"
+           class="d-flex align-items-center gap-2 py-2 border-bottom text-decoration-none
+                  shortcut-item rounded px-1">
+          <div style="width:30px;height:30px;border-radius:6px;background:{{ bg_c }};
+                      display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <i class="bi {{ ic }}" style="color:{{ ic_c }};font-size:.85rem"></i>
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:.78rem;color:#1e293b">{{ lbl }}</div>
+            <div style="font-size:.68rem;color:#64748b">{{ sub }}</div>
+          </div>
+          <span class="badge-actif ms-auto">Actif</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="sc"
+         style="background:linear-gradient(145deg,#1c2340 0%,#2d3a5a 100%);
+                border:none;flex:1">
+      <div class="sc-body" style="color:#fff">
+        <div style="font-size:.70rem;text-transform:uppercase;letter-spacing:.8px;
+                    color:rgba(255,255,255,.45);margin-bottom:8px">
+          <i class="bi bi-diagram-3-fill me-1" style="color:#e8460a"></i>
+          Graphe de Connaissances RDF/OWL
+        </div>
+        <div style="font-size:.88rem;font-weight:700;margin-bottom:4px">
+          {{ kpis.total_triplets }} triplets · 5 provinces · 43 communes
+        </div>
+        <div style="font-size:.72rem;color:rgba(255,255,255,.52);margin-bottom:12px">
+          LADM ISO 19152 · GeoSPARQL · PROV-O · SHACL
+        </div>
+        <div class="d-flex flex-column gap-1">
+          {% for ep, ic, lbl in [
+            ('connaissance',            'bi-grid',           'Portail RDF/OWL'),
+            ('connaissance_graphe_rdf', 'bi-share-fill',     'Graphe RDF'),
+            ('connaissance_ontologie',  'bi-diagram-2',      'Ontologie LADM'),
+            ('graphes_nx',              'bi-diagram-3-fill', 'Graphes NetworkX'),
+          ] %}
+          <a href="{{ url_for(ep) }}"
+             class="d-flex align-items-center gap-2 px-2 py-1 rounded"
+             style="background:rgba(255,255,255,.07);font-size:.75rem;
+                    color:rgba(255,255,255,.82);transition:.12s"
+             onmouseover="this.style.background='rgba(232,70,10,.3)'"
+             onmouseout="this.style.background='rgba(255,255,255,.07)'">
+            <i class="bi {{ ic }}" style="color:#e8460a;width:14px;text-align:center"></i>
+            {{ lbl }}
+            <i class="bi bi-arrow-right ms-auto" style="font-size:.6rem;opacity:.5"></i>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const NOMS = {{ comm_noms|safe }};
+const TAUX = {{ comm_taux|safe }};
+const VALS = {{ comm_vals|safe }};
+const PAL  = ['#3b82f6','#22c55e','#f97316','#a855f7','#ef4444',
+              '#0ea5e9','#14b8a6','#eab308','#6366f1','#f43f5e'];
+
+new Chart(document.getElementById('chartTaux'), {
+  type: 'bar',
+  data: {
+    labels  : NOMS,
+    datasets: [{
+      data: TAUX,
+      backgroundColor: TAUX.map(t => t>=80?'#22c55e':t>=50?'#f59e0b':'#ef4444'),
+      borderRadius: 5, borderSkipped: false,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    plugins: { legend:{display:false}, tooltip:{callbacks:{label:c=>` ${c.raw.toFixed(1)} %`}}},
+    scales: {
+      x:{beginAtZero:true,max:100,grid:{color:'#f1f5f9'},ticks:{font:{size:9}}},
+      y:{grid:{display:false},ticks:{font:{size:9}}}
+    }
+  }
+});
+
+new Chart(document.getElementById('chartValeur'), {
+  type: 'doughnut',
+  data: {
+    labels  : NOMS,
+    datasets:[{ data:VALS, backgroundColor:PAL, borderWidth:2, borderColor:'#fff', hoverOffset:4 }]
+  },
+  options: {
+    cutout : '65%',
+    plugins:{
+      legend:{position:'bottom',labels:{font:{size:9},boxWidth:9,padding:7}},
+      tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw.toFixed(1)} M Fbu`}}
+    }
+  }
+});
+</script>
+{% endblock %}

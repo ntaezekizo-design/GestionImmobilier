@@ -1,0 +1,155 @@
+﻿{% extends "base.html" %}
+{% block title %}Parcelle {{ pid }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('parcelles') }}">Parcelles</a></li>
+      <li class="breadcrumb-item active">{{ pid }}</li>
+    </ol>
+  </nav>
+  <div class="btn-group">
+    <button type="button" class="btn btn-sm btn-outline-success dropdown-toggle" data-bs-toggle="dropdown" title="Exporter cette parcelle">
+      <i class="bi bi-download me-1"></i>Export
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end">
+      <li><a class="dropdown-item" href="{{ url_for('export.export_pdf_parcelle', parcel_id=pid) }}"><i class="bi bi-file-pdf me-2"></i>Certificat PDF</a></li>
+      <li><a class="dropdown-item" href="{{ url_for('export.export_gis_geojson_parcelles') }}"><i class="bi bi-geo me-2"></i>GeoJSON</a></li>
+      <li><a class="dropdown-item" href="{{ url_for('export.export_gis_kml_parcelles') }}"><i class="bi bi-geo me-2"></i>KML</a></li>
+    </ul>
+  </div>
+  <a href="{{ url_for('parcelles') }}" class="btn btn-sm btn-outline-secondary ms-2">
+    <i class="bi bi-arrow-left me-1"></i>Retour
+  </a>
+</div>
+
+<div class="row g-4">
+  <!-- Infos de base -->
+  <div class="col-md-5">
+    <div class="section-card">
+      <h5><i class="bi bi-info-circle me-2"></i>Informations</h5>
+      <table class="table table-borderless table-sm mb-0">
+        <tr><th class="text-muted">ID</th><td><code>{{ pid }}</code></td></tr>
+        <tr><th class="text-muted">Numéro</th><td><strong>{{ info.numero }}</strong></td></tr>
+        <tr><th class="text-muted">Usage</th>
+          <td>
+            <span class="badge
+              {% if info.usage == 'Résidentiel' %}bg-info text-dark
+              {% elif info.usage == 'Commercial' %}bg-warning text-dark
+              {% elif info.usage == 'Agricole' %}bg-success
+              {% elif info.usage == 'Industriel' %}bg-secondary
+              {% else %}bg-light text-dark{% endif %}">
+              {{ info.usage }}
+            </span>
+          </td>
+        </tr>
+        <tr><th class="text-muted">Superficie</th>
+            <td>{{ "{:,.0f}".format(info.superficie|float) }} m²</td></tr>
+        <tr><th class="text-muted">Commune</th><td>{{ info.nomCommune }}</td></tr>
+        {% if info.wkt %}
+        <tr><th class="text-muted">Géométrie (WKT)</th>
+            <td><code class="small text-break">{{ info.wkt[:80] }}…</code></td></tr>
+        {% endif %}
+      </table>
+    </div>
+
+    <!-- Mini-carte de la parcelle -->
+    {% if info.wkt %}
+    <div class="section-card mt-3">
+      <h5><i class="bi bi-map me-2"></i>Localisation</h5>
+      <div id="mapDetail" style="height:300px;border-radius:8px"></div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Historique PROV-O -->
+  <div class="col-md-7">
+    <div class="section-card">
+      <h5><i class="bi bi-clock-history me-2"></i>Historique foncier (PROV-O)</h5>
+      {% if historique %}
+      <div class="table-responsive">
+        <table class="table table-sm table-hover table-cadastre mb-0">
+          <thead>
+            <tr>
+              <th>Titre</th><th>Type mutation</th><th>Date</th>
+              <th class="text-end">Prix (Fbu)</th>
+              <th>Vendeur</th><th>Acheteur</th><th>Acte</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for h in historique %}
+            <tr>
+              <td><small>{{ h.numeroTitre }}</small></td>
+              <td>
+                <span class="badge
+                  {% if h.typeMutation == 'Vente' %}bg-primary
+                  {% elif h.typeMutation == 'Donation' %}bg-success
+                  {% elif h.typeMutation == 'Héritage' %}bg-secondary
+                  {% else %}bg-info text-dark{% endif %}">
+                  {{ h.typeMutation }}
+                </span>
+              </td>
+              <td><small>{{ h.dateMutation }}</small></td>
+              <td class="text-end">
+                {% if h.prixMutation %}
+                  {{ "{:,.0f}".format(h.prixMutation|float) }}
+                {% else %}—{% endif %}
+              </td>
+              <td><small>{{ h.nomVendeur }}</small></td>
+              <td><small>{{ h.nomAcheteur }}</small></td>
+              <td><small>{{ h.numeroActe }}</small></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-muted text-center py-4">
+        <i class="bi bi-clock-history fs-2 d-block mb-2 opacity-25"></i>
+        Aucun historique de mutation enregistré.
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Chemin PROV-O visualisé -->
+    {% if historique|length > 1 %}
+    <div class="section-card mt-3">
+      <h5><i class="bi bi-diagram-3 me-2"></i>Chaîne de provenance PROV-O</h5>
+      <div class="d-flex align-items-center flex-wrap gap-2">
+        {% for h in historique %}
+        <div class="text-center">
+          <div class="badge bg-primary p-2">{{ h.nomAcheteur[:20] }}</div>
+          <div class="small text-muted">{{ h.dateMutation }}</div>
+        </div>
+        {% if not loop.last %}
+        <i class="bi bi-arrow-right text-primary fs-5"></i>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if info.wkt %}
+<script>
+// Affiche la géométrie WKT dans Leaflet
+const wkt = `{{ info.wkt }}`;
+const map = L.map('mapDetail');
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap'
+}).addTo(map);
+
+try {
+  const coords = wkt.match(/[-\d.]+\s+[-\d.]+/g)
+    .map(p => { const [x, y] = p.split(' '); return [parseFloat(y), parseFloat(x)]; });
+  const poly = L.polygon(coords, {color: '#0d6efd', fillOpacity: 0.35}).addTo(map);
+  map.fitBounds(poly.getBounds(), {padding: [20,20]});
+} catch(e) { console.error(e); }
+</script>
+{% endif %}
+{% endblock %}
+

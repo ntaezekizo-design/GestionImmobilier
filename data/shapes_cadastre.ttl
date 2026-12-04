@@ -1,0 +1,238 @@
+@prefix cadastre: <http://cadastre.ens-eze.org/ontologie#> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix shapes: <http://cadastre.ens-eze.org/shapes#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+shapes:ActeNotarieShape a sh:NodeShape ;
+    sh:name "Contraintes sur les actes notariés"@fr ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:message "Le notaire rédacteur est obligatoire."@fr ;
+            sh:minCount 1 ;
+            sh:path cadastre:notaire ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:message "Le numéro d'acte est obligatoire."@fr ;
+            sh:minCount 1 ;
+            sh:path cadastre:numeroActe ],
+        [ sh:datatype xsd:date ;
+            sh:maxCount 1 ;
+            sh:message "La date de l'acte est obligatoire."@fr ;
+            sh:minCount 1 ;
+            sh:path cadastre:dateActe ] ;
+    sh:targetClass cadastre:ActeNotarie .
+
+shapes:CommuneShape a sh:NodeShape ;
+    sh:name "Contraintes sur les communes"@fr ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:message "Le code commune est obligatoire."@fr ;
+            sh:minCount 1 ;
+            sh:path cadastre:codeCommune ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:message "Le nom de la commune est obligatoire."@fr ;
+            sh:minCount 1 ;
+            sh:path cadastre:nomCommune ],
+        [ sh:message "Chaque commune doit avoir un lien vers GeoNames (données liées)."@fr ;
+            sh:minCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:path cadastre:lieuGeoNames ] ;
+    sh:targetClass cadastre:Commune .
+
+shapes:DroitShape a sh:NodeShape ;
+    sh:description "Type de droit et date de début obligatoires."@fr ;
+    sh:name "Contraintes sur les droits fonciers"@fr ;
+    sh:property [ sh:datatype xsd:date ;
+            sh:maxCount 1 ;
+            sh:message "La date de début du droit est obligatoire."@fr ;
+            sh:minCount 1 ;
+            sh:path cadastre:dateDebutDroit ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:message "Le type de droit (PleinePropriete, Usufruit, etc.) est obligatoire."@fr ;
+            sh:minCount 1 ;
+            sh:path cadastre:typeDroit ],
+        [ sh:message "Tout droit foncier doit être justifié par au moins un acte notarié."@fr ;
+            sh:minCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:path cadastre:justifiePar ] ;
+    sh:targetClass cadastre:Droit .
+
+shapes:GeometrieShape a sh:NodeShape ;
+    sh:description "La géométrie WKT doit être présente et non vide."@fr ;
+    sh:name "Contraintes sur les géométries GeoSPARQL"@fr ;
+    sh:property [ sh:maxCount 1 ;
+            sh:message "La géométrie doit être un littéral WKT valide (POLYGON, POINT, etc.)."@fr ;
+            sh:minCount 1 ;
+            sh:path geo:asWKT ;
+            sh:pattern "^(POLYGON|POINT|LINESTRING|MULTIPOLYGON)\\s*\\(" ] ;
+    sh:targetClass geo:Geometry .
+
+shapes:MutationFonciereShape a sh:NodeShape ;
+    sh:description "Date, type et parties prenantes obligatoires."@fr ;
+    sh:name "Contraintes sur les mutations foncières"@fr ;
+    sh:property [ sh:datatype xsd:date ;
+            sh:maxCount 1 ;
+            sh:message "La date de la mutation est obligatoire."@fr ;
+            sh:minCount 1 ;
+            sh:path cadastre:dateMutation ],
+        [ sh:maxCount 1 ;
+            sh:message "La mutation doit avoir un vendeur identifié."@fr ;
+            sh:minCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:path cadastre:vendeurMutation ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:message "Le type de mutation est obligatoire."@fr ;
+            sh:minCount 1 ;
+            sh:path cadastre:typeMutation ],
+        [ sh:maxCount 1 ;
+            sh:message "La mutation doit avoir un acheteur identifié."@fr ;
+            sh:minCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:path cadastre:acheteurMutation ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:message "Le prix de mutation doit être un décimal positif ou nul."@fr ;
+            sh:minCount 1 ;
+            sh:minInclusive 0.0 ;
+            sh:path cadastre:prixMutation ] ;
+    sh:targetClass cadastre:MutationFonciere .
+
+shapes:ParcelleShape a sh:NodeShape ;
+    sh:description "Vérifie les champs obligatoires et la cohérence d'une parcelle."@fr ;
+    sh:name "Contraintes sur les parcelles cadastrales"@fr ;
+    sh:property [ sh:message "Chaque parcelle doit avoir au moins une géométrie GeoSPARQL."@fr ;
+            sh:minCount 1 ;
+            sh:nodeKind sh:BlankNodeOrIRI ;
+            sh:path geo:hasGeometry ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:message "La superficie doit être un décimal strictement positif."@fr ;
+            sh:minCount 1 ;
+            sh:minExclusive 0.0 ;
+            sh:path cadastre:superficie ],
+        [ sh:maxCount 1 ;
+            sh:message "Chaque parcelle doit être rattachée à exactement une commune."@fr ;
+            sh:minCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:path cadastre:estSitueDans ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:message "Le numéro de parcelle est obligatoire et doit respecter le format XX-NNN-AAAA."@fr ;
+            sh:minCount 1 ;
+            sh:name "numéro de parcelle" ;
+            sh:path cadastre:numeroParcelle ;
+            sh:pattern "^[A-Z]{2,4}-\\d{3}-\\d{4}$" ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:message "L'usage de la parcelle est obligatoire."@fr ;
+            sh:minCount 1 ;
+            sh:path cadastre:usageParcelle ] ;
+    sh:targetClass cadastre:Parcelle .
+
+shapes:PersonneMoraleShape a sh:NodeShape ;
+    sh:name "Contraintes sur les personnes morales"@fr ;
+    sh:property [ sh:message "Le RCCM d'une personne morale doit respecter le format RC-XX-AAAA-X-NNNNN."@fr ;
+            sh:minCount 1 ;
+            sh:path cadastre:cinProprietaire ;
+            sh:pattern "^RC-[A-Z]{2,4}-\\d{4}-[A-Z]-\\d+$" ] ;
+    sh:targetClass cadastre:PersonneMorale .
+
+shapes:PersonnePhysiqueShape a sh:NodeShape ;
+    sh:description "Données personnelles sensibles – conformité RGPD."@fr ;
+    sh:name "Contraintes sur les personnes physiques"@fr ;
+    sh:property [ sh:datatype xsd:date ;
+            sh:maxCount 1 ;
+            sh:message "La date de naissance ne peut être saisie qu'une seule fois (donnée sensible RGPD)."@fr ;
+            sh:path cadastre:dateNaissanceProprietaire ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:message "L'adresse est unique par propriétaire."@fr ;
+            sh:path cadastre:adresseProprietaire ] ;
+    sh:targetClass cadastre:PersonnePhysique .
+
+shapes:ProprietaireShape a sh:NodeShape ;
+    sh:description "Identification minimale de tout propriétaire."@fr ;
+    sh:name "Contraintes sur les propriétaires"@fr ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:message "Le CIN ou RCCM est obligatoire (identifiant officiel)."@fr ;
+            sh:minCount 1 ;
+            sh:path cadastre:cinProprietaire ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:message "Le nom du propriétaire est obligatoire."@fr ;
+            sh:minCount 1 ;
+            sh:path cadastre:nomProprietaire ] ;
+    sh:targetClass cadastre:Proprietaire .
+
+shapes:ScoreAnomalieShape a sh:NodeShape ;
+    sh:name "Score d'anomalie IA entre 0 et 1"@fr ;
+    sh:property [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:maxInclusive 1.0 ;
+            sh:message "Le score d'anomalie doit être compris entre 0.0 et 1.0."@fr ;
+            sh:minCount 1 ;
+            sh:minInclusive 0.0 ;
+            sh:path cadastre:scoreAnomalie ] ;
+    sh:targetClass cadastre:MutationFonciere .
+
+shapes:TitreFoncierShape a sh:NodeShape ;
+    sh:description "Vérifie la présence des champs clés et l'unicité du numéro."@fr ;
+    sh:name "Contraintes sur les titres fonciers"@fr ;
+    sh:property [ sh:datatype xsd:date ;
+            sh:maxCount 1 ;
+            sh:message "La date d'enregistrement du titre est obligatoire."@fr ;
+            sh:minCount 1 ;
+            sh:path cadastre:dateEnregistrement ],
+        [ sh:message "Un titre foncier doit avoir au moins un propriétaire."@fr ;
+            sh:minCount 1 ;
+            sh:nodeKind sh:IRI ;
+            sh:path cadastre:aPourProprietaire ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxCount 1 ;
+            sh:message "La valeur estimée doit être un décimal positif ou nul."@fr ;
+            sh:minCount 1 ;
+            sh:minInclusive 0.0 ;
+            sh:path cadastre:valeurEstimee ],
+        [ sh:datatype xsd:string ;
+            sh:maxCount 1 ;
+            sh:message "Le numéro de titre est obligatoire (format TF-XX-NNN/AAAA)."@fr ;
+            sh:minCount 1 ;
+            sh:path cadastre:numeroTitre ;
+            sh:pattern "^TF-[A-Z]{2,4}-\\d{3}/\\d{4}$" ] ;
+    sh:targetClass cadastre:TitreFoncier .
+
+shapes:UniCiteNumeroTitreShape a sh:NodeShape ;
+    sh:description "Deux titres ne peuvent pas partager le même numéro."@fr ;
+    sh:name "Unicité du numéro de titre foncier"@fr ;
+    sh:sparql [ sh:message "Doublon de numéro de titre détecté : deux titres ont le même numeroTitre."@fr ;
+            sh:select """
+        PREFIX cadastre: <http://cadastre.ens-eze.org/ontologie#>
+        SELECT $this ?numero
+        WHERE {
+            $this cadastre:numeroTitre ?numero .
+            ?autre cadastre:numeroTitre ?numero .
+            FILTER ($this != ?autre)
+        }
+    """ ] ;
+    sh:targetClass cadastre:TitreFoncier .
+
+shapes:VendeurAcheteurDifferentsShape a sh:NodeShape ;
+    sh:description "Une mutation ne peut avoir le même individu comme vendeur et acheteur."@fr ;
+    sh:name "Vendeur et acheteur distincts"@fr ;
+    sh:sparql [ sh:message "Le vendeur et l'acheteur d'une mutation doivent être des personnes différentes."@fr ;
+            sh:select """
+        PREFIX cadastre: <http://cadastre.ens-eze.org/ontologie#>
+        SELECT $this
+        WHERE {
+            $this cadastre:vendeurMutation  ?v .
+            $this cadastre:acheteurMutation ?a .
+            FILTER (?v = ?a)
+        }
+    """ ] ;
+    sh:targetClass cadastre:MutationFonciere .
+

@@ -1,0 +1,157 @@
+════════════════════════════════════════════════════════════════════════════════
+   🇧🇮 SIG CADASTRAL BURUNDI v1.1 — RACCOURCI CORRIGÉ ✅
+════════════════════════════════════════════════════════════════════════════════
+
+🔧 CORRECTION EFFECTUÉE
+   ❌ Ancien problème  : Erreur "Demander droits administrateur"
+   ✅ Nouvelle solution : Raccourci sans permissions admin
+   ✅ Statut           : FONCTIONNEL
+
+════════════════════════════════════════════════════════════════════════════════
+📍 RACCOURCI CORRIGÉ
+════════════════════════════════════════════════════════════════════════════════
+
+LOCALISATION
+   Desktop : C:\Users\SERVICE INFORMATIQUE\Desktop\SIG Cadastral Burundi.lnk
+
+PROPRIÉTÉS
+   Cible          : e:\...\launch_simple.bat
+   Type           : Batch file (CMD)
+   Permissions    : ✅ Utilisateur standard (PAS admin)
+   Icône          : 🌐 Globe
+
+AVANTAGES
+   ✅ Pas de demande admin
+   ✅ Plus rapide
+   ✅ Plus simple
+   ✅ Compatible tous les Windows
+
+════════════════════════════════════════════════════════════════════════════════
+🚀 UTILISATION NOUVELLE VERSION
+════════════════════════════════════════════════════════════════════════════════
+
+ÉTAPES SIMPLES
+   1. Allez sur le Bureau
+   2. Double-cliquez : "SIG Cadastral Burundi.lnk"
+      └─ Une fenêtre CMD s'ouvre
+      └─ Vérification dépendances (5-10 sec)
+      └─ Lancement Python (5 sec)
+      └─ Navigateur s'ouvre automatiquement
+   3. L'application est prête → http://127.0.0.1:5000/dashboard
+
+TEMPS TOTAL
+   Démarrage : 10-15 secondes (normal)
+   Arrêt     : Fermer la fenêtre CMD ou Ctrl+C
+
+════════════════════════════════════════════════════════════════════════════════
+📊 COMPARAISON ANCIEN vs NOUVEAU
+════════════════════════════════════════════════════════════════════════════════
+
+                      ANCIEN              NOUVEAU
+                      ──────              ───────
+Permissions           Admin required ❌    User level ✅
+Complexité            PowerShell + PS     Batch simple
+Erreurs               Accès refusé ❌     Aucune ✅
+Vitesse               Lent (PS load)      Rapide ⚡
+Compatibilité         Windows restreint   Tous Windows ✅
+Utilisation           Complexe ❌         Simple ✅
+Support               Difficile           Facile ✅
+
+════════════════════════════════════════════════════════════════════════════════
+📋 FICHIERS UTILISÉS
+════════════════════════════════════════════════════════════════════════════════
+
+✅ launch_simple.bat
+   • Script batch qui lance l'application
+   • Vérifie Python + dépendances
+   • Pas de permissions admin requises
+   • Direct et efficace
+
+✅ SIG Cadastral Burundi.lnk
+   • Pointe vers launch_simple.bat
+   • Localisation : Bureau
+   • Prêt à utiliser
+
+✅ create_simple_shortcut.vbs (Optionnel)
+   • Alternative pour recréer le raccourci
+   • VBScript (double-cliquez pour exécuter)
+   • Utile si raccourci corrompu
+
+════════════════════════════════════════════════════════════════════════════════
+❓ FAQ - DÉPANNAGE RAPIDE
+════════════════════════════════════════════════════════════════════════════════
+
+Q1 : Toujours une erreur "admin" ?
+   R : Redémarrer Windows ou loginer avec autre compte
+      (permissions peuvent être cachées)
+
+Q2 : Python non trouvé ?
+   R : Installer Python 3.9+ et cocher "Add Python to PATH"
+      https://www.python.org/downloads/
+
+Q3 : "Module not found" ?
+   R : Ouvrir CMD et lancer :
+      pip install -r requirements.txt
+
+Q4 : Port 5000 occupé ?
+   R : Fermer l'autre application ou modifier port dans app.py
+
+Q5 : Raccourci corrompu ?
+   R : Double-cliquez create_simple_shortcut.vbs
+      Cela recréera le raccourci
+
+════════════════════════════════════════════════════════════════════════════════
+✅ NOUVELLES CAPACITÉS v1.1
+════════════════════════════════════════════════════════════════════════════════
+
+Le raccourci donne accès à :
+
+🌍 MULTI-LANGUE
+   • Sélecteur langue : Menu (dropdown 🇫🇷🇧🇮🇬🇧)
+   • 57 chaînes UI traduites
+   • Support complet : Français, Kirundi, Anglais
+
+📥 EXPORTS (5 formats)
+   • PDF : Certificats + Rapports
+   • Excel : Multi-feuilles
+   • GeoJSON : Import SIG
+   • Shapefile : ArcGIS, QGIS
+   • KML : Google Earth
+
+🧠 DOCUMENTATION GNN (35+ pages)
+   • Architecture Guide (20 pages)
+   • API Reference (15 pages)
+   • Accès : Menu → Connaissances & IA → GNN Guides
+
+════════════════════════════════════════════════════════════════════════════════
+📝 NOTES IMPORTANTES
+════════════════════════════════════════════════════════════════════════════════
+
+✓ Nouveau raccourci créé avec succès
+✓ Permissions corrigées (plus d'admin requis)
+✓ Fonctionne avec compte utilisateur standard
+✓ Performances améliorées
+✓ Installation plus rapide
+
+⚠ Si problème persiste :
+   • Vérifier Python dans PATH
+   • Vérifier que le dossier projet existe
+   • Consulter FIX_PERMISSIONS_RACCOURCI.md
+
+════════════════════════════════════════════════════════════════════════════════
+🎉 PRÊT À L'EMPLOI
+════════════════════════════════════════════════════════════════════════════════
+
+Le raccourci v1.1 corrigé est prêt :
+   ✅ Pas de permissions admin
+   ✅ Lancement simple (double-clic)
+   ✅ Toutes les v1.1 accessibles
+   ✅ Documentation complète (145+ pages)
+
+════════════════════════════════════════════════════════════════════════════════
+
+🚀 À BIENTÔT SUR LE BUREAU !
+
+Version : 1.1 | Date : Décembre 2026 | Status : ✅ OPÉRATIONNEL
+
+════════════════════════════════════════════════════════════════════════════════

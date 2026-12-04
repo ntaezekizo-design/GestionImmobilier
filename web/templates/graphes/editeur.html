@@ -1,0 +1,922 @@
+{% extends "base.html" %}
+{% block title %}Éditeur de graphes{% endblock %}
+
+{% block extra_head %}
+<style>
+/* ── Layout éditeur ─────────────────────────────────────────────────── */
+.editor-wrap   { display:flex; gap:0; height:calc(100vh - 130px); min-height:600px; }
+.panel-left    { width:300px; min-width:260px; max-width:340px; overflow-y:auto;
+                 background:#fff; border-right:2px solid #e9ecef;
+                 display:flex; flex-direction:column; flex-shrink:0; }
+.panel-center  { flex:1; display:flex; flex-direction:column; overflow:hidden; background:#f8f9fa; }
+.panel-right   { width:260px; min-width:220px; overflow-y:auto;
+                 background:#fff; border-left:2px solid #e9ecef; flex-shrink:0; }
+
+/* ── Sections panneaux ──────────────────────────────────────────────── */
+.panel-section { padding:14px 16px; border-bottom:1px solid #f0f0f0; }
+.panel-section h6 { font-size:.78rem; text-transform:uppercase;
+                    letter-spacing:.6px; color:#6c757d; margin-bottom:10px; }
+
+/* ── Boutons de type de graphe ──────────────────────────────────────── */
+.chart-type-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.chart-type-btn  {
+  border:2px solid #e9ecef; border-radius:8px; padding:10px 4px;
+  cursor:pointer; text-align:center; background:#fff;
+  transition:all .15s; font-size:.75rem; color:#495057;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+}
+.chart-type-btn:hover  { border-color:#0d6efd; color:#0d6efd; background:#f0f5ff; }
+.chart-type-btn.active { border-color:#0d6efd; background:#0d6efd; color:#fff; }
+.chart-type-btn i { font-size:1.4rem; }
+
+/* ── Zone canvas ────────────────────────────────────────────────────── */
+.canvas-wrap {
+  flex:1; display:flex; align-items:center; justify-content:center;
+  padding:20px; overflow:auto; position:relative;
+}
+#mainChart { max-width:100%; max-height:100%; }
+
+/* ── Barre d'outils ─────────────────────────────────────────────────── */
+.toolbar {
+  display:flex; align-items:center; gap:8px; padding:10px 16px;
+  background:#fff; border-bottom:1px solid #e9ecef; flex-wrap:wrap;
+}
+.toolbar .sep { width:1px; height:24px; background:#dee2e6; }
+
+/* ── Palettes de couleurs ───────────────────────────────────────────── */
+.palette-grid { display:flex; flex-wrap:wrap; gap:5px; }
+.pal-btn {
+  width:22px; height:22px; border-radius:4px; cursor:pointer;
+  border:2px solid transparent; transition:.1s;
+}
+.pal-btn:hover, .pal-btn.active { border-color:#333; transform:scale(1.15); }
+
+/* ── Dataset pills ──────────────────────────────────────────────────── */
+.ds-pill {
+  display:inline-flex; align-items:center; gap:5px;
+  background:#e9ecef; border-radius:20px; padding:3px 10px;
+  font-size:.8rem; cursor:pointer; transition:.1s;
+  border:2px solid transparent;
+}
+.ds-pill:hover  { border-color:#0d6efd; }
+.ds-pill.active { background:#0d6efd; color:#fff; border-color:#0d6efd; }
+
+/* ── Miniatures graphes récents ─────────────────────────────────────── */
+.saved-thumb {
+  border:2px solid #e9ecef; border-radius:8px; padding:8px;
+  cursor:pointer; font-size:.75rem; text-align:center;
+  transition:.15s; background:#fff;
+}
+.saved-thumb:hover { border-color:#0d6efd; }
+
+/* ── Responsive ─────────────────────────────────────────────────────── */
+@media (max-width:900px) {
+  .panel-right { display:none; }
+  .panel-left  { width:220px; }
+}
+@media (max-width:600px) {
+  .editor-wrap { flex-direction:column; height:auto; }
+  .panel-left  { width:100%; max-width:100%; border-right:none; border-bottom:2px solid #e9ecef; }
+  .canvas-wrap { min-height:300px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ── En-tête compact ──────────────────────────────────────────────────── -->
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <div>
+    <nav aria-label="breadcrumb" class="mb-0">
+      <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('graphes') }}">Graphes</a></li>
+        <li class="breadcrumb-item active">Éditeur interactif</li>
+      </ol>
+    </nav>
+    <h4 class="mb-0 mt-1">
+      <i class="bi bi-pencil-square text-primary me-2"></i>Éditeur de graphes
+    </h4>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-sm btn-outline-secondary" onclick="resetAll()" title="Réinitialiser">
+      <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+    </button>
+    <button class="btn btn-sm btn-success" onclick="exportPNG()">
+      <i class="bi bi-download me-1"></i>PNG
+    </button>
+    <button class="btn btn-sm btn-outline-primary" onclick="exportSVG()">
+      <i class="bi bi-filetype-svg me-1"></i>SVG
+    </button>
+    <button class="btn btn-sm btn-outline-dark" onclick="saveGraph()">
+      <i class="bi bi-bookmark me-1"></i>Sauver
+    </button>
+  </div>
+</div>
+
+<!-- ── Corps éditeur ────────────────────────────────────────────────────── -->
+<div class="editor-wrap border rounded overflow-hidden shadow-sm">
+
+  <!-- ════════ PANNEAU GAUCHE : Données + Type ════════ -->
+  <div class="panel-left">
+
+    <!-- Source de données -->
+    <div class="panel-section">
+      <h6><i class="bi bi-database me-1"></i>Source de données</h6>
+      <select id="selSource" class="form-select form-select-sm mb-2" onchange="onSourceChange()">
+        <option value="communes_taux">Communes — Taux de titrement</option>
+        <option value="communes_valeur">Communes — Valeur foncière (M Fbu)</option>
+        <option value="communes_parcelles">Communes — Nombre de parcelles</option>
+        <option value="communes_superficie">Communes — Superficie (m²)</option>
+        <option value="communes_mutations">Communes — Mutations</option>
+        <option value="communes_stack">Communes — Titrées vs Sans titre</option>
+        <option value="provinces_taux">Provinces — Taux de titrement</option>
+        <option value="provinces_valeur">Provinces — Valeur foncière (M Fbu)</option>
+        <option value="provinces_parc">Provinces — Nombre de parcelles</option>
+        <option value="usages_count">Usages — Nombre de parcelles</option>
+        <option value="usages_surf">Usages — Superficie (m²)</option>
+        <option value="mutations_annee">Mutations — Par année</option>
+        <option value="mutations_prix">Mutations — Volume financier (M Fbu)</option>
+        <option value="mutations_types">Mutations — Types</option>
+        <option value="proprios_titres">Propriétaires — Nb de titres</option>
+        <option value="proprios_valeur">Propriétaires — Valeur (M Fbu)</option>
+        <option value="titrement_global">KPI global — Titrement</option>
+      </select>
+
+      <!-- Aperçu données sélectionnées -->
+      <div id="dataPreview" class="mt-2 p-2 bg-light rounded"
+           style="font-size:.75rem;max-height:80px;overflow-y:auto;line-height:1.6">
+      </div>
+    </div>
+
+    <!-- Type de graphe -->
+    <div class="panel-section">
+      <h6><i class="bi bi-grid-1x2 me-1"></i>Type de graphe</h6>
+      <div class="chart-type-grid">
+        <div class="chart-type-btn active" onclick="setType('bar')" data-type="bar">
+          <i class="bi bi-bar-chart-fill"></i>Barres
+        </div>
+        <div class="chart-type-btn" onclick="setType('bar_h')" data-type="bar_h">
+          <i class="bi bi-bar-chart-steps"></i>Barres H.
+        </div>
+        <div class="chart-type-btn" onclick="setType('line')" data-type="line">
+          <i class="bi bi-graph-up"></i>Courbe
+        </div>
+        <div class="chart-type-btn" onclick="setType('area')" data-type="area">
+          <i class="bi bi-graph-up-arrow"></i>Aire
+        </div>
+        <div class="chart-type-btn" onclick="setType('doughnut')" data-type="doughnut">
+          <i class="bi bi-pie-chart-fill"></i>Donut
+        </div>
+        <div class="chart-type-btn" onclick="setType('pie')" data-type="pie">
+          <i class="bi bi-pie-chart"></i>Camembert
+        </div>
+        <div class="chart-type-btn" onclick="setType('radar')" data-type="radar">
+          <i class="bi bi-bullseye"></i>Radar
+        </div>
+        <div class="chart-type-btn" onclick="setType('polarArea')" data-type="polarArea">
+          <i class="bi bi-record-circle"></i>Polaire
+        </div>
+        <div class="chart-type-btn" onclick="setType('scatter')" data-type="scatter">
+          <i class="bi bi-distribute-vertical"></i>Nuage
+        </div>
+      </div>
+    </div>
+
+    <!-- Options de style -->
+    <div class="panel-section">
+      <h6><i class="bi bi-palette me-1"></i>Palette de couleurs</h6>
+      <div class="palette-grid" id="paletteGrid"></div>
+    </div>
+
+    <!-- Tri et filtrage -->
+    <div class="panel-section">
+      <h6><i class="bi bi-funnel me-1"></i>Données</h6>
+      <div class="d-flex flex-column gap-2">
+        <div>
+          <label class="form-label small mb-1">Nb d'éléments affichés</label>
+          <input type="range" id="sliceRange" min="2" max="50" value="20"
+                 class="form-range" oninput="onSliceChange(this.value)">
+          <span class="small text-muted" id="sliceVal">20</span>
+        </div>
+        <div>
+          <label class="form-label small mb-1">Tri</label>
+          <select id="selSort" class="form-select form-select-sm" onchange="renderChart()">
+            <option value="none">Ordre naturel</option>
+            <option value="asc">Croissant</option>
+            <option value="desc">Décroissant</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graphes sauvegardés -->
+    <div class="panel-section flex-grow-1">
+      <h6><i class="bi bi-bookmark-star me-1"></i>Sauvegardés <span class="badge bg-secondary" id="savedCount">0</span></h6>
+      <div id="savedList" class="d-flex flex-column gap-2 mt-1"></div>
+    </div>
+  </div>
+
+  <!-- ════════ PANNEAU CENTRE : Canvas + Toolbar ════════ -->
+  <div class="panel-center">
+
+    <!-- Barre d'outils -->
+    <div class="toolbar">
+      <span class="text-muted small fw-semibold" id="chartTitle" style="min-width:120px">Graphe</span>
+      <div class="sep"></div>
+
+      <!-- Titre personnalisé -->
+      <input type="text" id="inpTitle" class="form-control form-control-sm"
+             style="max-width:200px" placeholder="Titre du graphe…"
+             oninput="updateTitle(this.value)">
+
+      <div class="sep"></div>
+
+      <!-- Afficher légende -->
+      <div class="form-check form-switch mb-0">
+        <input type="checkbox" class="form-check-input" id="chkLegend" checked
+               onchange="renderChart()">
+        <label class="form-check-label small" for="chkLegend">Légende</label>
+      </div>
+
+      <!-- Afficher valeurs -->
+      <div class="form-check form-switch mb-0">
+        <input type="checkbox" class="form-check-input" id="chkDatalabels"
+               onchange="renderChart()">
+        <label class="form-check-label small" for="chkDatalabels">Valeurs</label>
+      </div>
+
+      <!-- Grille -->
+      <div class="form-check form-switch mb-0">
+        <input type="checkbox" class="form-check-input" id="chkGrid" checked
+               onchange="renderChart()">
+        <label class="form-check-label small" for="chkGrid">Grille</label>
+      </div>
+
+      <div class="sep"></div>
+
+      <!-- Bordures arrondies -->
+      <div class="form-check form-switch mb-0">
+        <input type="checkbox" class="form-check-input" id="chkRounded" checked
+               onchange="renderChart()">
+        <label class="form-check-label small" for="chkRounded">Arrondi</label>
+      </div>
+
+      <!-- Animation -->
+      <div class="form-check form-switch mb-0">
+        <input type="checkbox" class="form-check-input" id="chkAnim" checked>
+        <label class="form-check-label small" for="chkAnim">Animation</label>
+      </div>
+
+      <div class="sep ms-auto"></div>
+
+      <!-- Taille canvas -->
+      <select id="selSize" class="form-select form-select-sm w-auto" onchange="resizeCanvas()">
+        <option value="auto">Taille auto</option>
+        <option value="800x400">800 × 400</option>
+        <option value="800x600">800 × 600</option>
+        <option value="1200x600">1200 × 600</option>
+        <option value="600x600">600 × 600 (carré)</option>
+      </select>
+    </div>
+
+    <!-- Zone graphe -->
+    <div class="canvas-wrap">
+      <canvas id="mainChart"></canvas>
+    </div>
+
+    <!-- Pied : infos -->
+    <div class="px-3 py-2 bg-white border-top d-flex gap-4 small text-muted">
+      <span><i class="bi bi-database me-1"></i><span id="infoSource">—</span></span>
+      <span><i class="bi bi-grid me-1"></i><span id="infoPoints">0</span> point(s)</span>
+      <span><i class="bi bi-clock me-1"></i><span id="infoTime">—</span></span>
+    </div>
+  </div>
+
+  <!-- ════════ PANNEAU DROIT : Apparence ════════ -->
+  <div class="panel-right">
+
+    <!-- Couleur fond -->
+    <div class="panel-section">
+      <h6><i class="bi bi-paint-bucket me-1"></i>Fond du graphe</h6>
+      <div class="d-flex gap-2 align-items-center">
+        <input type="color" id="inpBg" value="#ffffff" class="form-control form-control-color"
+               style="width:36px;height:30px" onchange="renderChart()">
+        <span class="small text-muted">Couleur de fond</span>
+      </div>
+    </div>
+
+    <!-- Polices -->
+    <div class="panel-section">
+      <h6><i class="bi bi-type me-1"></i>Typographie</h6>
+      <div class="d-flex flex-column gap-2">
+        <div>
+          <label class="form-label small mb-1">Taille titre</label>
+          <input type="range" id="titleSize" min="10" max="28" value="16"
+                 class="form-range" oninput="renderChart()">
+        </div>
+        <div>
+          <label class="form-label small mb-1">Taille étiquettes</label>
+          <input type="range" id="labelSize" min="8" max="18" value="12"
+                 class="form-range" oninput="renderChart()">
+        </div>
+        <div>
+          <label class="form-label small mb-1">Couleur texte</label>
+          <input type="color" id="textColor" value="#2c3e50" class="form-control form-control-color"
+                 style="width:36px;height:30px" onchange="renderChart()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Axes -->
+    <div class="panel-section">
+      <h6><i class="bi bi-arrows me-1"></i>Axes</h6>
+      <div class="d-flex flex-column gap-2">
+        <input type="text" id="xAxisLabel" class="form-control form-control-sm"
+               placeholder="Titre axe X" oninput="renderChart()">
+        <input type="text" id="yAxisLabel" class="form-control form-control-sm"
+               placeholder="Titre axe Y" oninput="renderChart()">
+        <div class="form-check form-switch">
+          <input type="checkbox" class="form-check-input" id="chkYZero" checked
+                 onchange="renderChart()">
+          <label class="form-check-label small" for="chkYZero">Y commence à 0</label>
+        </div>
+        <div class="form-check form-switch">
+          <input type="checkbox" class="form-check-input" id="chkStacked"
+                 onchange="renderChart()">
+          <label class="form-check-label small" for="chkStacked">Empilé</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bordures / Remplissage -->
+    <div class="panel-section">
+      <h6><i class="bi bi-border-all me-1"></i>Style des barres</h6>
+      <div class="d-flex flex-column gap-2">
+        <div>
+          <label class="form-label small mb-1">Rayon arrondi</label>
+          <input type="range" id="borderRadius" min="0" max="20" value="6"
+                 class="form-range" oninput="renderChart()">
+        </div>
+        <div>
+          <label class="form-label small mb-1">Opacité remplissage</label>
+          <input type="range" id="fillOpacity" min="0" max="100" value="85"
+                 class="form-range" oninput="renderChart()">
+        </div>
+        <div>
+          <label class="form-label small mb-1">Largeur bordure</label>
+          <input type="range" id="borderWidth" min="0" max="4" value="1"
+                 class="form-range" oninput="renderChart()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Ligne (courbe) -->
+    <div class="panel-section">
+      <h6><i class="bi bi-bezier2 me-1"></i>Style ligne / courbe</h6>
+      <div class="d-flex flex-column gap-2">
+        <div>
+          <label class="form-label small mb-1">Tension courbe</label>
+          <input type="range" id="lineTension" min="0" max="10" value="4"
+                 class="form-range" oninput="renderChart()">
+        </div>
+        <div>
+          <label class="form-label small mb-1">Rayon des points</label>
+          <input type="range" id="pointRadius" min="0" max="12" value="5"
+                 class="form-range" oninput="renderChart()">
+        </div>
+        <div class="form-check form-switch">
+          <input type="checkbox" class="form-check-input" id="chkFill"
+                 onchange="renderChart()">
+          <label class="form-check-label small" for="chkFill">Remplir sous courbe</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tooltip -->
+    <div class="panel-section">
+      <h6><i class="bi bi-chat-square-text me-1"></i>Infobulles</h6>
+      <select id="tooltipMode" class="form-select form-select-sm" onchange="renderChart()">
+        <option value="index">Index (vertical)</option>
+        <option value="nearest">Nearest</option>
+        <option value="point">Point exact</option>
+      </select>
+    </div>
+
+    <!-- Suffixe valeur -->
+    <div class="panel-section">
+      <h6><i class="bi bi-123 me-1"></i>Format des valeurs</h6>
+      <div class="d-flex flex-column gap-2">
+        <input type="text" id="inpSuffix" class="form-control form-control-sm"
+               placeholder="Suffixe (ex: %, M Fbu)" oninput="renderChart()">
+        <input type="text" id="inpPrefix" class="form-control form-control-sm"
+               placeholder="Préfixe" oninput="renderChart()">
+        <div class="form-check form-switch">
+          <input type="checkbox" class="form-check-input" id="chkThousands" checked
+                 onchange="renderChart()">
+          <label class="form-check-label small" for="chkThousands">Séparateur milliers</label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// DONNÉES SOURCES
+// ═══════════════════════════════════════════════════════════════════════════
+const ALL = {{ all_data|safe }};
+
+// Toutes les sources disponibles
+const SOURCES = {
+  communes_taux       : { label:"Taux de titrement (%)",       labels:ALL.communes.noms,       data:ALL.communes.taux_tit,     yLabel:"%" },
+  communes_valeur     : { label:"Valeur foncière (M Fbu)",      labels:ALL.communes.noms,       data:ALL.communes.valeur_m,     yLabel:"M Fbu" },
+  communes_parcelles  : { label:"Nb de parcelles",              labels:ALL.communes.noms,       data:ALL.communes.nb_parc,      yLabel:"Parcelles" },
+  communes_superficie : { label:"Superficie (m²)",              labels:ALL.communes.noms,       data:ALL.communes.superficie,   yLabel:"m²" },
+  communes_mutations  : { label:"Mutations",                    labels:ALL.communes.noms,       data:ALL.communes.nb_mut,       yLabel:"Mutations" },
+  communes_stack      : {
+    label:"Titrées vs Sans titre", labels:ALL.communes.noms,
+    datasets:[
+      { label:"Titrées",    data:ALL.communes.nb_titrees,  bg:"#198754" },
+      { label:"Sans titre", data:ALL.communes.nb_sans_tit, bg:"#dc3545" },
+    ], stacked:true, yLabel:"Parcelles"
+  },
+  provinces_taux      : { label:"Taux de titrement (%)",       labels:ALL.provinces.noms,      data:ALL.provinces.taux_tit,    yLabel:"%" },
+  provinces_valeur    : { label:"Valeur foncière (M Fbu)",      labels:ALL.provinces.noms,      data:ALL.provinces.valeur_m,    yLabel:"M Fbu" },
+  provinces_parc      : { label:"Nb de parcelles",              labels:ALL.provinces.noms,      data:ALL.provinces.nb_parc,     yLabel:"Parcelles" },
+  usages_count        : { label:"Usages — Nb parcelles",        labels:ALL.usages.labels,       data:ALL.usages.counts,         yLabel:"Parcelles" },
+  usages_surf         : { label:"Usages — Superficie (m²)",     labels:ALL.usages.labels,       data:ALL.usages.surfs,          yLabel:"m²" },
+  mutations_annee     : { label:"Mutations par année",          labels:ALL.mutations.annees,    data:ALL.mutations.nb_par_annee,yLabel:"Mutations" },
+  mutations_prix      : { label:"Volume mutations (M Fbu)",     labels:ALL.mutations.annees,    data:ALL.mutations.prix_m_annee,yLabel:"M Fbu" },
+  mutations_types     : { label:"Types de mutations",           labels:ALL.mutations.types_labels, data:ALL.mutations.types_counts, yLabel:"Nb" },
+  proprios_titres     : { label:"Propriétaires — Nb titres",   labels:ALL.proprios.noms,       data:ALL.proprios.nb_titres,    yLabel:"Titres" },
+  proprios_valeur     : { label:"Propriétaires — Valeur (M Fbu)", labels:ALL.proprios.noms,    data:ALL.proprios.valeur_m,     yLabel:"M Fbu" },
+  titrement_global    : {
+    label:"KPI global — Titrement",
+    labels:["Titrées","Sans titre"],
+    data:[{{ all_data|safe }}.stats.nb_parcelles - {{ all_data|safe }}.stats.nb_sans_titre,
+          {{ all_data|safe }}.stats.nb_sans_titre],
+    yLabel:"Parcelles"
+  },
+};
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PALETTES
+// ═══════════════════════════════════════════════════════════════════════════
+const PALETTES = {
+  "Burundi"   : ["#19B45B","#E03A3E","#FFFFFF","#1f6fad","#f4a51a","#8e44ad","#2c3e50","#1abc9c","#e67e22","#c0392b"],
+  "Bleu"      : ["#0d6efd","#4dabf7","#74c0fc","#a5d8ff","#1971c2","#1864ab","#5c7cfa","#4263eb","#3b5bdb","#364fc7"],
+  "Vert"      : ["#198754","#40c057","#69db7c","#8ce99a","#20c997","#12b886","#099268","#087f5b","#2f9e44","#2b8a3e"],
+  "Chaud"     : ["#fd7e14","#ff6b6b","#fcc419","#ff922b","#fab005","#f03e3e","#e64980","#cc5de8","#845ef7","#5c7cfa"],
+  "Pastel"    : ["#a5d8ff","#b2f2bb","#ffec99","#ffc9c9","#e3fafc","#d0bfff","#ffd8a8","#c3fae8","#fff3bf","#f8f9fa"],
+  "Tableau"   : ["#1f77b4","#ff7f0e","#2ca02c","#d62728","#9467bd","#8c564b","#e377c2","#7f7f7f","#bcbd22","#17becf"],
+  "LADM"      : ["#2c3e50","#2980b9","#27ae60","#f39c12","#c0392b","#8e44ad","#16a085","#d35400","#7f8c8d","#1abc9c"],
+};
+
+let currentPalette = "LADM";
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ÉTAT
+// ═══════════════════════════════════════════════════════════════════════════
+let currentType   = "bar";
+let currentSource = "communes_taux";
+let chartInst     = null;
+let savedGraphs   = JSON.parse(localStorage.getItem("cadastre_graphs") || "[]");
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INITIALISATION
+// ═══════════════════════════════════════════════════════════════════════════
+document.addEventListener("DOMContentLoaded", () => {
+  buildPaletteButtons();
+  buildPalettePicker();
+  updateDataPreview();
+  updateInfo();
+  renderChart();
+  renderSavedList();
+  document.getElementById("infoTime").textContent = new Date().toLocaleTimeString("fr");
+});
+
+// ── Boutons palette ──────────────────────────────────────────────────────
+function buildPalettePicker() {
+  const wrap = document.getElementById("paletteGrid");
+  Object.entries(PALETTES).forEach(([name, colors]) => {
+    // Mini-bande de couleur cliquable
+    const btn = document.createElement("div");
+    btn.style.cssText = "cursor:pointer;border-radius:5px;overflow:hidden;width:100%;height:16px;display:flex;margin-bottom:1px";
+    btn.title = name;
+    btn.onclick = () => { currentPalette = name; renderChart(); };
+    colors.slice(0,8).forEach(c => {
+      const s = document.createElement("div");
+      s.style.cssText = `flex:1;background:${c}`;
+      btn.appendChild(s);
+    });
+    const lbl = document.createElement("div");
+    lbl.className = "small text-muted mt-1 mb-2";
+    lbl.textContent = name;
+    wrap.appendChild(btn);
+    wrap.appendChild(lbl);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ACCESSEURS UI
+// ═══════════════════════════════════════════════════════════════════════════
+const v = id => document.getElementById(id);
+const checked = id => v(id).checked;
+const rangeVal = id => parseInt(v(id).value);
+
+// ═══════════════════════════════════════════════════════════════════════════
+// RENDU DU GRAPHE
+// ═══════════════════════════════════════════════════════════════════════════
+function renderChart() {
+  const anim    = checked("chkAnim");
+  const src     = SOURCES[currentSource];
+  if (!src) return;
+
+  // Tri + slice
+  const slice   = rangeVal("sliceRange");
+  const sort    = v("selSort").value;
+  let labels    = src.labels ? [...src.labels] : [];
+  let datasets;
+
+  if (src.datasets) {
+    // Multi-dataset (ex: empilé)
+    datasets = src.datasets.map(ds => ({ ...ds, data: [...ds.data] }));
+  } else {
+    let raw = [...(src.data || [])];
+    // Tri
+    if (sort !== "none") {
+      const pairs = labels.map((l,i) => [l, raw[i]]);
+      pairs.sort((a,b) => sort==="asc" ? a[1]-b[1] : b[1]-a[1]);
+      labels = pairs.map(p => p[0]);
+      raw    = pairs.map(p => p[1]);
+    }
+    // Slice
+    labels = labels.slice(0, slice);
+    raw    = raw.slice(0, slice);
+    datasets = [{ label: src.label, data: raw }];
+  }
+
+  const palette  = PALETTES[currentPalette] || PALETTES["LADM"];
+  const fillOpac = rangeVal("fillOpacity") / 100;
+  const bRadius  = checked("chkRounded") ? rangeVal("borderRadius") : 0;
+  const bWidth   = rangeVal("borderWidth");
+  const tension  = rangeVal("lineTension") / 10;
+  const pRadius  = rangeVal("pointRadius");
+  const isFill   = checked("chkFill");
+  const isStacked= checked("chkStacked") || src.stacked;
+  const type     = currentType;
+  const isH      = type === "bar_h";
+  const realType = isH ? "bar" : (type === "area" ? "line" : type);
+  const bg       = v("inpBg").value;
+  const tColor   = v("textColor").value;
+  const tSize    = rangeVal("titleSize");
+  const lSize    = rangeVal("labelSize");
+  const suffix   = v("inpSuffix").value;
+  const prefix   = v("inpPrefix").value;
+  const thou     = checked("chkThousands");
+  const showGrid = checked("chkGrid");
+  const tooltipMode = v("tooltipMode").value;
+
+  // Génère les couleurs des datasets
+  const coloredDatasets = datasets.map((ds, di) => {
+    const isMulti = ["doughnut","pie","polarArea"].includes(realType) || (labels.length > 1 && !src.datasets);
+    const bg_colors = labels.map((_,i) => hexToRgba(palette[(di * labels.length + i) % palette.length], fillOpac));
+    const bd_colors = labels.map((_,i) => palette[(di * labels.length + i) % palette.length]);
+    const singleBg  = hexToRgba(palette[di % palette.length], fillOpac);
+    const singleBd  = palette[di % palette.length];
+    return {
+      label           : ds.label,
+      data            : ds.data,
+      backgroundColor : (isMulti || src.datasets) ? bg_colors : (ds.bg || singleBg),
+      borderColor     : (isMulti || src.datasets) ? bd_colors : (ds.bg || singleBd),
+      borderWidth     : bWidth,
+      borderRadius    : ["bar"].includes(realType) ? bRadius : 0,
+      tension         : tension,
+      fill            : isFill || (type === "area"),
+      pointRadius     : pRadius,
+      pointHoverRadius: pRadius + 3,
+    };
+  });
+
+  // Titre personnalisé ou auto
+  const title = v("inpTitle").value || src.label;
+  v("chartTitle").textContent = title;
+
+  // Plugin datalabels (simple, natif)
+  const afterDraw = !checked("chkDatalabels") ? undefined : {
+    id: "datalabels_custom",
+    afterDatasetsDraw(chart) {
+      const ctx = chart.ctx;
+      chart.data.datasets.forEach((ds, di) => {
+        const meta = chart.getDatasetMeta(di);
+        if (meta.hidden) return;
+        meta.data.forEach((el, i) => {
+          const val = ds.data[i];
+          if (val == null || val === 0) return;
+          let txt = thou ? val.toLocaleString("fr") : val;
+          txt = `${prefix}${txt}${suffix}`;
+          ctx.save();
+          ctx.font      = `bold ${lSize}px sans-serif`;
+          ctx.fillStyle = tColor;
+          ctx.textAlign = "center";
+          const pos = el.getCenterPoint();
+          ctx.fillText(txt, pos.x, pos.y - 6);
+          ctx.restore();
+        });
+      });
+    }
+  };
+
+  // Config Chart.js
+  const config = {
+    type: realType,
+    data: { labels, datasets: coloredDatasets },
+    options: {
+      indexAxis : isH ? "y" : "x",
+      animation : anim ? { duration: 500 } : false,
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display : checked("chkLegend"),
+          position: "bottom",
+          labels  : { color: tColor, font: { size: lSize } },
+        },
+        title: {
+          display: true,
+          text   : title,
+          color  : tColor,
+          font   : { size: tSize, weight: "bold" },
+        },
+        tooltip: {
+          mode: tooltipMode,
+          callbacks: {
+            label: ctx => {
+              let val = ctx.raw ?? ctx.parsed?.y ?? ctx.parsed?.x ?? 0;
+              const formatted = thou ? val.toLocaleString("fr") : val;
+              return ` ${ctx.dataset.label}: ${prefix}${formatted}${suffix}`;
+            }
+          }
+        },
+      },
+      scales: ["doughnut","pie","polarArea","radar"].includes(realType) ? {} : {
+        x: {
+          stacked: isStacked,
+          grid   : { display: !isH && showGrid, color:"#f0f0f0" },
+          title  : { display:!!v("xAxisLabel").value, text:v("xAxisLabel").value, color:tColor },
+          ticks  : { color: tColor, font:{ size: lSize } },
+        },
+        y: {
+          stacked    : isStacked,
+          beginAtZero: checked("chkYZero"),
+          grid       : { display: isH ? false : showGrid, color:"#f0f0f0" },
+          title      : { display: !!(v("yAxisLabel").value || src.yLabel),
+                         text: v("yAxisLabel").value || src.yLabel || "", color:tColor },
+          ticks      : { color: tColor, font:{ size: lSize },
+                         callback: v => `${prefix}${thou ? v.toLocaleString("fr"):v}${suffix}` },
+        },
+      },
+    },
+    plugins: afterDraw ? [afterDraw] : [],
+  };
+
+  // Fond personnalisé
+  const bgPlugin = {
+    id: "customBg",
+    beforeDraw(chart) {
+      const ctx = chart.ctx;
+      ctx.save();
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, chart.width, chart.height);
+      ctx.restore();
+    }
+  };
+  if (!config.plugins) config.plugins = [];
+  config.plugins.unshift(bgPlugin);
+
+  // Détruire + recréer
+  if (chartInst) chartInst.destroy();
+  const canvas = v("mainChart");
+  chartInst = new Chart(canvas, config);
+
+  updateInfo(labels.length);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// INTERACTIONS
+// ═══════════════════════════════════════════════════════════════════════════
+function setType(t) {
+  currentType = t;
+  document.querySelectorAll(".chart-type-btn").forEach(b =>
+    b.classList.toggle("active", b.dataset.type === t));
+  renderChart();
+}
+
+function onSourceChange() {
+  currentSource = v("selSource").value;
+  updateDataPreview();
+  renderChart();
+}
+
+function onSliceChange(val) {
+  v("sliceVal").textContent = val;
+  renderChart();
+}
+
+function updateTitle(t) {
+  v("chartTitle").textContent = t || SOURCES[currentSource]?.label || "Graphe";
+  if (chartInst) {
+    chartInst.options.plugins.title.text = t || SOURCES[currentSource]?.label || "Graphe";
+    chartInst.update("none");
+  }
+}
+
+function buildPaletteButtons() {
+  // Déjà géré dans buildPalettePicker()
+}
+
+function updateDataPreview() {
+  const src = SOURCES[currentSource];
+  if (!src) return;
+  const max = 6;
+  const lbl = src.labels?.slice(0, max) || [];
+  const dat = src.data?.slice(0, max) || (src.datasets?.[0]?.data?.slice(0,max) || []);
+  let html = lbl.map((l,i) => `<span class="text-muted">${l}:</span> <b>${dat[i]}</b>`).join(" &nbsp;·&nbsp; ");
+  if ((src.labels?.length || 0) > max) html += ` &nbsp;<span class="text-muted">…+${(src.labels?.length||0)-max}</span>`;
+  v("dataPreview").innerHTML = html || "<span class='text-muted'>—</span>";
+}
+
+function updateInfo(nbPoints) {
+  const src = SOURCES[currentSource];
+  v("infoSource").textContent = src?.label || "—";
+  if (nbPoints !== undefined) v("infoPoints").textContent = nbPoints;
+  v("infoTime").textContent = new Date().toLocaleTimeString("fr");
+}
+
+function resizeCanvas() {
+  const sel  = v("selSize").value;
+  const wrap = document.querySelector(".canvas-wrap");
+  if (sel === "auto") {
+    v("mainChart").style.width  = "";
+    v("mainChart").style.height = "";
+    wrap.style.padding = "20px";
+  } else {
+    const [w, h] = sel.split("x").map(Number);
+    v("mainChart").style.width  = w + "px";
+    v("mainChart").style.height = h + "px";
+    wrap.style.padding = "10px";
+  }
+  if (chartInst) chartInst.resize();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════════════════════════════════════
+function exportPNG() {
+  if (!chartInst) return;
+  const canvas = v("mainChart");
+  const a = document.createElement("a");
+  a.href     = canvas.toDataURL("image/png", 1.0);
+  a.download = `cadastre_${currentSource}_${Date.now()}.png`;
+  a.click();
+}
+
+function exportSVG() {
+  // SVG via sérialisation du canvas en image PNG embarquée dans SVG
+  if (!chartInst) return;
+  const canvas  = v("mainChart");
+  const dataUrl = canvas.toDataURL("image/png", 1.0);
+  const w = canvas.width, h = canvas.height;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+  <image href="${dataUrl}" width="${w}" height="${h}"/>
+</svg>`;
+  const blob = new Blob([svg], { type:"image/svg+xml" });
+  const a    = document.createElement("a");
+  a.href     = URL.createObjectURL(blob);
+  a.download = `cadastre_${currentSource}_${Date.now()}.svg`;
+  a.click();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// SAUVEGARDE LOCALE
+// ═══════════════════════════════════════════════════════════════════════════
+function saveGraph() {
+  if (!chartInst) return;
+  const canvas  = v("mainChart");
+  const thumb   = canvas.toDataURL("image/png", 0.3);  // petite miniature
+  const title   = v("inpTitle").value || SOURCES[currentSource]?.label || "Graphe";
+  const record  = {
+    id      : Date.now(),
+    title,
+    source  : currentSource,
+    type    : currentType,
+    palette : currentPalette,
+    thumb,
+    ts      : new Date().toLocaleString("fr"),
+  };
+  savedGraphs.unshift(record);
+  if (savedGraphs.length > 12) savedGraphs.length = 12;  // max 12
+  localStorage.setItem("cadastre_graphs", JSON.stringify(savedGraphs));
+  renderSavedList();
+  // Feedback
+  const btn = document.querySelector('[onclick="saveGraph()"]');
+  btn.innerHTML = '<i class="bi bi-check me-1"></i>Sauvé!';
+  setTimeout(() => btn.innerHTML = '<i class="bi bi-bookmark me-1"></i>Sauver', 1500);
+}
+
+function renderSavedList() {
+  const list = v("savedList");
+  v("savedCount").textContent = savedGraphs.length;
+  if (savedGraphs.length === 0) {
+    list.innerHTML = '<div class="text-muted small">Aucun graphe sauvegardé.</div>';
+    return;
+  }
+  list.innerHTML = savedGraphs.map(g => `
+    <div class="saved-thumb d-flex gap-2 align-items-center"
+         onclick="loadSaved(${g.id})">
+      <img src="${g.thumb}" style="width:40px;height:28px;object-fit:cover;border-radius:4px;border:1px solid #dee2e6">
+      <div class="flex-grow-1 overflow-hidden">
+        <div class="fw-semibold text-truncate" style="font-size:.78rem">${g.title}</div>
+        <div class="text-muted" style="font-size:.7rem">${g.ts}</div>
+      </div>
+      <button class="btn btn-sm btn-outline-danger p-0 px-1"
+              style="font-size:.7rem"
+              onclick="deleteSaved(event,${g.id})">×</button>
+    </div>`).join("");
+}
+
+function loadSaved(id) {
+  const g = savedGraphs.find(x => x.id === id);
+  if (!g) return;
+  v("selSource").value = g.source;
+  currentSource = g.source;
+  currentType   = g.type;
+  currentPalette= g.palette;
+  document.querySelectorAll(".chart-type-btn").forEach(b =>
+    b.classList.toggle("active", b.dataset.type === g.type));
+  updateDataPreview();
+  renderChart();
+}
+
+function deleteSaved(e, id) {
+  e.stopPropagation();
+  savedGraphs = savedGraphs.filter(g => g.id !== id);
+  localStorage.setItem("cadastre_graphs", JSON.stringify(savedGraphs));
+  renderSavedList();
+}
+
+function resetAll() {
+  v("selSource").value  = "communes_taux";
+  v("inpTitle").value   = "";
+  v("inpSuffix").value  = "";
+  v("inpPrefix").value  = "";
+  v("xAxisLabel").value = "";
+  v("yAxisLabel").value = "";
+  v("selSort").value    = "none";
+  v("sliceRange").value = 20;
+  v("sliceVal").textContent = 20;
+  v("titleSize").value  = 16;
+  v("labelSize").value  = 12;
+  v("borderRadius").value= 6;
+  v("fillOpacity").value = 85;
+  v("borderWidth").value = 1;
+  v("lineTension").value = 4;
+  v("pointRadius").value = 5;
+  v("chkLegend").checked = true;
+  v("chkDatalabels").checked = false;
+  v("chkGrid").checked   = true;
+  v("chkRounded").checked= true;
+  v("chkAnim").checked   = true;
+  v("chkFill").checked   = false;
+  v("chkYZero").checked  = true;
+  v("chkStacked").checked= false;
+  v("chkThousands").checked= true;
+  v("inpBg").value       = "#ffffff";
+  v("textColor").value   = "#2c3e50";
+  currentSource = "communes_taux";
+  currentType   = "bar";
+  currentPalette= "LADM";
+  document.querySelectorAll(".chart-type-btn").forEach(b =>
+    b.classList.toggle("active", b.dataset.type === "bar"));
+  updateDataPreview();
+  renderChart();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UTILITAIRES
+// ═══════════════════════════════════════════════════════════════════════════
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+// Raccourcis clavier
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey && e.key === "s") { e.preventDefault(); saveGraph(); }
+  if (e.ctrlKey && e.key === "e") { e.preventDefault(); exportPNG(); }
+});
+</script>
+{% endblock %}

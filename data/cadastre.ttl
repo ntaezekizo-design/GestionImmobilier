@@ -1,0 +1,2761 @@
+@prefix acte: <http://cadastre.ens-eze.org/acte/> .
+@prefix activite: <http://cadastre.ens-eze.org/activite/> .
+@prefix cadastre: <http://cadastre.ens-eze.org/ontologie#> .
+@prefix commune: <http://cadastre.ens-eze.org/commune/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix gn: <http://www.geonames.org/ontology#> .
+@prefix ladm: <http://www.opengis.net/ont/ladm#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix parcelle: <http://cadastre.ens-eze.org/parcelle/> .
+@prefix proprio: <http://cadastre.ens-eze.org/proprietaire/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sf: <http://www.opengis.net/ont/sf#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix titre: <http://cadastre.ens-eze.org/titre/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+acte:A012 a cadastre:ActeNotarie,
+        prov:Entity ;
+    cadastre:dateActe "2023-06-13"^^xsd:date ;
+    cadastre:notaire "Me Sindayigaya Joseph"^^xsd:string ;
+    cadastre:numeroActe "ACT-NGZ-2023-002"^^xsd:string .
+
+acte:A015 a cadastre:ActeNotarie,
+        prov:Entity ;
+    cadastre:dateActe "2019-11-01"^^xsd:date ;
+    cadastre:notaire "Me Ntahonvukiye Rodrigue"^^xsd:string ;
+    cadastre:numeroActe "ACT-RMG-2019-005"^^xsd:string .
+
+commune:C003 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUJ-03"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUJ ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425380/> ;
+    cadastre:nomCommune "Gihanga"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425380/> ;
+    geo:hasGeometry commune:C003_geom .
+
+commune:C004 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUJ-04"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUJ ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425381/> ;
+    cadastre:nomCommune "Isale"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425381/> ;
+    geo:hasGeometry commune:C004_geom .
+
+commune:C006 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUJ-06"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUJ ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425383/> ;
+    cadastre:nomCommune "Mugongomanga"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425383/> ;
+    geo:hasGeometry commune:C006_geom .
+
+commune:C007 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUJ-07"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUJ ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425384/> ;
+    cadastre:nomCommune "Muramvya"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425384/> ;
+    geo:hasGeometry commune:C007_geom .
+
+commune:C008 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUJ-08"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUJ ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425385/> ;
+    cadastre:nomCommune "Mwaro"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425385/> ;
+    geo:hasGeometry commune:C008_geom .
+
+commune:C010 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUJ-10"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUJ ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425387/> ;
+    cadastre:nomCommune "Rugombo"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425387/> ;
+    geo:hasGeometry commune:C010_geom .
+
+commune:C011 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUJ-11"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUJ ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425388/> ;
+    cadastre:nomCommune "Murwi"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425388/> ;
+    geo:hasGeometry commune:C011_geom .
+
+commune:C014 a cadastre:Commune ;
+    cadastre:codeCommune "BI-GTG-03"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-GTG ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424996/> ;
+    cadastre:nomCommune "Gishubi"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424996/> ;
+    geo:hasGeometry commune:C014_geom .
+
+commune:C015 a cadastre:Commune ;
+    cadastre:codeCommune "BI-GTG-04"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-GTG ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424997/> ;
+    cadastre:nomCommune "Itaba"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424997/> ;
+    geo:hasGeometry commune:C015_geom .
+
+commune:C016 a cadastre:Commune ;
+    cadastre:codeCommune "BI-GTG-05"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-GTG ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424998/> ;
+    cadastre:nomCommune "Makebuko"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424998/> ;
+    geo:hasGeometry commune:C016_geom .
+
+commune:C017 a cadastre:Commune ;
+    cadastre:codeCommune "BI-GTG-06"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-GTG ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424999/> ;
+    cadastre:nomCommune "Ryansoro"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424999/> ;
+    geo:hasGeometry commune:C017_geom .
+
+commune:C018 a cadastre:Commune ;
+    cadastre:codeCommune "BI-GTG-07"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-GTG ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425000/> ;
+    cadastre:nomCommune "Buhiga"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425000/> ;
+    geo:hasGeometry commune:C018_geom .
+
+commune:C019 a cadastre:Commune ;
+    cadastre:codeCommune "BI-GTG-08"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-GTG ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425001/> ;
+    cadastre:nomCommune "Gitaramuka"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425001/> ;
+    geo:hasGeometry commune:C019_geom .
+
+commune:C020 a cadastre:Commune ;
+    cadastre:codeCommune "BI-GTG-09"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-GTG ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425002/> ;
+    cadastre:nomCommune "Mutumba"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425002/> ;
+    geo:hasGeometry commune:C020_geom .
+
+commune:C021 a cadastre:Commune ;
+    cadastre:codeCommune "BI-GTG-10"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-GTG ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425003/> ;
+    cadastre:nomCommune "Shombo"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425003/> ;
+    geo:hasGeometry commune:C021_geom .
+
+commune:C024 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUT-03"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUT ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424960/> ;
+    cadastre:nomCommune "Kirundo"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424960/> ;
+    geo:hasGeometry commune:C024_geom .
+
+commune:C025 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUT-04"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUT ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424961/> ;
+    cadastre:nomCommune "Busoni"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424961/> ;
+    geo:hasGeometry commune:C025_geom .
+
+commune:C026 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUT-05"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUT ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424962/> ;
+    cadastre:nomCommune "Matongo"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424962/> ;
+    geo:hasGeometry commune:C026_geom .
+
+commune:C027 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUT-06"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUT ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424963/> ;
+    cadastre:nomCommune "Muhanga"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424963/> ;
+    geo:hasGeometry commune:C027_geom .
+
+commune:C028 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUT-07"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUT ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424964/> ;
+    cadastre:nomCommune "Kiremba"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424964/> ;
+    geo:hasGeometry commune:C028_geom .
+
+commune:C029 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUT-08"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUT ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424965/> ;
+    cadastre:nomCommune "Tangara"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424965/> ;
+    geo:hasGeometry commune:C029_geom .
+
+commune:C032 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUH-03"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUH ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425012/> ;
+    cadastre:nomCommune "Ruyigi"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425012/> ;
+    geo:hasGeometry commune:C032_geom .
+
+commune:C033 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUH-04"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUH ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425013/> ;
+    cadastre:nomCommune "Gisuru"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425013/> ;
+    geo:hasGeometry commune:C033_geom .
+
+commune:C034 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUH-05"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUH ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425014/> ;
+    cadastre:nomCommune "Butihinda"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425014/> ;
+    geo:hasGeometry commune:C034_geom .
+
+commune:C035 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUH-06"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUH ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425015/> ;
+    cadastre:nomCommune "Cendajuru"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425015/> ;
+    geo:hasGeometry commune:C035_geom .
+
+commune:C036 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUH-07"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUH ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425016/> ;
+    cadastre:nomCommune "Gisagara"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425016/> ;
+    geo:hasGeometry commune:C036_geom .
+
+commune:C039 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUR-03"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUR ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424927/> ;
+    cadastre:nomCommune "Bururi"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424927/> ;
+    geo:hasGeometry commune:C039_geom .
+
+commune:C040 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUR-04"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUR ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424928/> ;
+    cadastre:nomCommune "Rutana"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424928/> ;
+    geo:hasGeometry commune:C040_geom .
+
+commune:C041 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUR-05"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUR ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424929/> ;
+    cadastre:nomCommune "Matana"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424929/> ;
+    geo:hasGeometry commune:C041_geom .
+
+commune:C042 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUR-06"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUR ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424930/> ;
+    cadastre:nomCommune "Musongati"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424930/> ;
+    geo:hasGeometry commune:C042_geom .
+
+commune:C043 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUR-07"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUR ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424931/> ;
+    cadastre:nomCommune "Nyanza"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424931/> ;
+    geo:hasGeometry commune:C043_geom .
+
+cadastre:Droit_Bail a skos:Concept ;
+    skos:inScheme cadastre:TypesDroit ;
+    skos:prefLabel "Bail"@fr .
+
+cadastre:Droit_Emphyteose a skos:Concept ;
+    skos:inScheme cadastre:TypesDroit ;
+    skos:prefLabel "Emphyteose"@fr .
+
+cadastre:Droit_Hypotheque a skos:Concept ;
+    skos:inScheme cadastre:TypesDroit ;
+    skos:prefLabel "Hypotheque"@fr .
+
+cadastre:Droit_NuePropriete a skos:Concept ;
+    skos:inScheme cadastre:TypesDroit ;
+    skos:prefLabel "NuePropriete"@fr .
+
+cadastre:Droit_PleinePropriete a skos:Concept ;
+    skos:inScheme cadastre:TypesDroit ;
+    skos:prefLabel "PleinePropriete"@fr .
+
+cadastre:Droit_Servitude a skos:Concept ;
+    skos:inScheme cadastre:TypesDroit ;
+    skos:prefLabel "Servitude"@fr .
+
+cadastre:Droit_Usufruit a skos:Concept ;
+    skos:inScheme cadastre:TypesDroit ;
+    skos:prefLabel "Usufruit"@fr .
+
+cadastre:GeometrieParcelle a owl:Class ;
+    rdfs:label "Géométrie de parcelle"@fr ;
+    rdfs:comment "Représentation géométrique WKT d'une parcelle."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf geo:Geometry,
+        sf:Polygon .
+
+cadastre:Usage_Administratif a skos:Concept ;
+    skos:inScheme cadastre:UsageParcelle ;
+    skos:prefLabel "Administratif"@fr .
+
+cadastre:Usage_Agricole a skos:Concept ;
+    skos:inScheme cadastre:UsageParcelle ;
+    skos:prefLabel "Agricole"@fr .
+
+cadastre:Usage_Commercial a skos:Concept ;
+    skos:inScheme cadastre:UsageParcelle ;
+    skos:prefLabel "Commercial"@fr .
+
+cadastre:Usage_Industriel a skos:Concept ;
+    skos:inScheme cadastre:UsageParcelle ;
+    skos:prefLabel "Industriel"@fr .
+
+cadastre:Usage_Mixte a skos:Concept ;
+    skos:inScheme cadastre:UsageParcelle ;
+    skos:prefLabel "Mixte"@fr .
+
+cadastre:Usage_NonDefini a skos:Concept ;
+    skos:inScheme cadastre:UsageParcelle ;
+    skos:prefLabel "NonDefini"@fr .
+
+cadastre:Usage_Résidentiel a skos:Concept ;
+    skos:inScheme cadastre:UsageParcelle ;
+    skos:prefLabel "Résidentiel"@fr .
+
+cadastre:aMutation a owl:ObjectProperty ;
+    rdfs:label "a pour mutation"@fr ;
+    rdfs:comment "Mutation foncière associée à ce titre."@fr ;
+    rdfs:domain cadastre:TitreFoncier ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:MutationFonciere .
+
+cadastre:aPourDroit a owl:ObjectProperty ;
+    rdfs:label "a pour droit"@fr ;
+    rdfs:comment "Droit grevant ou attaché à la parcelle."@fr ;
+    rdfs:domain cadastre:Parcelle ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:Droit .
+
+cadastre:acheteurMutation a owl:ObjectProperty ;
+    rdfs:label "acheteur de la mutation"@fr ;
+    rdfs:comment "Propriétaire acquéreur lors de la mutation."@fr ;
+    rdfs:domain cadastre:MutationFonciere ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:Proprietaire .
+
+cadastre:adresseProprietaire a owl:DatatypeProperty ;
+    rdfs:label "adresse"@fr ;
+    rdfs:comment "Adresse postale du propriétaire."@fr ;
+    rdfs:domain cadastre:Proprietaire ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:cinProprietaire a owl:DatatypeProperty ;
+    rdfs:label "CIN / RCCM"@fr ;
+    rdfs:comment "Identifiant officiel : CIN pour personne physique, RCCM pour personne morale."@fr ;
+    rdfs:domain cadastre:Proprietaire ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:codeCommune a owl:DatatypeProperty ;
+    rdfs:label "code commune"@fr ;
+    rdfs:comment "Code officiel de la commune."@fr ;
+    rdfs:domain cadastre:Commune ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:coordonneesWKT a owl:DatatypeProperty ;
+    rdfs:label "géométrie WKT"@fr ;
+    rdfs:comment "Géométrie de la parcelle encodée en WKT (EPSG:4326)."@fr ;
+    rdfs:domain cadastre:Parcelle ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range geo:wktLiteral .
+
+cadastre:dateActe a owl:DatatypeProperty ;
+    rdfs:label "date de l'acte"@fr ;
+    rdfs:comment "Date de signature de l'acte."@fr ;
+    rdfs:domain cadastre:ActeNotarie ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:date .
+
+cadastre:dateDebutDroit a owl:DatatypeProperty ;
+    rdfs:label "date de début du droit"@fr ;
+    rdfs:comment "Date d'entrée en vigueur du droit foncier."@fr ;
+    rdfs:domain cadastre:Droit ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:date .
+
+cadastre:dateEnregistrement a owl:DatatypeProperty ;
+    rdfs:label "date d'enregistrement"@fr ;
+    rdfs:comment "Date de création ou de mise à jour du titre foncier."@fr ;
+    rdfs:domain cadastre:TitreFoncier ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:date .
+
+cadastre:dateFinDroit a owl:DatatypeProperty ;
+    rdfs:label "date de fin du droit"@fr ;
+    rdfs:comment "Date d'expiration du droit (si limité dans le temps)."@fr ;
+    rdfs:domain cadastre:Droit ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:date .
+
+cadastre:dateMutation a owl:DatatypeProperty ;
+    rdfs:label "date de la mutation"@fr ;
+    rdfs:comment "Date à laquelle la mutation foncière a été réalisée."@fr ;
+    rdfs:domain cadastre:MutationFonciere ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:date .
+
+cadastre:dateNaissanceProprietaire a owl:DatatypeProperty ;
+    rdfs:label "date de naissance"@fr ;
+    rdfs:comment "Date de naissance (données personnelles sensibles – RGPD)."@fr ;
+    rdfs:domain cadastre:PersonnePhysique ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:date .
+
+cadastre:estIssuDe a owl:ObjectProperty ;
+    rdfs:label "est issu de"@fr ;
+    rdfs:comment "Version issue de la parcelle mère (prov:wasDerivedFrom)."@fr ;
+    rdfs:domain cadastre:VersionParcelle ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:Parcelle .
+
+cadastre:justifiePar a owl:ObjectProperty ;
+    rdfs:label "justifié par"@fr ;
+    rdfs:comment "Document source justifiant le droit foncier."@fr ;
+    rdfs:domain cadastre:Droit ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:ActeNotarie .
+
+cadastre:lieuGeoNames a owl:ObjectProperty ;
+    rdfs:label "lieu GeoNames"@fr ;
+    rdfs:comment "Lien vers l'entité GeoNames correspondant à la commune."@fr ;
+    rdfs:domain cadastre:Commune ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre .
+
+cadastre:nomCommune a owl:DatatypeProperty ;
+    rdfs:label "nom de la commune"@fr ;
+    rdfs:comment "Dénomination officielle de la commune."@fr ;
+    rdfs:domain cadastre:Commune ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:nomProprietaire a owl:DatatypeProperty ;
+    rdfs:label "nom du propriétaire"@fr ;
+    rdfs:comment "Nom complet de la personne physique ou dénomination sociale."@fr ;
+    rdfs:domain cadastre:Proprietaire ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:notaire a owl:DatatypeProperty ;
+    rdfs:label "notaire rédacteur"@fr ;
+    rdfs:comment "Nom du notaire ayant rédigé l'acte."@fr ;
+    rdfs:domain cadastre:ActeNotarie ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:numeroActe a owl:DatatypeProperty ;
+    rdfs:label "numéro d'acte"@fr ;
+    rdfs:comment "Référence de l'acte notarié."@fr ;
+    rdfs:domain cadastre:ActeNotarie ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:numeroParcelle a owl:DatatypeProperty ;
+    rdfs:label "numéro de parcelle"@fr ;
+    rdfs:comment "Identifiant unique de la parcelle dans le cadastre."@fr ;
+    rdfs:domain cadastre:Parcelle ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:numeroTitre a owl:DatatypeProperty ;
+    rdfs:label "numéro du titre foncier"@fr ;
+    rdfs:comment "Référence officielle du titre foncier."@fr ;
+    rdfs:domain cadastre:TitreFoncier ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:prixMutation a owl:DatatypeProperty ;
+    rdfs:label "prix de la mutation (FCFA)"@fr ;
+    rdfs:comment "Prix de cession déclaré lors de la mutation foncière."@fr ;
+    rdfs:domain cadastre:MutationFonciere ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:decimal .
+
+cadastre:scoreAnomalie a owl:DatatypeProperty ;
+    rdfs:label "score d'anomalie IA"@fr ;
+    rdfs:comment "Score calculé par le module IA pour détecter les transactions suspectes."@fr ;
+    rdfs:domain cadastre:MutationFonciere ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:decimal .
+
+cadastre:superficie a owl:DatatypeProperty ;
+    rdfs:label "superficie (m²)"@fr ;
+    rdfs:comment "Superficie de la parcelle en mètres carrés."@fr ;
+    rdfs:domain cadastre:Parcelle ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:decimal .
+
+cadastre:telephoneProprietaire a owl:DatatypeProperty ;
+    rdfs:label "téléphone"@fr ;
+    rdfs:comment "Numéro de téléphone du propriétaire."@fr ;
+    rdfs:domain cadastre:Proprietaire ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:typeDroit a owl:DatatypeProperty ;
+    rdfs:label "type de droit"@fr ;
+    rdfs:comment "Catégorie du droit : pleine propriété, usufruit, servitude, hypothèque."@fr ;
+    rdfs:domain cadastre:Droit ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:typeMutation a owl:DatatypeProperty ;
+    rdfs:label "type de mutation"@fr ;
+    rdfs:comment "Catégorie de mutation : vente, donation, héritage, échange."@fr ;
+    rdfs:domain cadastre:MutationFonciere ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:usageParcelle a owl:DatatypeProperty ;
+    rdfs:label "usage de la parcelle"@fr ;
+    rdfs:comment "Destination principale : résidentiel, agricole, commercial, industriel."@fr ;
+    rdfs:domain cadastre:Parcelle ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:valeurEstimee a owl:DatatypeProperty ;
+    rdfs:label "valeur estimée (FCFA)"@fr ;
+    rdfs:comment "Valeur vénale estimée de la propriété en FCFA."@fr ;
+    rdfs:domain cadastre:TitreFoncier ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:decimal .
+
+cadastre:vendeurMutation a owl:ObjectProperty ;
+    rdfs:label "vendeur de la mutation"@fr ;
+    rdfs:comment "Propriétaire cédant lors de la mutation."@fr ;
+    rdfs:domain cadastre:MutationFonciere ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:Proprietaire .
+
+parcelle:P-7AE33522 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:estSitueDans commune:C001 ;
+    cadastre:numeroParcelle "BJM-TEST-2026"^^xsd:string ;
+    cadastre:superficie 500.0 ;
+    cadastre:usageParcelle "Résidentiel"^^xsd:string .
+
+parcelle:P-9076A15A a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:estSitueDans commune:C005 ;
+    cadastre:numeroParcelle "BJM-0027-2026"^^xsd:string ;
+    cadastre:superficie 3.0 ;
+    cadastre:usageParcelle "Commercial"^^xsd:string ;
+    geo:hasGeometry parcelle:P-9076A15A_geom .
+
+parcelle:P001_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2020-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P001 .
+
+parcelle:P002_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2019-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P002 .
+
+parcelle:P003_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2021-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P003 .
+
+parcelle:P004_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2017-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P004 .
+
+parcelle:P005_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2015-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P005 .
+
+parcelle:P006_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2018-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P006 .
+
+parcelle:P007_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2020-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P007 .
+
+parcelle:P008_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2022-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P008 .
+
+parcelle:P009_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2016-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P009 .
+
+parcelle:P010_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2019-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P010 .
+
+parcelle:P011_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2021-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P011 .
+
+parcelle:P012_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2023-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P012 .
+
+parcelle:P013_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2017-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P013 .
+
+parcelle:P014_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2020-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P014 .
+
+parcelle:P015_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2018-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P015 .
+
+parcelle:P016_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2021-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P016 .
+
+parcelle:P017_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2019-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P017 .
+
+parcelle:P018_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2016-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P018 .
+
+parcelle:P019_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2020-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P019 .
+
+parcelle:P020_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2018-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P020 .
+
+parcelle:P021_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2022-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P021 .
+
+parcelle:P022_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2020-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P022 .
+
+parcelle:P023_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2019-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P023 .
+
+parcelle:P024_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2023-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P024 .
+
+parcelle:P025_v0 a cadastre:VersionParcelle ;
+    prov:generatedAtTime "2015-01-01"^^xsd:date ;
+    prov:wasDerivedFrom parcelle:P025 .
+
+acte:A001 a cadastre:ActeNotarie,
+        prov:Entity ;
+    cadastre:dateActe "2020-04-13"^^xsd:date ;
+    cadastre:notaire "Me Irakoze Innocent"^^xsd:string ;
+    cadastre:numeroActe "ACT-BJM-2020-001"^^xsd:string .
+
+acte:A002 a cadastre:ActeNotarie,
+        prov:Entity ;
+    cadastre:dateActe "2019-09-18"^^xsd:date ;
+    cadastre:notaire "Me Nkurunziza Beatrice"^^xsd:string ;
+    cadastre:numeroActe "ACT-BJM-2019-004"^^xsd:string .
+
+acte:A004 a cadastre:ActeNotarie,
+        prov:Entity ;
+    cadastre:dateActe "2017-05-29"^^xsd:date ;
+    cadastre:notaire "Me Havyarimana Fulgence"^^xsd:string ;
+    cadastre:numeroActe "ACT-BJM-2017-007"^^xsd:string .
+
+acte:A005 a cadastre:ActeNotarie,
+        prov:Entity ;
+    cadastre:dateActe "2015-11-23"^^xsd:date ;
+    cadastre:notaire "Me Nkurunziza Beatrice"^^xsd:string ;
+    cadastre:numeroActe "ACT-BJM-2015-003"^^xsd:string .
+
+acte:A006 a cadastre:ActeNotarie,
+        prov:Entity ;
+    cadastre:dateActe "2018-07-28"^^xsd:date ;
+    cadastre:notaire "Me Ndayishimiye Alexis"^^xsd:string ;
+    cadastre:numeroActe "ACT-GTG-2018-005"^^xsd:string .
+
+acte:A007 a cadastre:ActeNotarie,
+        prov:Entity ;
+    cadastre:dateActe "2020-12-02"^^xsd:date ;
+    cadastre:notaire "Me Ndayishimiye Alexis"^^xsd:string ;
+    cadastre:numeroActe "ACT-GTG-2020-008"^^xsd:string .
+
+acte:A008 a cadastre:ActeNotarie,
+        prov:Entity ;
+    cadastre:dateActe "2022-03-16"^^xsd:date ;
+    cadastre:notaire "Me Nzeyimana Christine"^^xsd:string ;
+    cadastre:numeroActe "ACT-GTG-2022-001"^^xsd:string .
+
+acte:A009 a cadastre:ActeNotarie,
+        prov:Entity ;
+    cadastre:dateActe "2016-08-10"^^xsd:date ;
+    cadastre:notaire "Me Ndayishimiye Alexis"^^xsd:string ;
+    cadastre:numeroActe "ACT-GTG-2016-006"^^xsd:string .
+
+acte:A011 a cadastre:ActeNotarie,
+        prov:Entity ;
+    cadastre:dateActe "2021-10-20"^^xsd:date ;
+    cadastre:notaire "Me Sindayigaya Joseph"^^xsd:string ;
+    cadastre:numeroActe "ACT-NGZ-2021-004"^^xsd:string .
+
+acte:A013 a cadastre:ActeNotarie,
+        prov:Entity ;
+    cadastre:dateActe "2017-03-12"^^xsd:date ;
+    cadastre:notaire "Me Barandagiye Tharcisse"^^xsd:string ;
+    cadastre:numeroActe "ACT-KYZ-2017-002"^^xsd:string .
+
+acte:A014 a cadastre:ActeNotarie,
+        prov:Entity ;
+    cadastre:dateActe "2016-01-18"^^xsd:date ;
+    cadastre:notaire "Me Ntahonvukiye Rodrigue"^^xsd:string ;
+    cadastre:numeroActe "ACT-RMG-2016-001"^^xsd:string .
+
+commune:C001_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.3611 -3.3822)"^^geo:wktLiteral .
+
+commune:C002 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUJ-02"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUJ ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425379/> ;
+    cadastre:nomCommune "Bubanza"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425379/> ;
+    geo:hasGeometry commune:C002_geom .
+
+commune:C002_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.39 -3.08)"^^geo:wktLiteral .
+
+commune:C003_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.46 -3.2)"^^geo:wktLiteral .
+
+commune:C004_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.48 -3.53)"^^geo:wktLiteral .
+
+commune:C005 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUJ-05"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUJ ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425382/> ;
+    cadastre:nomCommune "Kanyosha"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425382/> ;
+    geo:hasGeometry commune:C005_geom .
+
+commune:C005_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.39 -3.48)"^^geo:wktLiteral .
+
+commune:C006_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.55 -3.61)"^^geo:wktLiteral .
+
+commune:C007_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.6 -3.65)"^^geo:wktLiteral .
+
+commune:C008_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.67 -3.7)"^^geo:wktLiteral .
+
+commune:C009 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUJ-09"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUJ ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425386/> ;
+    cadastre:nomCommune "Cibitoke"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425386/> ;
+    geo:hasGeometry commune:C009_geom .
+
+commune:C009_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.12 -2.89)"^^geo:wktLiteral .
+
+commune:C010_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.2 -2.95)"^^geo:wktLiteral .
+
+commune:C011_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.05 -2.83)"^^geo:wktLiteral .
+
+commune:C012_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.925 -3.4286)"^^geo:wktLiteral .
+
+commune:C013 a cadastre:Commune ;
+    cadastre:codeCommune "BI-GTG-02"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-GTG ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424995/> ;
+    cadastre:nomCommune "Bugendana"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424995/> ;
+    geo:hasGeometry commune:C013_geom .
+
+commune:C013_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.86 -3.36)"^^geo:wktLiteral .
+
+commune:C014_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.98 -3.55)"^^geo:wktLiteral .
+
+commune:C015_geom a geo:Geometry ;
+    geo:asWKT "POINT(30.02 -3.63)"^^geo:wktLiteral .
+
+commune:C016_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.96 -3.72)"^^geo:wktLiteral .
+
+commune:C017_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.8 -3.4)"^^geo:wktLiteral .
+
+commune:C018_geom a geo:Geometry ;
+    geo:asWKT "POINT(30.03 -3.22)"^^geo:wktLiteral .
+
+commune:C019_geom a geo:Geometry ;
+    geo:asWKT "POINT(30.11 -3.18)"^^geo:wktLiteral .
+
+commune:C020_geom a geo:Geometry ;
+    geo:asWKT "POINT(30.08 -3.05)"^^geo:wktLiteral .
+
+commune:C021_geom a geo:Geometry ;
+    geo:asWKT "POINT(30.15 -3.31)"^^geo:wktLiteral .
+
+commune:C022_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.8269 -2.9083)"^^geo:wktLiteral .
+
+commune:C023_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.6 -2.93)"^^geo:wktLiteral .
+
+commune:C024_geom a geo:Geometry ;
+    geo:asWKT "POINT(30.09 -2.57)"^^geo:wktLiteral .
+
+commune:C025_geom a geo:Geometry ;
+    geo:asWKT "POINT(30.17 -2.65)"^^geo:wktLiteral .
+
+commune:C026_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.46 -3.02)"^^geo:wktLiteral .
+
+commune:C027_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.68 -3.1)"^^geo:wktLiteral .
+
+commune:C028_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.91 -2.85)"^^geo:wktLiteral .
+
+commune:C029_geom a geo:Geometry ;
+    geo:asWKT "POINT(30.0 -2.78)"^^geo:wktLiteral .
+
+commune:C030_geom a geo:Geometry ;
+    geo:asWKT "POINT(30.56 -3.22)"^^geo:wktLiteral .
+
+commune:C031 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUH-02"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUH ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425011/> ;
+    cadastre:nomCommune "Muyinga"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425011/> ;
+    geo:hasGeometry commune:C031_geom .
+
+commune:C031_geom a geo:Geometry ;
+    geo:asWKT "POINT(30.34 -2.85)"^^geo:wktLiteral .
+
+commune:C032_geom a geo:Geometry ;
+    geo:asWKT "POINT(30.25 -3.48)"^^geo:wktLiteral .
+
+commune:C033_geom a geo:Geometry ;
+    geo:asWKT "POINT(30.42 -3.87)"^^geo:wktLiteral .
+
+commune:C034_geom a geo:Geometry ;
+    geo:asWKT "POINT(30.4 -2.72)"^^geo:wktLiteral .
+
+commune:C035_geom a geo:Geometry ;
+    geo:asWKT "POINT(30.46 -3.38)"^^geo:wktLiteral .
+
+commune:C036_geom a geo:Geometry ;
+    geo:asWKT "POINT(30.65 -3.6)"^^geo:wktLiteral .
+
+commune:C037_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.8 -4.13)"^^geo:wktLiteral .
+
+commune:C038_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.439 -3.973)"^^geo:wktLiteral .
+
+commune:C039_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.62 -3.95)"^^geo:wktLiteral .
+
+commune:C040_geom a geo:Geometry ;
+    geo:asWKT "POINT(30.0 -3.92)"^^geo:wktLiteral .
+
+commune:C041_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.58 -3.87)"^^geo:wktLiteral .
+
+commune:C042_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.98 -3.82)"^^geo:wktLiteral .
+
+commune:C043_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.75 -4.35)"^^geo:wktLiteral .
+
+commune:PROV-BUH_geom a geo:Geometry ;
+    geo:asWKT "POINT(30.55 -3.2)"^^geo:wktLiteral .
+
+commune:PROV-BUJ_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.3611 -3.3822)"^^geo:wktLiteral .
+
+commune:PROV-BUR_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.8 -4.13)"^^geo:wktLiteral .
+
+commune:PROV-BUT_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.8269 -2.9083)"^^geo:wktLiteral .
+
+commune:PROV-GTG_geom a geo:Geometry ;
+    geo:asWKT "POINT(29.925 -3.4286)"^^geo:wktLiteral .
+
+cadastre:Droit_D001 a cadastre:Droit ;
+    cadastre:dateDebutDroit "2020-04-15"^^xsd:date ;
+    cadastre:justifiePar acte:A001 ;
+    cadastre:typeDroit "PleinePropriete"^^xsd:string .
+
+cadastre:Droit_D002 a cadastre:Droit ;
+    cadastre:dateDebutDroit "2019-09-20"^^xsd:date ;
+    cadastre:justifiePar acte:A002 ;
+    cadastre:typeDroit "PleinePropriete"^^xsd:string .
+
+cadastre:Droit_D003 a cadastre:Droit ;
+    cadastre:dateDebutDroit "2021-02-10"^^xsd:date ;
+    cadastre:dateFinDroit "2031-02-10"^^xsd:date ;
+    cadastre:justifiePar acte:A003 ;
+    cadastre:typeDroit "Hypotheque"^^xsd:string .
+
+cadastre:Droit_D004 a cadastre:Droit ;
+    cadastre:dateDebutDroit "2021-02-10"^^xsd:date ;
+    cadastre:justifiePar acte:A003 ;
+    cadastre:typeDroit "PleinePropriete"^^xsd:string .
+
+cadastre:Droit_D005 a cadastre:Droit ;
+    cadastre:dateDebutDroit "2017-06-01"^^xsd:date ;
+    cadastre:justifiePar acte:A004 ;
+    cadastre:typeDroit "PleinePropriete"^^xsd:string .
+
+cadastre:Droit_D006 a cadastre:Droit ;
+    cadastre:dateDebutDroit "2015-11-25"^^xsd:date ;
+    cadastre:justifiePar acte:A005 ;
+    cadastre:typeDroit "PleinePropriete"^^xsd:string .
+
+cadastre:Droit_D007 a cadastre:Droit ;
+    cadastre:dateDebutDroit "2018-07-30"^^xsd:date ;
+    cadastre:justifiePar acte:A006 ;
+    cadastre:typeDroit "PleinePropriete"^^xsd:string .
+
+cadastre:Droit_D008 a cadastre:Droit ;
+    cadastre:dateDebutDroit "2020-12-05"^^xsd:date ;
+    cadastre:justifiePar acte:A007 ;
+    cadastre:typeDroit "PleinePropriete"^^xsd:string .
+
+cadastre:Droit_D009 a cadastre:Droit ;
+    cadastre:dateDebutDroit "2022-03-18"^^xsd:date ;
+    cadastre:justifiePar acte:A008 ;
+    cadastre:typeDroit "PleinePropriete"^^xsd:string .
+
+cadastre:Droit_D010 a cadastre:Droit ;
+    cadastre:dateDebutDroit "2016-08-12"^^xsd:date ;
+    cadastre:justifiePar acte:A009 ;
+    cadastre:typeDroit "PleinePropriete"^^xsd:string .
+
+cadastre:Droit_D011 a cadastre:Droit ;
+    cadastre:dateDebutDroit "2019-05-07"^^xsd:date ;
+    cadastre:justifiePar acte:A010 ;
+    cadastre:typeDroit "Servitude"^^xsd:string .
+
+cadastre:Droit_D012 a cadastre:Droit ;
+    cadastre:dateDebutDroit "2019-05-07"^^xsd:date ;
+    cadastre:justifiePar acte:A010 ;
+    cadastre:typeDroit "PleinePropriete"^^xsd:string .
+
+cadastre:Droit_D013 a cadastre:Droit ;
+    cadastre:dateDebutDroit "2021-10-22"^^xsd:date ;
+    cadastre:justifiePar acte:A011 ;
+    cadastre:typeDroit "PleinePropriete"^^xsd:string .
+
+cadastre:Droit_D014 a cadastre:Droit ;
+    cadastre:dateDebutDroit "2017-03-14"^^xsd:date ;
+    cadastre:justifiePar acte:A013 ;
+    cadastre:typeDroit "PleinePropriete"^^xsd:string .
+
+cadastre:Droit_D015 a cadastre:Droit ;
+    cadastre:dateDebutDroit "2016-01-20"^^xsd:date ;
+    cadastre:dateFinDroit "2066-01-20"^^xsd:date ;
+    cadastre:justifiePar acte:A014 ;
+    cadastre:typeDroit "Emphyteose"^^xsd:string .
+
+cadastre:aPourProprietaire a owl:ObjectProperty ;
+    rdfs:label "a pour propriétaire"@fr ;
+    rdfs:comment "Relie un titre foncier à son ou ses propriétaires."@fr ;
+    rdfs:domain cadastre:TitreFoncier ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:Proprietaire ;
+    owl:inverseOf cadastre:estProprietaireDe .
+
+cadastre:aPourTitre a owl:ObjectProperty ;
+    rdfs:label "a pour titre foncier"@fr ;
+    rdfs:comment "Relie une parcelle à son titre foncier (1 titre max par parcelle active)."@fr ;
+    rdfs:domain cadastre:Parcelle ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:TitreFoncier ;
+    owl:inverseOf cadastre:titreConcerneParcelle .
+
+cadastre:contientParcelle a owl:ObjectProperty ;
+    rdfs:label "contient la parcelle"@fr ;
+    rdfs:comment "Inverse de estSitueDans."@fr ;
+    rdfs:domain cadastre:Commune ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:Parcelle ;
+    owl:inverseOf cadastre:estSitueDans .
+
+cadastre:estProprietaireDe a owl:ObjectProperty ;
+    rdfs:label "est propriétaire de"@fr ;
+    rdfs:comment "Inverse de aPourProprietaire."@fr ;
+    rdfs:domain cadastre:Proprietaire ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:TitreFoncier ;
+    owl:inverseOf cadastre:aPourProprietaire .
+
+cadastre:estSitueDans a owl:ObjectProperty ;
+    rdfs:label "est situé dans"@fr ;
+    rdfs:comment "Localisation administrative de la parcelle."@fr ;
+    rdfs:domain cadastre:Parcelle ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:Commune ;
+    owl:inverseOf cadastre:contientParcelle .
+
+cadastre:titreConcerneParcelle a owl:ObjectProperty ;
+    rdfs:label "titre concernant la parcelle"@fr ;
+    rdfs:comment "Inverse de aPourTitre."@fr ;
+    rdfs:domain cadastre:TitreFoncier ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:Parcelle ;
+    owl:inverseOf cadastre:aPourTitre .
+
+parcelle:P-2F9F1A5D_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.360 -3.380, 29.362 -3.380, 29.362 -3.382, 29.360 -3.382, 29.360 -3.380))"^^geo:wktLiteral .
+
+parcelle:P-9076A15A_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.443973977751977 -3.5391900178970186, 29.43299140866522 -3.758471027339697, 29.476921685012254 -3.840687367834746, 29.542817099532808 -3.63239097635314, 29.460447831382094 -3.5337073141367306, 29.443973977751977 -3.5391900178970186))"^^geo:wktLiteral .
+
+parcelle:P-A1292B1D_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.360 -3.380, 29.362 -3.380, 29.362 -3.382, 29.360 -3.382, 29.360 -3.380))"^^geo:wktLiteral .
+
+parcelle:P-F2E489C7_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.360 -3.380, 29.362 -3.380, 29.362 -3.382, 29.360 -3.382, 29.360 -3.380))"^^geo:wktLiteral .
+
+parcelle:P001_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.3600 -3.3810,29.3620 -3.3810,29.3620 -3.3830,29.3600 -3.3830,29.3600 -3.3810))"^^geo:wktLiteral .
+
+parcelle:P002_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.3625 -3.3815,29.3650 -3.3815,29.3650 -3.3840,29.3625 -3.3840,29.3625 -3.3815))"^^geo:wktLiteral .
+
+parcelle:P003_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.3608 -3.3818,29.3630 -3.3818,29.3630 -3.3838,29.3608 -3.3838,29.3608 -3.3818))"^^geo:wktLiteral .
+
+parcelle:P004 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aPourTitre titre:T004 ;
+    cadastre:estSitueDans commune:C001 ;
+    cadastre:numeroParcelle "BJM-004-2017"^^xsd:string ;
+    cadastre:superficie 3200.0 ;
+    cadastre:usageParcelle "Industriel"^^xsd:string ;
+    geo:hasGeometry parcelle:P004_geom .
+
+parcelle:P004_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.3700 -3.3900,29.3760 -3.3900,29.3760 -3.3950,29.3700 -3.3950,29.3700 -3.3900))"^^geo:wktLiteral .
+
+parcelle:P005 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aPourTitre titre:T005 ;
+    cadastre:estSitueDans commune:C001 ;
+    cadastre:numeroParcelle "BJM-005-2015"^^xsd:string ;
+    cadastre:superficie 1500.0 ;
+    cadastre:usageParcelle "Administratif"^^xsd:string ;
+    geo:hasGeometry parcelle:P005_geom .
+
+parcelle:P005_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.3550 -3.3780,29.3580 -3.3780,29.3580 -3.3810,29.3550 -3.3810,29.3550 -3.3780))"^^geo:wktLiteral .
+
+parcelle:P006_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.9230 -3.4270,29.9250 -3.4270,29.9250 -3.4295,29.9230 -3.4295,29.9230 -3.4270))"^^geo:wktLiteral .
+
+parcelle:P007_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.9255 -3.4260,29.9280 -3.4260,29.9280 -3.4285,29.9255 -3.4285,29.9255 -3.4260))"^^geo:wktLiteral .
+
+parcelle:P008_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.9238 -3.4278,29.9258 -3.4278,29.9258 -3.4300,29.9238 -3.4300,29.9238 -3.4278))"^^geo:wktLiteral .
+
+parcelle:P009 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aPourTitre titre:T009 ;
+    cadastre:estSitueDans commune:C013 ;
+    cadastre:numeroParcelle "GTG-004-2016"^^xsd:string ;
+    cadastre:superficie 8500.0 ;
+    cadastre:usageParcelle "Agricole"^^xsd:string ;
+    geo:hasGeometry parcelle:P009_geom .
+
+parcelle:P009_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.8550 -3.3600,29.8650 -3.3600,29.8650 -3.3700,29.8550 -3.3700,29.8550 -3.3600))"^^geo:wktLiteral .
+
+parcelle:P010_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.8250 -2.9070,29.8270 -2.9070,29.8270 -2.9095,29.8250 -2.9095,29.8250 -2.9070))"^^geo:wktLiteral .
+
+parcelle:P011_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.8275 -2.9065,29.8300 -2.9065,29.8300 -2.9090,29.8275 -2.9090,29.8275 -2.9065))"^^geo:wktLiteral .
+
+parcelle:P012_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.8260 -2.9080,29.8278 -2.9080,29.8278 -2.9100,29.8260 -2.9100,29.8260 -2.9080))"^^geo:wktLiteral .
+
+parcelle:P013 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aPourTitre titre:T013 ;
+    cadastre:estSitueDans commune:C023 ;
+    cadastre:numeroParcelle "KYZ-001-2017"^^xsd:string ;
+    cadastre:superficie 12000.0 ;
+    cadastre:usageParcelle "Agricole"^^xsd:string ;
+    geo:hasGeometry parcelle:P013_geom .
+
+parcelle:P013_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.5970 -2.9280,29.6070 -2.9280,29.6070 -2.9380,29.5970 -2.9380,29.5970 -2.9280))"^^geo:wktLiteral .
+
+parcelle:P014 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aPourTitre titre:T014 ;
+    cadastre:estSitueDans commune:C023 ;
+    cadastre:numeroParcelle "KYZ-002-2020"^^xsd:string ;
+    cadastre:superficie 450.0 ;
+    cadastre:usageParcelle "Résidentiel"^^xsd:string ;
+    geo:hasGeometry parcelle:P014_geom .
+
+parcelle:P014_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.6010 -2.9250,29.6030 -2.9250,29.6030 -2.9270,29.6010 -2.9270,29.6010 -2.9250))"^^geo:wktLiteral .
+
+parcelle:P015 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aPourTitre titre:T015 ;
+    cadastre:estSitueDans commune:C030 ;
+    cadastre:numeroParcelle "CNK-001-2018"^^xsd:string ;
+    cadastre:superficie 15000.0 ;
+    cadastre:usageParcelle "Agricole"^^xsd:string ;
+    geo:hasGeometry parcelle:P015_geom .
+
+parcelle:P015_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((30.5550 -3.2200,30.5650 -3.2200,30.5650 -3.2300,30.5550 -3.2300,30.5550 -3.2200))"^^geo:wktLiteral .
+
+parcelle:P016 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aPourTitre titre:T016 ;
+    cadastre:estSitueDans commune:C030 ;
+    cadastre:numeroParcelle "CNK-002-2021"^^xsd:string ;
+    cadastre:superficie 430.0 ;
+    cadastre:usageParcelle "Résidentiel"^^xsd:string ;
+    geo:hasGeometry parcelle:P016_geom .
+
+parcelle:P016_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((30.5560 -3.2180,30.5580 -3.2180,30.5580 -3.2200,30.5560 -3.2200,30.5560 -3.2180))"^^geo:wktLiteral .
+
+parcelle:P017 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aPourTitre titre:T017 ;
+    cadastre:estSitueDans commune:C031 ;
+    cadastre:numeroParcelle "MYG-001-2019"^^xsd:string ;
+    cadastre:superficie 700.0 ;
+    cadastre:usageParcelle "Commercial"^^xsd:string ;
+    geo:hasGeometry parcelle:P017_geom .
+
+parcelle:P017_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((30.3380 -2.8490,30.3400 -2.8490,30.3400 -2.8515,30.3380 -2.8515,30.3380 -2.8490))"^^geo:wktLiteral .
+
+parcelle:P018 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aPourTitre titre:T018 ;
+    cadastre:estSitueDans commune:C038 ;
+    cadastre:numeroParcelle "RMG-001-2016"^^xsd:string ;
+    cadastre:superficie 510.0 ;
+    cadastre:usageParcelle "Résidentiel"^^xsd:string ;
+    geo:hasGeometry parcelle:P018_geom .
+
+parcelle:P018_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.4370 -3.9710,29.4390 -3.9710,29.4390 -3.9735,29.4370 -3.9735,29.4370 -3.9710))"^^geo:wktLiteral .
+
+parcelle:P019 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aPourTitre titre:T019 ;
+    cadastre:estSitueDans commune:C038 ;
+    cadastre:numeroParcelle "RMG-002-2020"^^xsd:string ;
+    cadastre:superficie 830.0 ;
+    cadastre:usageParcelle "Commercial"^^xsd:string ;
+    geo:hasGeometry parcelle:P019_geom .
+
+parcelle:P019_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.4395 -3.9705,29.4420 -3.9705,29.4420 -3.9730,29.4395 -3.9730,29.4395 -3.9705))"^^geo:wktLiteral .
+
+parcelle:P020 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aPourTitre titre:T020 ;
+    cadastre:estSitueDans commune:C037 ;
+    cadastre:numeroParcelle "MKB-001-2018"^^xsd:string ;
+    cadastre:superficie 9800.0 ;
+    cadastre:usageParcelle "Agricole"^^xsd:string ;
+    geo:hasGeometry parcelle:P020_geom .
+
+parcelle:P020_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.7980 -4.1280,29.8080 -4.1280,29.8080 -4.1380,29.7980 -4.1380,29.7980 -4.1280))"^^geo:wktLiteral .
+
+parcelle:P021 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:estSitueDans commune:C037 ;
+    cadastre:numeroParcelle "MKB-002-2022"^^xsd:string ;
+    cadastre:superficie 460.0 ;
+    cadastre:usageParcelle "Résidentiel"^^xsd:string ;
+    geo:hasGeometry parcelle:P021_geom .
+
+parcelle:P021_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.7990 -4.1250,29.8010 -4.1250,29.8010 -4.1270,29.7990 -4.1270,29.7990 -4.1250))"^^geo:wktLiteral .
+
+parcelle:P022 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:estSitueDans commune:C009 ;
+    cadastre:numeroParcelle "CBT-001-2020"^^xsd:string ;
+    cadastre:superficie 380.0 ;
+    cadastre:usageParcelle "Résidentiel"^^xsd:string ;
+    geo:hasGeometry parcelle:P022_geom .
+
+parcelle:P022_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.1180 -2.8880,29.1200 -2.8880,29.1200 -2.8905,29.1180 -2.8905,29.1180 -2.8880))"^^geo:wktLiteral .
+
+parcelle:P023 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:estSitueDans commune:C002 ;
+    cadastre:numeroParcelle "BBZ-001-2019"^^xsd:string ;
+    cadastre:superficie 11000.0 ;
+    cadastre:usageParcelle "Agricole"^^xsd:string ;
+    geo:hasGeometry parcelle:P023_geom .
+
+parcelle:P023_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.3850 -3.0750,29.3950 -3.0750,29.3950 -3.0850,29.3850 -3.0850,29.3850 -3.0750))"^^geo:wktLiteral .
+
+parcelle:P024_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.8285 -2.9050,29.8305 -2.9050,29.8305 -2.9070,29.8285 -2.9070,29.8285 -2.9050))"^^geo:wktLiteral .
+
+parcelle:P025 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:estSitueDans commune:C038 ;
+    cadastre:numeroParcelle "RMG-003-2015"^^xsd:string ;
+    cadastre:superficie 8500.0 ;
+    cadastre:usageParcelle "Agricole"^^xsd:string ;
+    geo:hasGeometry parcelle:P025_geom .
+
+parcelle:P025_geom a geo:Geometry,
+        sf:Polygon ;
+    geo:asWKT "POLYGON((29.4500 -3.9700,29.4600 -3.9700,29.4600 -3.9800,29.4500 -3.9800,29.4500 -3.9700))"^^geo:wktLiteral .
+
+titre:T012 a cadastre:TitreFoncier ;
+    cadastre:aPourProprietaire proprio:PR004 ;
+    cadastre:dateEnregistrement "2023-06-15"^^xsd:date ;
+    cadastre:numeroTitre "TF-NGZ-003/2023"^^xsd:string ;
+    cadastre:valeurEstimee 32000000.0 .
+
+titre:T015 a cadastre:TitreFoncier ;
+    cadastre:aPourProprietaire proprio:PR005 ;
+    cadastre:dateEnregistrement "2018-11-20"^^xsd:date ;
+    cadastre:numeroTitre "TF-CNK-001/2018"^^xsd:string ;
+    cadastre:valeurEstimee 25000000.0 .
+
+titre:T016 a cadastre:TitreFoncier ;
+    cadastre:aPourProprietaire proprio:PR009 ;
+    cadastre:dateEnregistrement "2021-08-10"^^xsd:date ;
+    cadastre:numeroTitre "TF-CNK-002/2021"^^xsd:string ;
+    cadastre:valeurEstimee 40000000.0 .
+
+titre:T017 a cadastre:TitreFoncier ;
+    cadastre:aPourProprietaire proprio:PR008 ;
+    cadastre:dateEnregistrement "2019-03-25"^^xsd:date ;
+    cadastre:numeroTitre "TF-MYG-001/2019"^^xsd:string ;
+    cadastre:valeurEstimee 65000000.0 .
+
+titre:T020 a cadastre:TitreFoncier ;
+    cadastre:aPourProprietaire proprio:PR006 ;
+    cadastre:dateEnregistrement "2018-05-14"^^xsd:date ;
+    cadastre:numeroTitre "TF-MKB-001/2018"^^xsd:string ;
+    cadastre:valeurEstimee 30000000.0 .
+
+acte:A003 a cadastre:ActeNotarie,
+        prov:Entity ;
+    cadastre:dateActe "2021-02-08"^^xsd:date ;
+    cadastre:notaire "Me Irakoze Innocent"^^xsd:string ;
+    cadastre:numeroActe "ACT-BJM-2021-002"^^xsd:string .
+
+acte:A010 a cadastre:ActeNotarie,
+        prov:Entity ;
+    cadastre:dateActe "2019-05-05"^^xsd:date ;
+    cadastre:notaire "Me Sindayigaya Joseph"^^xsd:string ;
+    cadastre:numeroActe "ACT-NGZ-2019-003"^^xsd:string .
+
+commune:C023 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUT-02"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUT ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425005/> ;
+    cadastre:nomCommune "Kayanza"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425005/> ;
+    geo:hasGeometry commune:C023_geom .
+
+commune:C030 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUH-01"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUH ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425010/> ;
+    cadastre:nomCommune "Cankuzo"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425010/> ;
+    geo:hasGeometry commune:C030_geom .
+
+commune:C037 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUR-01"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUR ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424920/> ;
+    cadastre:nomCommune "Makamba"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424920/> ;
+    geo:hasGeometry commune:C037_geom .
+
+titre:T001 a cadastre:TitreFoncier ;
+    cadastre:aMutation activite:M002 ;
+    cadastre:aPourDroit cadastre:Droit_D001 ;
+    cadastre:aPourProprietaire proprio:PR001 ;
+    cadastre:dateEnregistrement "2020-04-15"^^xsd:date ;
+    cadastre:numeroTitre "TF-BJM-001/2020"^^xsd:string ;
+    cadastre:valeurEstimee 52000000.0 ;
+    prov:wasGeneratedBy activite:M002 .
+
+titre:T002 a cadastre:TitreFoncier ;
+    cadastre:aMutation activite:M001 ;
+    cadastre:aPourDroit cadastre:Droit_D002 ;
+    cadastre:aPourProprietaire proprio:PR007 ;
+    cadastre:dateEnregistrement "2019-09-20"^^xsd:date ;
+    cadastre:numeroTitre "TF-BJM-002/2019"^^xsd:string ;
+    cadastre:valeurEstimee 110000000.0 ;
+    prov:wasGeneratedBy activite:M001 .
+
+titre:T008 a cadastre:TitreFoncier ;
+    cadastre:aMutation activite:M005 ;
+    cadastre:aPourDroit cadastre:Droit_D009 ;
+    cadastre:aPourProprietaire proprio:PR010 ;
+    cadastre:dateEnregistrement "2022-03-18"^^xsd:date ;
+    cadastre:numeroTitre "TF-GTG-003/2022"^^xsd:string ;
+    cadastre:valeurEstimee 44000000.0 ;
+    prov:wasGeneratedBy activite:M005 .
+
+titre:T009 a cadastre:TitreFoncier ;
+    cadastre:aMutation activite:M006 ;
+    cadastre:aPourDroit cadastre:Droit_D010 ;
+    cadastre:aPourProprietaire proprio:PR003 ;
+    cadastre:dateEnregistrement "2016-08-12"^^xsd:date ;
+    cadastre:numeroTitre "TF-GTG-004/2016"^^xsd:string ;
+    cadastre:valeurEstimee 22000000.0 ;
+    prov:wasGeneratedBy activite:M006 .
+
+titre:T010 a cadastre:TitreFoncier ;
+    cadastre:aMutation activite:M007 ;
+    cadastre:aPourDroit cadastre:Droit_D011,
+        cadastre:Droit_D012 ;
+    cadastre:aPourProprietaire proprio:PR004 ;
+    cadastre:dateEnregistrement "2019-05-07"^^xsd:date ;
+    cadastre:numeroTitre "TF-NGZ-001/2019"^^xsd:string ;
+    cadastre:valeurEstimee 35000000.0 ;
+    prov:wasGeneratedBy activite:M007 .
+
+titre:T011 a cadastre:TitreFoncier ;
+    cadastre:aMutation activite:M018 ;
+    cadastre:aPourDroit cadastre:Droit_D013 ;
+    cadastre:aPourProprietaire proprio:PR011 ;
+    cadastre:dateEnregistrement "2021-10-22"^^xsd:date ;
+    cadastre:numeroTitre "TF-NGZ-002/2021"^^xsd:string ;
+    cadastre:valeurEstimee 58000000.0 ;
+    prov:wasGeneratedBy activite:M018 .
+
+titre:T014 a cadastre:TitreFoncier ;
+    cadastre:aMutation activite:M020 ;
+    cadastre:aPourProprietaire proprio:PR009 ;
+    cadastre:dateEnregistrement "2020-07-28"^^xsd:date ;
+    cadastre:numeroTitre "TF-KYZ-002/2020"^^xsd:string ;
+    cadastre:valeurEstimee 48000000.0 ;
+    prov:wasGeneratedBy activite:M020 .
+
+titre:T018 a cadastre:TitreFoncier ;
+    cadastre:aMutation activite:M016 ;
+    cadastre:aPourDroit cadastre:Droit_D015 ;
+    cadastre:aPourProprietaire proprio:PR006 ;
+    cadastre:dateEnregistrement "2016-01-20"^^xsd:date ;
+    cadastre:numeroTitre "TF-RMG-001/2016"^^xsd:string ;
+    cadastre:valeurEstimee 42000000.0 ;
+    prov:wasGeneratedBy activite:M016 .
+
+titre:T019 a cadastre:TitreFoncier ;
+    cadastre:aMutation activite:M019 ;
+    cadastre:aPourProprietaire proprio:PR008 ;
+    cadastre:dateEnregistrement "2020-11-03"^^xsd:date ;
+    cadastre:numeroTitre "TF-RMG-002/2020"^^xsd:string ;
+    cadastre:valeurEstimee 72000000.0 ;
+    prov:wasGeneratedBy activite:M019 .
+
+<http://sws.geonames.org/424920/> a gn:Feature ;
+    gn:altitude 1200 ;
+    gn:countryCode "BI" ;
+    gn:lat -4.13 ;
+    gn:lng 29.8 ;
+    gn:name "Makamba" ;
+    gn:population 15000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424927/> a gn:Feature ;
+    gn:altitude 1750 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.95 ;
+    gn:lng 29.62 ;
+    gn:name "Bururi" ;
+    gn:population 16000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424928/> a gn:Feature ;
+    gn:altitude 1400 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.92 ;
+    gn:lng 30.0 ;
+    gn:name "Rutana" ;
+    gn:population 9000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424929/> a gn:Feature ;
+    gn:altitude 1600 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.87 ;
+    gn:lng 29.58 ;
+    gn:name "Matana" ;
+    gn:population 8000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424930/> a gn:Feature ;
+    gn:altitude 1450 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.82 ;
+    gn:lng 29.98 ;
+    gn:name "Musongati" ;
+    gn:population 7500 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424931/> a gn:Feature ;
+    gn:altitude 776 ;
+    gn:countryCode "BI" ;
+    gn:lat -4.35 ;
+    gn:lng 29.75 ;
+    gn:name "Nyanza-Lac" ;
+    gn:population 12000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424960/> a gn:Feature ;
+    gn:altitude 1430 ;
+    gn:countryCode "BI" ;
+    gn:lat -2.57 ;
+    gn:lng 30.09 ;
+    gn:name "Kirundo" ;
+    gn:population 10024 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424961/> a gn:Feature ;
+    gn:altitude 1450 ;
+    gn:countryCode "BI" ;
+    gn:lat -2.65 ;
+    gn:lng 30.17 ;
+    gn:name "Busoni" ;
+    gn:population 8000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424962/> a gn:Feature ;
+    gn:altitude 1900 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.02 ;
+    gn:lng 29.46 ;
+    gn:name "Matongo" ;
+    gn:population 9500 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424963/> a gn:Feature ;
+    gn:altitude 1850 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.1 ;
+    gn:lng 29.68 ;
+    gn:name "Muhanga" ;
+    gn:population 8800 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424964/> a gn:Feature ;
+    gn:altitude 1680 ;
+    gn:countryCode "BI" ;
+    gn:lat -2.85 ;
+    gn:lng 29.91 ;
+    gn:name "Kiremba" ;
+    gn:population 7500 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424965/> a gn:Feature ;
+    gn:altitude 1550 ;
+    gn:countryCode "BI" ;
+    gn:lat -2.78 ;
+    gn:lng 30.0 ;
+    gn:name "Tangara" ;
+    gn:population 7000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424995/> a gn:Feature ;
+    gn:altitude 1680 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.36 ;
+    gn:lng 29.86 ;
+    gn:name "Bugendana" ;
+    gn:population 13000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424996/> a gn:Feature ;
+    gn:altitude 1750 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.55 ;
+    gn:lng 29.98 ;
+    gn:name "Gishubi" ;
+    gn:population 11000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424997/> a gn:Feature ;
+    gn:altitude 1600 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.63 ;
+    gn:lng 30.02 ;
+    gn:name "Itaba" ;
+    gn:population 10000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424998/> a gn:Feature ;
+    gn:altitude 1550 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.72 ;
+    gn:lng 29.96 ;
+    gn:name "Makebuko" ;
+    gn:population 9500 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424999/> a gn:Feature ;
+    gn:altitude 1690 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.4 ;
+    gn:lng 29.8 ;
+    gn:name "Ryansoro" ;
+    gn:population 12000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425000/> a gn:Feature ;
+    gn:altitude 1500 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.22 ;
+    gn:lng 30.03 ;
+    gn:name "Buhiga" ;
+    gn:population 8500 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425001/> a gn:Feature ;
+    gn:altitude 1450 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.18 ;
+    gn:lng 30.11 ;
+    gn:name "Gitaramuka" ;
+    gn:population 8000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425002/> a gn:Feature ;
+    gn:altitude 1400 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.05 ;
+    gn:lng 30.08 ;
+    gn:name "Mutumba" ;
+    gn:population 7500 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425003/> a gn:Feature ;
+    gn:altitude 1600 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.31 ;
+    gn:lng 30.15 ;
+    gn:name "Shombo" ;
+    gn:population 9000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425005/> a gn:Feature ;
+    gn:altitude 1980 ;
+    gn:countryCode "BI" ;
+    gn:lat -2.93 ;
+    gn:lng 29.6 ;
+    gn:name "Kayanza" ;
+    gn:population 23760 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425011/> a gn:Feature ;
+    gn:altitude 1500 ;
+    gn:countryCode "BI" ;
+    gn:lat -2.85 ;
+    gn:lng 30.34 ;
+    gn:name "Muyinga" ;
+    gn:population 9609 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425012/> a gn:Feature ;
+    gn:altitude 1350 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.48 ;
+    gn:lng 30.25 ;
+    gn:name "Ruyigi" ;
+    gn:population 11000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425013/> a gn:Feature ;
+    gn:altitude 1100 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.87 ;
+    gn:lng 30.42 ;
+    gn:name "Gisuru" ;
+    gn:population 7000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425014/> a gn:Feature ;
+    gn:altitude 1400 ;
+    gn:countryCode "BI" ;
+    gn:lat -2.72 ;
+    gn:lng 30.4 ;
+    gn:name "Butihinda" ;
+    gn:population 6500 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425015/> a gn:Feature ;
+    gn:altitude 1300 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.38 ;
+    gn:lng 30.46 ;
+    gn:name "Cendajuru" ;
+    gn:population 6000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425016/> a gn:Feature ;
+    gn:altitude 1050 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.6 ;
+    gn:lng 30.65 ;
+    gn:name "Gisagara" ;
+    gn:population 5500 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425379/> a gn:Feature ;
+    gn:altitude 800 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.08 ;
+    gn:lng 29.39 ;
+    gn:name "Bubanza" ;
+    gn:population 28000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425380/> a gn:Feature ;
+    gn:altitude 850 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.2 ;
+    gn:lng 29.46 ;
+    gn:name "Gihanga" ;
+    gn:population 15000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425381/> a gn:Feature ;
+    gn:altitude 1200 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.53 ;
+    gn:lng 29.48 ;
+    gn:name "Isale" ;
+    gn:population 18000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425382/> a gn:Feature ;
+    gn:altitude 900 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.48 ;
+    gn:lng 29.39 ;
+    gn:name "Kanyosha" ;
+    gn:population 22000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425383/> a gn:Feature ;
+    gn:altitude 1500 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.61 ;
+    gn:lng 29.55 ;
+    gn:name "Mugongomanga" ;
+    gn:population 12000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425384/> a gn:Feature ;
+    gn:altitude 1750 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.65 ;
+    gn:lng 29.6 ;
+    gn:name "Muramvya" ;
+    gn:population 16000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425385/> a gn:Feature ;
+    gn:altitude 1800 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.7 ;
+    gn:lng 29.67 ;
+    gn:name "Mwaro" ;
+    gn:population 14000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425386/> a gn:Feature ;
+    gn:altitude 850 ;
+    gn:countryCode "BI" ;
+    gn:lat -2.89 ;
+    gn:lng 29.12 ;
+    gn:name "Cibitoke" ;
+    gn:population 19000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425387/> a gn:Feature ;
+    gn:altitude 900 ;
+    gn:countryCode "BI" ;
+    gn:lat -2.95 ;
+    gn:lng 29.2 ;
+    gn:name "Rugombo" ;
+    gn:population 11000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425388/> a gn:Feature ;
+    gn:altitude 870 ;
+    gn:countryCode "BI" ;
+    gn:lat -2.83 ;
+    gn:lng 29.05 ;
+    gn:name "Murwi" ;
+    gn:population 9000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+activite:M001 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T002 ;
+    cadastre:acheteurMutation proprio:PR007 ;
+    cadastre:dateMutation "2019-09-20"^^xsd:date ;
+    cadastre:prixMutation 110000000.0 ;
+    cadastre:scoreAnomalie 0.0671 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR009 ;
+    prov:startedAtTime "2019-09-20"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR007 .
+
+activite:M002 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T001 ;
+    cadastre:acheteurMutation proprio:PR001 ;
+    cadastre:dateMutation "2020-04-15"^^xsd:date ;
+    cadastre:prixMutation 52000000.0 ;
+    cadastre:scoreAnomalie 0.0554 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR011 ;
+    prov:startedAtTime "2020-04-15"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR001 .
+
+activite:M003 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T003 ;
+    cadastre:acheteurMutation proprio:PR002 ;
+    cadastre:dateMutation "2021-02-10"^^xsd:date ;
+    cadastre:prixMutation 0.0 ;
+    cadastre:scoreAnomalie 0.222 ;
+    cadastre:typeMutation "Donation"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR001 ;
+    prov:startedAtTime "2021-02-10"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR002 .
+
+activite:M004 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T004 ;
+    cadastre:acheteurMutation proprio:PR012 ;
+    cadastre:dateMutation "2017-06-01"^^xsd:date ;
+    cadastre:prixMutation 285000000.0 ;
+    cadastre:scoreAnomalie 0.0819 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR005 ;
+    prov:startedAtTime "2017-06-01"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR012 .
+
+activite:M005 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T008 ;
+    cadastre:acheteurMutation proprio:PR010 ;
+    cadastre:dateMutation "2022-03-18"^^xsd:date ;
+    cadastre:prixMutation 44000000.0 ;
+    cadastre:scoreAnomalie 0.0528 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR006 ;
+    prov:startedAtTime "2022-03-18"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR010 .
+
+activite:M006 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T009 ;
+    cadastre:acheteurMutation proprio:PR003 ;
+    cadastre:dateMutation "2016-08-12"^^xsd:date ;
+    cadastre:prixMutation 0.0 ;
+    cadastre:scoreAnomalie 0.222 ;
+    cadastre:typeMutation "Heritage"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR010 ;
+    prov:startedAtTime "2016-08-12"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR003 .
+
+activite:M007 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T010 ;
+    cadastre:acheteurMutation proprio:PR004 ;
+    cadastre:dateMutation "2019-05-07"^^xsd:date ;
+    cadastre:prixMutation 35000000.0 ;
+    cadastre:scoreAnomalie 0.0492 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR003 ;
+    prov:startedAtTime "2019-05-07"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR004 .
+
+activite:M008 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T004 ;
+    cadastre:acheteurMutation proprio:PR002 ;
+    cadastre:dateMutation "2023-02-01"^^xsd:date ;
+    cadastre:prixMutation 1200000.0 ;
+    cadastre:scoreAnomalie 0.3035 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR012 ;
+    prov:startedAtTime "2023-02-01"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR002 .
+
+activite:M009 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T004 ;
+    cadastre:acheteurMutation proprio:PR009 ;
+    cadastre:dateMutation "2023-02-10"^^xsd:date ;
+    cadastre:prixMutation 800000.0 ;
+    cadastre:scoreAnomalie 0.3098 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR002 ;
+    prov:startedAtTime "2023-02-10"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR009 .
+
+activite:M010 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T004 ;
+    cadastre:acheteurMutation proprio:PR012 ;
+    cadastre:dateMutation "2023-02-20"^^xsd:date ;
+    cadastre:prixMutation 1500000.0 ;
+    cadastre:scoreAnomalie 0.3 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR009 ;
+    prov:startedAtTime "2023-02-20"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR012 .
+
+activite:M011 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T005 ;
+    cadastre:acheteurMutation proprio:PR001 ;
+    cadastre:dateMutation "2023-04-01"^^xsd:date ;
+    cadastre:prixMutation 2000000.0 ;
+    cadastre:scoreAnomalie 0.0795 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR007 ;
+    prov:startedAtTime "2023-04-01"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR001 .
+
+activite:M012 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T005 ;
+    cadastre:acheteurMutation proprio:PR007 ;
+    cadastre:dateMutation "2023-04-12"^^xsd:date ;
+    cadastre:prixMutation 1800000.0 ;
+    cadastre:scoreAnomalie 0.0029 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR001 ;
+    prov:startedAtTime "2023-04-12"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR007 .
+
+activite:M013 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T006 ;
+    cadastre:acheteurMutation proprio:PR003 ;
+    cadastre:dateMutation "2018-07-30"^^xsd:date ;
+    cadastre:prixMutation 60000000.0 ;
+    cadastre:scoreAnomalie 0.0576 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR010 ;
+    prov:startedAtTime "2018-07-30"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR003 .
+
+activite:M014 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T007 ;
+    cadastre:acheteurMutation proprio:PR008 ;
+    cadastre:dateMutation "2020-12-05"^^xsd:date ;
+    cadastre:prixMutation 88000000.0 ;
+    cadastre:scoreAnomalie 0.0636 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR004 ;
+    prov:startedAtTime "2020-12-05"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR008 .
+
+activite:M015 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T005 ;
+    cadastre:acheteurMutation proprio:PR007 ;
+    cadastre:dateMutation "2015-11-25"^^xsd:date ;
+    cadastre:prixMutation 95000000.0 ;
+    cadastre:scoreAnomalie 0.0648 ;
+    cadastre:typeMutation "Echange"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR009 ;
+    prov:startedAtTime "2015-11-25"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR007 .
+
+activite:M016 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T018 ;
+    cadastre:acheteurMutation proprio:PR006 ;
+    cadastre:dateMutation "2016-01-20"^^xsd:date ;
+    cadastre:prixMutation 42000000.0 ;
+    cadastre:scoreAnomalie 0.052 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR010 ;
+    prov:startedAtTime "2016-01-20"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR006 .
+
+activite:M017 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T013 ;
+    cadastre:acheteurMutation proprio:PR005 ;
+    cadastre:dateMutation "2017-03-14"^^xsd:date ;
+    cadastre:prixMutation 18000000.0 ;
+    cadastre:scoreAnomalie 0.0388 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR006 ;
+    prov:startedAtTime "2017-03-14"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR005 .
+
+activite:M018 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T011 ;
+    cadastre:acheteurMutation proprio:PR004 ;
+    cadastre:dateMutation "2021-10-22"^^xsd:date ;
+    cadastre:prixMutation 58000000.0 ;
+    cadastre:scoreAnomalie 0.0571 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR011 ;
+    prov:startedAtTime "2021-10-22"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR004 .
+
+activite:M019 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T019 ;
+    cadastre:acheteurMutation proprio:PR008 ;
+    cadastre:dateMutation "2019-11-03"^^xsd:date ;
+    cadastre:prixMutation 72000000.0 ;
+    cadastre:scoreAnomalie 0.0604 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR005 ;
+    prov:startedAtTime "2019-11-03"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR008 .
+
+activite:M020 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T014 ;
+    cadastre:acheteurMutation proprio:PR009 ;
+    cadastre:dateMutation "2020-07-28"^^xsd:date ;
+    cadastre:prixMutation 48000000.0 ;
+    cadastre:scoreAnomalie 0.0541 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR006 ;
+    prov:startedAtTime "2020-07-28"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR009 .
+
+activite:M021 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T013 ;
+    cadastre:acheteurMutation proprio:PR004 ;
+    cadastre:dateMutation "2022-11-15"^^xsd:date ;
+    cadastre:prixMutation 0.0 ;
+    cadastre:scoreAnomalie 0.222 ;
+    cadastre:typeMutation "Donation"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR005 ;
+    prov:startedAtTime "2022-11-15"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR004 .
+
+activite:M022 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T007 ;
+    cadastre:acheteurMutation proprio:PR003 ;
+    cadastre:dateMutation "2021-05-10"^^xsd:date ;
+    cadastre:prixMutation 65000000.0 ;
+    cadastre:scoreAnomalie 0.1338 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR008 ;
+    prov:startedAtTime "2021-05-10"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR003 .
+
+activite:M023 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T006 ;
+    cadastre:acheteurMutation proprio:PR003 ;
+    cadastre:dateMutation "2017-09-20"^^xsd:date ;
+    cadastre:prixMutation 0.0 ;
+    cadastre:scoreAnomalie 0.222 ;
+    cadastre:typeMutation "Heritage"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR011 ;
+    prov:startedAtTime "2017-09-20"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR003 .
+
+activite:M024 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T003 ;
+    cadastre:acheteurMutation proprio:PR001 ;
+    cadastre:dateMutation "2023-06-01"^^xsd:date ;
+    cadastre:prixMutation 5000000.0 ;
+    cadastre:scoreAnomalie 0.1088 ;
+    cadastre:typeMutation "Donation"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR002 ;
+    prov:startedAtTime "2023-06-01"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR001 .
+
+activite:M025 a cadastre:MutationFonciere,
+        prov:Activity ;
+    cadastre:aMutation titre:T007 ;
+    cadastre:acheteurMutation proprio:PR010 ;
+    cadastre:dateMutation "2023-10-15"^^xsd:date ;
+    cadastre:prixMutation 78000000.0 ;
+    cadastre:scoreAnomalie 0.0617 ;
+    cadastre:typeMutation "Vente"^^xsd:string ;
+    cadastre:vendeurMutation proprio:PR003 ;
+    prov:startedAtTime "2023-10-15"^^xsd:date ;
+    prov:wasAssociatedWith proprio:PR010 .
+
+commune:C012 a cadastre:Commune ;
+    cadastre:codeCommune "BI-GTG-01"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-GTG ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424994/> ;
+    cadastre:nomCommune "Gitega"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424994/> ;
+    geo:hasGeometry commune:C012_geom .
+
+commune:C038 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUR-02"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUR ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424926/> ;
+    cadastre:nomCommune "Rumonge"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424926/> ;
+    geo:hasGeometry commune:C038_geom .
+
+cadastre:PersonneMorale a owl:Class ;
+    rdfs:label "Personne morale"@fr ;
+    rdfs:comment "Société ou organisation propriétaire (LA_Party - nonNaturalPerson)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf cadastre:Proprietaire .
+
+parcelle:P002 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aChevauchementAvec [ a cadastre:Chevauchement ;
+            cadastre:concerneParcelle parcelle:P002,
+                parcelle:P003 ;
+            cadastre:graviteChevauchement "Modéré" ;
+            cadastre:pourcentageChevauchementP1 16.0 ;
+            cadastre:pourcentageChevauchementP2 22.73 ;
+            cadastre:superficieChevauchement 12321.0 ;
+            cadastre:wktChevauchement "POLYGON ((29.3625 -3.3818, 29.363 -3.3818, 29.363 -3.3838, 29.3625 -3.3838, 29.3625 -3.3818))"^^geo:wktLiteral ] ;
+    cadastre:aPourTitre titre:T002 ;
+    cadastre:estSitueDans commune:C001 ;
+    cadastre:numeroParcelle "BJM-002-2019"^^xsd:string ;
+    cadastre:superficie 920.0 ;
+    cadastre:usageParcelle "Commercial"^^xsd:string ;
+    geo:hasGeometry parcelle:P002_geom ;
+    geo:sfOverlaps parcelle:P003 .
+
+parcelle:P006 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aChevauchementAvec [ a cadastre:Chevauchement ;
+            cadastre:concerneParcelle parcelle:P006,
+                parcelle:P008 ;
+            cadastre:graviteChevauchement "Modéré" ;
+            cadastre:pourcentageChevauchementP1 40.8 ;
+            cadastre:pourcentageChevauchementP2 46.36 ;
+            cadastre:superficieChevauchement 25134.84 ;
+            cadastre:wktChevauchement "POLYGON ((29.925 -3.4295, 29.9238 -3.4295, 29.9238 -3.4278, 29.925 -3.4278, 29.925 -3.4295))"^^geo:wktLiteral ] ;
+    cadastre:aPourTitre titre:T006 ;
+    cadastre:estSitueDans commune:C012 ;
+    cadastre:numeroParcelle "GTG-001-2018"^^xsd:string ;
+    cadastre:superficie 520.0 ;
+    cadastre:usageParcelle "Résidentiel"^^xsd:string ;
+    geo:hasGeometry parcelle:P006_geom ;
+    geo:sfOverlaps parcelle:P008 .
+
+parcelle:P007 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aChevauchementAvec [ a cadastre:Chevauchement ;
+            cadastre:concerneParcelle parcelle:P007,
+                parcelle:P008 ;
+            cadastre:graviteChevauchement "Faible" ;
+            cadastre:pourcentageChevauchementP1 3.36 ;
+            cadastre:pourcentageChevauchementP2 4.77 ;
+            cadastre:superficieChevauchement 2587.41 ;
+            cadastre:wktChevauchement "POLYGON ((29.9255 -3.4285, 29.9255 -3.4278, 29.9258 -3.4278, 29.9258 -3.4285, 29.9255 -3.4285))"^^geo:wktLiteral ] ;
+    cadastre:aPourTitre titre:T007 ;
+    cadastre:estSitueDans commune:C012 ;
+    cadastre:numeroParcelle "GTG-002-2020"^^xsd:string ;
+    cadastre:superficie 780.0 ;
+    cadastre:usageParcelle "Commercial"^^xsd:string ;
+    geo:hasGeometry parcelle:P007_geom ;
+    geo:sfOverlaps parcelle:P008 .
+
+parcelle:P010 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aChevauchementAvec [ a cadastre:Chevauchement ;
+            cadastre:concerneParcelle parcelle:P010,
+                parcelle:P012 ;
+            cadastre:graviteChevauchement "Modéré" ;
+            cadastre:pourcentageChevauchementP1 30.0 ;
+            cadastre:pourcentageChevauchementP2 41.67 ;
+            cadastre:superficieChevauchement 18481.5 ;
+            cadastre:wktChevauchement "POLYGON ((29.827 -2.9095, 29.826 -2.9095, 29.826 -2.908, 29.827 -2.908, 29.827 -2.9095))"^^geo:wktLiteral ] ;
+    cadastre:aPourTitre titre:T010 ;
+    cadastre:estSitueDans commune:C022 ;
+    cadastre:numeroParcelle "NGZ-001-2019"^^xsd:string ;
+    cadastre:superficie 390.0 ;
+    cadastre:usageParcelle "Résidentiel"^^xsd:string ;
+    geo:hasGeometry parcelle:P010_geom ;
+    geo:sfOverlaps parcelle:P012 .
+
+parcelle:P024 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:estSitueDans commune:C022 ;
+    cadastre:numeroParcelle "NGZ-004-2023"^^xsd:string ;
+    cadastre:superficie 420.0 ;
+    cadastre:usageParcelle "Résidentiel"^^xsd:string ;
+    geo:hasGeometry parcelle:P024_geom ;
+    geo:sfOverlaps parcelle:P011 .
+
+titre:T003 a cadastre:TitreFoncier ;
+    cadastre:aMutation activite:M003,
+        activite:M024 ;
+    cadastre:aPourDroit cadastre:Droit_D003,
+        cadastre:Droit_D004 ;
+    cadastre:aPourProprietaire proprio:PR002 ;
+    cadastre:dateEnregistrement "2021-02-10"^^xsd:date ;
+    cadastre:numeroTitre "TF-BJM-003/2021"^^xsd:string ;
+    cadastre:valeurEstimee 38000000.0 ;
+    prov:wasGeneratedBy activite:M003,
+        activite:M024 .
+
+titre:T006 a cadastre:TitreFoncier ;
+    cadastre:aMutation activite:M013,
+        activite:M023 ;
+    cadastre:aPourDroit cadastre:Droit_D007 ;
+    cadastre:aPourProprietaire proprio:PR003 ;
+    cadastre:dateEnregistrement "2018-07-30"^^xsd:date ;
+    cadastre:numeroTitre "TF-GTG-001/2018"^^xsd:string ;
+    cadastre:valeurEstimee 60000000.0 ;
+    prov:wasGeneratedBy activite:M013,
+        activite:M023 .
+
+titre:T013 a cadastre:TitreFoncier ;
+    cadastre:aMutation activite:M017,
+        activite:M021 ;
+    cadastre:aPourDroit cadastre:Droit_D014 ;
+    cadastre:aPourProprietaire proprio:PR005 ;
+    cadastre:dateEnregistrement "2017-03-14"^^xsd:date ;
+    cadastre:numeroTitre "TF-KYZ-001/2017"^^xsd:string ;
+    cadastre:valeurEstimee 18000000.0 ;
+    prov:wasGeneratedBy activite:M017,
+        activite:M021 .
+
+commune:C022 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUT-01"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUT ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424958/> ;
+    cadastre:nomCommune "Ngozi"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424958/> ;
+    geo:hasGeometry commune:C022_geom .
+
+proprio:PR011 a cadastre:PersonnePhysique,
+        prov:Agent ;
+    cadastre:adresseProprietaire "Centre-ville, Ngozi"^^xsd:string ;
+    cadastre:cinProprietaire "BI0101234"^^xsd:string ;
+    cadastre:dateNaissanceProprietaire "1961-06-19"^^xsd:date ;
+    cadastre:nomProprietaire "Sindayigaya Lambert"^^xsd:string ;
+    cadastre:telephoneProprietaire "+25779101234"^^xsd:string .
+
+titre:T005 a cadastre:TitreFoncier ;
+    cadastre:aMutation activite:M011,
+        activite:M012,
+        activite:M015 ;
+    cadastre:aPourDroit cadastre:Droit_D006 ;
+    cadastre:aPourProprietaire proprio:PR007 ;
+    cadastre:dateEnregistrement "2015-11-25"^^xsd:date ;
+    cadastre:numeroTitre "TF-BJM-005/2015"^^xsd:string ;
+    cadastre:valeurEstimee 95000000.0 ;
+    prov:wasGeneratedBy activite:M011,
+        activite:M012,
+        activite:M015 .
+
+titre:T007 a cadastre:TitreFoncier ;
+    cadastre:aMutation activite:M014,
+        activite:M022,
+        activite:M025 ;
+    cadastre:aPourDroit cadastre:Droit_D008 ;
+    cadastre:aPourProprietaire proprio:PR008 ;
+    cadastre:dateEnregistrement "2020-12-05"^^xsd:date ;
+    cadastre:numeroTitre "TF-GTG-002/2020"^^xsd:string ;
+    cadastre:valeurEstimee 88000000.0 ;
+    prov:wasGeneratedBy activite:M014,
+        activite:M022,
+        activite:M025 .
+
+<http://sws.geonames.org/424926/> a gn:Feature ;
+    gn:altitude 793 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.973 ;
+    gn:lng 29.439 ;
+    gn:name "Rumonge" ;
+    gn:population 35931 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424958/> a gn:Feature ;
+    gn:altitude 1700 ;
+    gn:countryCode "BI" ;
+    gn:lat -2.9083 ;
+    gn:lng 29.8269 ;
+    gn:name "Ngozi" ;
+    gn:population 39884 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/424994/> a gn:Feature ;
+    gn:altitude 1721 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.4286 ;
+    gn:lng 29.925 ;
+    gn:name "Gitega" ;
+    gn:population 64930 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425010/> a gn:Feature ;
+    gn:altitude 1200 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.22 ;
+    gn:lng 30.56 ;
+    gn:name "Cankuzo" ;
+    gn:population 12000 ;
+    gn:timezone "Africa/Bujumbura" .
+
+<http://sws.geonames.org/425378/> a gn:Feature ;
+    gn:altitude 774 ;
+    gn:countryCode "BI" ;
+    gn:lat -3.3822 ;
+    gn:lng 29.3611 ;
+    gn:name "Bujumbura" ;
+    gn:population 769317 ;
+    gn:timezone "Africa/Bujumbura" .
+
+parcelle:P008 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aPourTitre titre:T008 ;
+    cadastre:estSitueDans commune:C012 ;
+    cadastre:numeroParcelle "GTG-003-2022"^^xsd:string ;
+    cadastre:superficie 410.0 ;
+    cadastre:usageParcelle "Résidentiel"^^xsd:string ;
+    geo:hasGeometry parcelle:P008_geom ;
+    geo:sfOverlaps parcelle:P006,
+        parcelle:P007 .
+
+parcelle:P011 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aChevauchementAvec [ a cadastre:Chevauchement ;
+            cadastre:concerneParcelle parcelle:P011,
+                parcelle:P024 ;
+            cadastre:graviteChevauchement "Modéré" ;
+            cadastre:pourcentageChevauchementP1 12.0 ;
+            cadastre:pourcentageChevauchementP2 18.75 ;
+            cadastre:superficieChevauchement 9240.75 ;
+            cadastre:wktChevauchement "POLYGON ((29.83 -2.9065, 29.83 -2.907, 29.8285 -2.907, 29.8285 -2.9065, 29.83 -2.9065))"^^geo:wktLiteral ],
+        [ a cadastre:Chevauchement ;
+            cadastre:concerneParcelle parcelle:P011,
+                parcelle:P012 ;
+            cadastre:graviteChevauchement "Faible" ;
+            cadastre:pourcentageChevauchementP1 4.8 ;
+            cadastre:pourcentageChevauchementP2 8.33 ;
+            cadastre:superficieChevauchement 3696.3 ;
+            cadastre:wktChevauchement "POLYGON ((29.8275 -2.909, 29.8275 -2.908, 29.8278 -2.908, 29.8278 -2.909, 29.8275 -2.909))"^^geo:wktLiteral ] ;
+    cadastre:aPourTitre titre:T011 ;
+    cadastre:estSitueDans commune:C022 ;
+    cadastre:numeroParcelle "NGZ-002-2021"^^xsd:string ;
+    cadastre:superficie 650.0 ;
+    cadastre:usageParcelle "Commercial"^^xsd:string ;
+    geo:hasGeometry parcelle:P011_geom ;
+    geo:sfOverlaps parcelle:P012,
+        parcelle:P024 .
+
+parcelle:P012 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aPourTitre titre:T012 ;
+    cadastre:estSitueDans commune:C022 ;
+    cadastre:numeroParcelle "NGZ-003-2023"^^xsd:string ;
+    cadastre:superficie 300.0 ;
+    cadastre:usageParcelle "Résidentiel"^^xsd:string ;
+    geo:hasGeometry parcelle:P012_geom ;
+    geo:sfOverlaps parcelle:P010,
+        parcelle:P011 .
+
+titre:T004 a cadastre:TitreFoncier ;
+    cadastre:aMutation activite:M004,
+        activite:M008,
+        activite:M009,
+        activite:M010 ;
+    cadastre:aPourDroit cadastre:Droit_D005 ;
+    cadastre:aPourProprietaire proprio:PR012 ;
+    cadastre:dateEnregistrement "2017-06-01"^^xsd:date ;
+    cadastre:numeroTitre "TF-BJM-004/2017"^^xsd:string ;
+    cadastre:valeurEstimee 285000000.0 ;
+    prov:wasGeneratedBy activite:M004,
+        activite:M008,
+        activite:M009,
+        activite:M010 .
+
+proprio:PR012 a cadastre:PersonneMorale,
+        prov:Agent ;
+    cadastre:adresseProprietaire "Zone Industrielle, Bujumbura"^^xsd:string ;
+    cadastre:cinProprietaire "RC-BJM-2016-C-30012"^^xsd:string ;
+    cadastre:nomProprietaire "Invest Foncier Burundi"^^xsd:string ;
+    cadastre:telephoneProprietaire "+25722567890"^^xsd:string ;
+    prov:wasAttributedTo activite:M004,
+        activite:M010 .
+
+commune:PROV-BUH a cadastre:Province ;
+    cadastre:codeCommune "BI-BUH"^^xsd:string ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425010/> ;
+    cadastre:nomCommune "Buhumuza"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425010/> ;
+    geo:hasGeometry commune:PROV-BUH_geom .
+
+commune:PROV-BUR a cadastre:Province ;
+    cadastre:codeCommune "BI-BUR"^^xsd:string ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424926/> ;
+    cadastre:nomCommune "Burunga"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424926/> ;
+    geo:hasGeometry commune:PROV-BUR_geom .
+
+proprio:PR002 a cadastre:PersonnePhysique,
+        prov:Agent ;
+    cadastre:adresseProprietaire "Avenue du Large, Bujumbura"^^xsd:string ;
+    cadastre:cinProprietaire "BI0023456"^^xsd:string ;
+    cadastre:dateNaissanceProprietaire "1985-03-11"^^xsd:date ;
+    cadastre:nomProprietaire "Hakizimana Marie-Claire"^^xsd:string ;
+    cadastre:telephoneProprietaire "+25779023456"^^xsd:string ;
+    prov:wasAttributedTo activite:M003,
+        activite:M008 .
+
+proprio:PR005 a cadastre:PersonnePhysique,
+        prov:Agent ;
+    cadastre:adresseProprietaire "Avenue Kayanza, Kayanza"^^xsd:string ;
+    cadastre:cinProprietaire "BI0056789"^^xsd:string ;
+    cadastre:dateNaissanceProprietaire "1963-01-14"^^xsd:date ;
+    cadastre:nomProprietaire "Havyarimana Pascal"^^xsd:string ;
+    cadastre:telephoneProprietaire "+25779056789"^^xsd:string ;
+    prov:wasAttributedTo activite:M017 .
+
+proprio:PR006 a cadastre:PersonnePhysique,
+        prov:Agent ;
+    cadastre:adresseProprietaire "Bord du Lac, Rumonge"^^xsd:string ;
+    cadastre:cinProprietaire "BI0067890"^^xsd:string ;
+    cadastre:dateNaissanceProprietaire "1979-11-30"^^xsd:date ;
+    cadastre:nomProprietaire "Ntahonvukiye Colette"^^xsd:string ;
+    cadastre:telephoneProprietaire "+25779067890"^^xsd:string ;
+    prov:wasAttributedTo activite:M016 .
+
+commune:PROV-BUT a cadastre:Province ;
+    cadastre:codeCommune "BI-BUT"^^xsd:string ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424958/> ;
+    cadastre:nomCommune "Butanyerera"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424958/> ;
+    geo:hasGeometry commune:PROV-BUT_geom .
+
+parcelle:P-2F9F1A5D a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aChevauchementAvec [ a cadastre:Chevauchement ;
+            cadastre:concerneParcelle parcelle:P-2F9F1A5D,
+                parcelle:P-F2E489C7 ;
+            cadastre:graviteChevauchement "Critique" ;
+            cadastre:pourcentageChevauchementP1 100.0 ;
+            cadastre:pourcentageChevauchementP2 100.0 ;
+            cadastre:superficieChevauchement 49284.0 ;
+            cadastre:wktChevauchement "POLYGON ((29.362 -3.38, 29.362 -3.382, 29.36 -3.382, 29.36 -3.38, 29.362 -3.38))"^^geo:wktLiteral ],
+        [ a cadastre:Chevauchement ;
+            cadastre:concerneParcelle parcelle:P-2F9F1A5D,
+                parcelle:P001 ;
+            cadastre:graviteChevauchement "Critique" ;
+            cadastre:pourcentageChevauchementP1 50.0 ;
+            cadastre:pourcentageChevauchementP2 50.0 ;
+            cadastre:superficieChevauchement 24642.0 ;
+            cadastre:wktChevauchement "POLYGON ((29.362 -3.382, 29.36 -3.382, 29.36 -3.381, 29.362 -3.381, 29.362 -3.382))"^^geo:wktLiteral ],
+        [ a cadastre:Chevauchement ;
+            cadastre:concerneParcelle parcelle:P-2F9F1A5D,
+                parcelle:P-A1292B1D ;
+            cadastre:graviteChevauchement "Critique" ;
+            cadastre:pourcentageChevauchementP1 100.0 ;
+            cadastre:pourcentageChevauchementP2 100.0 ;
+            cadastre:superficieChevauchement 49284.0 ;
+            cadastre:wktChevauchement "POLYGON ((29.362 -3.38, 29.362 -3.382, 29.36 -3.382, 29.36 -3.38, 29.362 -3.38))"^^geo:wktLiteral ],
+        [ a cadastre:Chevauchement ;
+            cadastre:concerneParcelle parcelle:P-2F9F1A5D,
+                parcelle:P003 ;
+            cadastre:graviteChevauchement "Faible" ;
+            cadastre:pourcentageChevauchementP1 6.0 ;
+            cadastre:pourcentageChevauchementP2 5.45 ;
+            cadastre:superficieChevauchement 2957.04 ;
+            cadastre:wktChevauchement "POLYGON ((29.362 -3.382, 29.3608 -3.382, 29.3608 -3.3818, 29.362 -3.3818, 29.362 -3.382))"^^geo:wktLiteral ] ;
+    cadastre:estSitueDans commune:C001 ;
+    cadastre:numeroParcelle "BJM-TEST-2026"^^xsd:string ;
+    cadastre:superficie 500.0 ;
+    cadastre:usageParcelle "Résidentiel"^^xsd:string ;
+    geo:hasGeometry parcelle:P-2F9F1A5D_geom ;
+    geo:sfOverlaps parcelle:P-A1292B1D,
+        parcelle:P-F2E489C7,
+        parcelle:P001,
+        parcelle:P003 .
+
+parcelle:P-A1292B1D a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aChevauchementAvec [ a cadastre:Chevauchement ;
+            cadastre:concerneParcelle parcelle:P-A1292B1D,
+                parcelle:P001 ;
+            cadastre:graviteChevauchement "Critique" ;
+            cadastre:pourcentageChevauchementP1 50.0 ;
+            cadastre:pourcentageChevauchementP2 50.0 ;
+            cadastre:superficieChevauchement 24642.0 ;
+            cadastre:wktChevauchement "POLYGON ((29.362 -3.382, 29.36 -3.382, 29.36 -3.381, 29.362 -3.381, 29.362 -3.382))"^^geo:wktLiteral ],
+        [ a cadastre:Chevauchement ;
+            cadastre:concerneParcelle parcelle:P-A1292B1D,
+                parcelle:P-F2E489C7 ;
+            cadastre:graviteChevauchement "Critique" ;
+            cadastre:pourcentageChevauchementP1 100.0 ;
+            cadastre:pourcentageChevauchementP2 100.0 ;
+            cadastre:superficieChevauchement 49284.0 ;
+            cadastre:wktChevauchement "POLYGON ((29.362 -3.38, 29.362 -3.382, 29.36 -3.382, 29.36 -3.38, 29.362 -3.38))"^^geo:wktLiteral ],
+        [ a cadastre:Chevauchement ;
+            cadastre:concerneParcelle parcelle:P-A1292B1D,
+                parcelle:P003 ;
+            cadastre:graviteChevauchement "Faible" ;
+            cadastre:pourcentageChevauchementP1 6.0 ;
+            cadastre:pourcentageChevauchementP2 5.45 ;
+            cadastre:superficieChevauchement 2957.04 ;
+            cadastre:wktChevauchement "POLYGON ((29.362 -3.382, 29.3608 -3.382, 29.3608 -3.3818, 29.362 -3.3818, 29.362 -3.382))"^^geo:wktLiteral ] ;
+    cadastre:estSitueDans commune:C001 ;
+    cadastre:numeroParcelle "BJM-TEST-2026"^^xsd:string ;
+    cadastre:superficie 500.0 ;
+    cadastre:usageParcelle "Résidentiel"^^xsd:string ;
+    geo:hasGeometry parcelle:P-A1292B1D_geom ;
+    geo:sfOverlaps parcelle:P-2F9F1A5D,
+        parcelle:P-F2E489C7,
+        parcelle:P001,
+        parcelle:P003 .
+
+parcelle:P-F2E489C7 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aChevauchementAvec [ a cadastre:Chevauchement ;
+            cadastre:concerneParcelle parcelle:P-F2E489C7,
+                parcelle:P003 ;
+            cadastre:graviteChevauchement "Faible" ;
+            cadastre:pourcentageChevauchementP1 6.0 ;
+            cadastre:pourcentageChevauchementP2 5.45 ;
+            cadastre:superficieChevauchement 2957.04 ;
+            cadastre:wktChevauchement "POLYGON ((29.362 -3.382, 29.3608 -3.382, 29.3608 -3.3818, 29.362 -3.3818, 29.362 -3.382))"^^geo:wktLiteral ],
+        [ a cadastre:Chevauchement ;
+            cadastre:concerneParcelle parcelle:P-F2E489C7,
+                parcelle:P001 ;
+            cadastre:graviteChevauchement "Critique" ;
+            cadastre:pourcentageChevauchementP1 50.0 ;
+            cadastre:pourcentageChevauchementP2 50.0 ;
+            cadastre:superficieChevauchement 24642.0 ;
+            cadastre:wktChevauchement "POLYGON ((29.362 -3.382, 29.36 -3.382, 29.36 -3.381, 29.362 -3.381, 29.362 -3.382))"^^geo:wktLiteral ] ;
+    cadastre:estSitueDans commune:C001 ;
+    cadastre:numeroParcelle "BJM-TEST-2026"^^xsd:string ;
+    cadastre:superficie 500.0 ;
+    cadastre:usageParcelle "Résidentiel"^^xsd:string ;
+    geo:hasGeometry parcelle:P-F2E489C7_geom ;
+    geo:sfOverlaps parcelle:P-2F9F1A5D,
+        parcelle:P-A1292B1D,
+        parcelle:P001,
+        parcelle:P003 .
+
+proprio:PR008 a cadastre:PersonneMorale,
+        prov:Agent ;
+    cadastre:adresseProprietaire "Avenue Ntare, Gitega"^^xsd:string ;
+    cadastre:cinProprietaire "RC-GTG-2012-A-20089"^^xsd:string ;
+    cadastre:nomProprietaire "Groupe Foncier Gitega SA"^^xsd:string ;
+    cadastre:telephoneProprietaire "+25722456789"^^xsd:string ;
+    prov:wasAttributedTo activite:M014,
+        activite:M019 .
+
+proprio:PR010 a cadastre:PersonnePhysique,
+        prov:Agent ;
+    cadastre:adresseProprietaire "Colline Bugendana, Gitega"^^xsd:string ;
+    cadastre:cinProprietaire "BI0090123"^^xsd:string ;
+    cadastre:dateNaissanceProprietaire "1988-12-03"^^xsd:date ;
+    cadastre:nomProprietaire "Nzeyimana Angelique"^^xsd:string ;
+    cadastre:telephoneProprietaire "+25779090123"^^xsd:string ;
+    prov:wasAttributedTo activite:M005,
+        activite:M025 .
+
+commune:C001 a cadastre:Commune ;
+    cadastre:codeCommune "BI-BUJ-01"^^xsd:string ;
+    cadastre:estSitueDans commune:PROV-BUJ ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425378/> ;
+    cadastre:nomCommune "Bujumbura Mairie"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425378/> ;
+    geo:hasGeometry commune:C001_geom .
+
+parcelle:P001 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aChevauchementAvec [ a cadastre:Chevauchement ;
+            cadastre:concerneParcelle parcelle:P001,
+                parcelle:P003 ;
+            cadastre:graviteChevauchement "Modéré" ;
+            cadastre:pourcentageChevauchementP1 36.0 ;
+            cadastre:pourcentageChevauchementP2 32.73 ;
+            cadastre:superficieChevauchement 17742.24 ;
+            cadastre:wktChevauchement "POLYGON ((29.362 -3.383, 29.3608 -3.383, 29.3608 -3.3818, 29.362 -3.3818, 29.362 -3.383))"^^geo:wktLiteral ] ;
+    cadastre:aPourTitre titre:T001 ;
+    cadastre:estSitueDans commune:C001 ;
+    cadastre:numeroParcelle "BJM-001-2020"^^xsd:string ;
+    cadastre:superficie 480.0 ;
+    cadastre:usageParcelle "Résidentiel"^^xsd:string ;
+    geo:hasGeometry parcelle:P001_geom ;
+    geo:sfOverlaps parcelle:P-2F9F1A5D,
+        parcelle:P-A1292B1D,
+        parcelle:P-F2E489C7,
+        parcelle:P003 .
+
+proprio:PR001 a cadastre:PersonnePhysique,
+        prov:Agent ;
+    cadastre:adresseProprietaire "Quartier Rohero, Bujumbura"^^xsd:string ;
+    cadastre:cinProprietaire "BI0012345"^^xsd:string ;
+    cadastre:dateNaissanceProprietaire "1972-05-20"^^xsd:date ;
+    cadastre:nomProprietaire "Nkurunziza Jean-Pierre"^^xsd:string ;
+    cadastre:telephoneProprietaire "+25779012345"^^xsd:string ;
+    prov:wasAttributedTo activite:M002,
+        activite:M011,
+        activite:M024 .
+
+proprio:PR004 a cadastre:PersonnePhysique,
+        prov:Agent ;
+    cadastre:adresseProprietaire "Quartier Centre, Ngozi"^^xsd:string ;
+    cadastre:cinProprietaire "BI0045678"^^xsd:string ;
+    cadastre:dateNaissanceProprietaire "1991-09-25"^^xsd:date ;
+    cadastre:nomProprietaire "Niyonzima Esperance"^^xsd:string ;
+    cadastre:telephoneProprietaire "+25779045678"^^xsd:string ;
+    prov:wasAttributedTo activite:M007,
+        activite:M018,
+        activite:M021 .
+
+proprio:PR007 a cadastre:PersonneMorale,
+        prov:Agent ;
+    cadastre:adresseProprietaire "Boulevard de l'Uprona, Bujumbura"^^xsd:string ;
+    cadastre:cinProprietaire "RC-BJM-2008-B-10045"^^xsd:string ;
+    cadastre:nomProprietaire "Societe Immobiliere du Burundi SARL"^^xsd:string ;
+    cadastre:telephoneProprietaire "+25722345678"^^xsd:string ;
+    prov:wasAttributedTo activite:M001,
+        activite:M012,
+        activite:M015 .
+
+proprio:PR009 a cadastre:PersonnePhysique,
+        prov:Agent ;
+    cadastre:adresseProprietaire "Quartier Cibitoke, Bujumbura"^^xsd:string ;
+    cadastre:cinProprietaire "BI0089012"^^xsd:string ;
+    cadastre:dateNaissanceProprietaire "1976-04-08"^^xsd:date ;
+    cadastre:nomProprietaire "Barandagiye Theodore"^^xsd:string ;
+    cadastre:telephoneProprietaire "+25779089012"^^xsd:string ;
+    prov:wasAttributedTo activite:M009,
+        activite:M020 .
+
+commune:PROV-GTG a cadastre:Province ;
+    cadastre:codeCommune "BI-GTG"^^xsd:string ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/424994/> ;
+    cadastre:nomCommune "Gitega"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/424994/> ;
+    geo:hasGeometry commune:PROV-GTG_geom .
+
+cadastre:PersonnePhysique a owl:Class ;
+    rdfs:label "Personne physique"@fr ;
+    rdfs:comment "Propriétaire individuel (LA_Party - naturalPerson)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf cadastre:Proprietaire .
+
+cadastre:Proprietaire a owl:Class ;
+    rdfs:label "Propriétaire"@fr ;
+    rdfs:comment "Partie prenante détenant un droit foncier (LA_Party)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf ladm:LA_Party,
+        prov:Agent .
+
+commune:PROV-BUJ a cadastre:Province ;
+    cadastre:codeCommune "BI-BUJ"^^xsd:string ;
+    cadastre:lieuGeoNames <http://sws.geonames.org/425378/> ;
+    cadastre:nomCommune "Bujumbura"^^xsd:string ;
+    gn:sameAs <http://sws.geonames.org/425378/> ;
+    geo:hasGeometry commune:PROV-BUJ_geom .
+
+parcelle:P003 a cadastre:Parcelle,
+        geo:Feature,
+        prov:Entity ;
+    cadastre:aPourTitre titre:T003 ;
+    cadastre:estSitueDans commune:C001 ;
+    cadastre:numeroParcelle "BJM-003-2021"^^xsd:string ;
+    cadastre:superficie 350.0 ;
+    cadastre:usageParcelle "Résidentiel"^^xsd:string ;
+    geo:hasGeometry parcelle:P003_geom ;
+    geo:sfOverlaps parcelle:P-2F9F1A5D,
+        parcelle:P-A1292B1D,
+        parcelle:P-F2E489C7,
+        parcelle:P001,
+        parcelle:P002 .
+
+proprio:PR003 a cadastre:PersonnePhysique,
+        prov:Agent ;
+    cadastre:adresseProprietaire "Colline Mushasha, Gitega"^^xsd:string ;
+    cadastre:cinProprietaire "BI0034567"^^xsd:string ;
+    cadastre:dateNaissanceProprietaire "1968-07-04"^^xsd:date ;
+    cadastre:nomProprietaire "Ndayishimiye Emmanuel"^^xsd:string ;
+    cadastre:telephoneProprietaire "+25779034567"^^xsd:string ;
+    prov:wasAttributedTo activite:M006,
+        activite:M013,
+        activite:M022,
+        activite:M023 .
+
+cadastre:ActeNotarie a owl:Class ;
+    rdfs:label "Acte notarié"@fr ;
+    rdfs:comment "Document source officiel justifiant un droit foncier (LA_Source)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf ladm:LA_Source,
+        prov:Entity .
+
+cadastre:Droit a owl:Class ;
+    rdfs:label "Droit foncier"@fr ;
+    rdfs:comment "Droit, restriction ou responsabilité associé à une parcelle (LA_RRR)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf ladm:LA_RRR .
+
+cadastre:VersionParcelle a owl:Class ;
+    rdfs:label "Version de parcelle"@fr ;
+    rdfs:comment "État d'une parcelle à un instant donné dans son historique (prov:Entity)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf cadastre:Parcelle,
+        prov:Entity .
+
+cadastre:TitreFoncier a owl:Class ;
+    rdfs:label "Titre foncier"@fr ;
+    rdfs:comment "Unité administrative de base formalisant un droit foncier (LA_BAUnit)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf ladm:LA_BAUnit .
+
+cadastre:MutationFonciere a owl:Class ;
+    rdfs:label "Mutation foncière"@fr ;
+    rdfs:comment "Activité de transfert de propriété entre deux parties (prov:Activity)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf prov:Activity .
+
+cadastre:Parcelle a owl:Class ;
+    rdfs:label "Parcelle cadastrale"@fr ;
+    rdfs:comment "Unité spatiale élémentaire du cadastre (LA_SpatialUnit / geo:Feature)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf geo:Feature,
+        ladm:LA_SpatialUnit .
+
+cadastre:Commune a owl:Class ;
+    rdfs:label "Commune"@fr ;
+    rdfs:comment "Entité administrative regroupant des parcelles."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf geo:Feature .
+
+cadastre:OntologieCadastre a owl:Ontology ;
+    dcterms:description "Modèle sémantique de gestion immobilière et cadastrale fondé sur LADM ISO 19152, GeoSPARQL et PROV-O."@fr ;
+    dcterms:title "Ontologie Cadastrale LADM"@fr ;
+    owl:imports geo:geosparql,
+        prov:prov-o ;
+    owl:versionInfo "1.0" .
+

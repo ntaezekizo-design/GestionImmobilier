@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Nouveau titre foncier{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('saisie') }}">Saisie</a></li>
+      <li class="breadcrumb-item active">Nouveau titre foncier</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="row g-4 justify-content-center">
+  <div class="col-md-7">
+    <div class="section-card">
+      <h5><i class="bi bi-file-earmark-text me-2 text-success"></i>Enregistrement d'un titre foncier</h5>
+      <p class="text-muted small mb-4">
+        Modèle LADM : <strong>LA_BAUnit</strong>. Associe une parcelle à son propriétaire.
+      </p>
+
+      {% if erreurs %}
+      <div class="alert alert-danger">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <ul class="mb-0">{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+      {% endif %}
+
+      <form method="POST" novalidate>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            Numéro du titre <span class="text-danger">*</span>
+          </label>
+          <input name="numero" type="text" class="form-control"
+                 placeholder="ex: TF-BJM-026/2026"
+                 value="{{ form.numero if form else '' }}" required>
+          <div class="form-text">Format officiel : TF-CODE-NNN/AAAA</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            Date d'enregistrement <span class="text-danger">*</span>
+          </label>
+          <input name="date_enregistrement" type="date" class="form-control"
+                 value="{{ form.date_enregistrement if form else '' }}"
+                 max="2026-11-17" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            Valeur estimée (Fbu) <span class="text-danger">*</span>
+          </label>
+          <div class="input-group">
+            <input name="valeur_estimee" type="number" min="0" step="1000"
+                   class="form-control"
+                   value="{{ form.valeur_estimee if form else '' }}"
+                   placeholder="ex: 25000000" required>
+            <span class="input-group-text fw-bold">Fbu</span>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            Parcelle associée <span class="text-danger">*</span>
+          </label>
+          <select name="parcelle" class="form-select" required>
+            <option value="">— Sélectionner une parcelle —</option>
+            {% for pid, pnum, commune in parcelles %}
+            <option value="{{ pid }}"
+              {% if form and form.parcelle == pid %}selected{% endif %}>
+              {{ pnum }} — {{ commune }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold">
+            Propriétaire <span class="text-danger">*</span>
+          </label>
+          <select name="proprietaire" class="form-select" required>
+            <option value="">— Sélectionner un propriétaire —</option>
+            {% for pid, pnom in proprietaires %}
+            <option value="{{ pid }}"
+              {% if form and form.proprietaire == pid %}selected{% endif %}>
+              {{ pnom }}
+            </option>
+            {% endfor %}
+          </select>
+          <div class="form-text">
+            Propriétaire introuvable ?
+            <a href="{{ url_for('saisie_proprietaire') }}" target="_blank">
+              Enregistrer d'abord le propriétaire →
+            </a>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-success px-4">
+            <i class="bi bi-save me-1"></i>Enregistrer le titre
+          </button>
+          <a href="{{ url_for('saisie') }}" class="btn btn-outline-secondary">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="alert alert-success">
+      <h6><i class="bi bi-info-circle me-2"></i>Triplets RDF générés</h6>
+      <ul class="small mb-0">
+        <li><code>?titre rdf:type cadastre:TitreFoncier</code></li>
+        <li><code>?titre cadastre:numeroTitre "..."</code></li>
+        <li><code>?titre cadastre:valeurEstimee "..."^^xsd:decimal</code></li>
+        <li><code>?parcelle cadastre:aPourTitre ?titre</code></li>
+        <li><code>?titre cadastre:aPourProprietaire ?proprio</code></li>
+      </ul>
+    </div>
+    <div class="section-card mt-3">
+      <h6 class="text-muted mb-2">Derniers titres enregistrés</h6>
+      <ul class="list-unstyled mb-0">
+        {% for pid, pnum in proprietaires[:5] %}
+        <li class="text-muted small"><i class="bi bi-person me-1"></i>{{ pnum }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

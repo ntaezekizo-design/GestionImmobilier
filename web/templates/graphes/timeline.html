@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Timeline PROV-O{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('graphes') }}">Graphes</a></li>
+      <li class="breadcrumb-item active">Timeline PROV-O</li>
+    </ol>
+  </nav>
+</div>
+
+<!-- Sélecteur de parcelle -->
+<div class="section-card mb-4">
+  <form method="GET" class="d-flex gap-3 align-items-end">
+    <div class="flex-grow-1">
+      <label class="form-label fw-semibold">Parcelle cadastrale</label>
+      <select name="parcelle" class="form-select" onchange="this.form.submit()">
+        {% for pid, pnum in parcelles %}
+        <option value="{{ pid }}" {% if pid == parcelle_id %}selected{% endif %}>
+          {{ pnum }} ({{ pid }})
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary">
+      <i class="bi bi-clock-history me-1"></i>Afficher
+    </button>
+  </form>
+</div>
+
+{% if nb_events == 0 %}
+<div class="section-card text-center py-5 text-muted">
+  <i class="bi bi-clock-history fs-2 d-block mb-3 opacity-25"></i>
+  <p>Aucune mutation enregistrée pour cette parcelle.</p>
+</div>
+{% else %}
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="kpi-card border-start border-4 border-primary">
+      <div class="kpi-val text-primary">{{ nb_events }}</div>
+      <div class="kpi-label">Mutations enregistrées</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card border-start border-4 border-warning">
+      <div class="kpi-val text-warning" id="kpiSusp">—</div>
+      <div class="kpi-label">Mutations suspectes</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card border-start border-4 border-success">
+      <div class="kpi-val text-success" id="kpiTotal">—</div>
+      <div class="kpi-label">Valeur totale échangée (M Fbu)</div>
+    </div>
+  </div>
+</div>
+
+<!-- Frise chronologique -->
+<div class="section-card mb-4">
+  <h5><i class="bi bi-diagram-3 me-2"></i>Chaîne PROV-O — Parcelle <code>{{ parcelle_id }}</code></h5>
+  <div class="timeline-wrap position-relative mt-4" id="timelineContainer"></div>
+</div>
+
+<!-- Tableau détaillé -->
+<div class="section-card">
+  <h5><i class="bi bi-table me-2"></i>Détail des mutations</h5>
+  <div class="table-responsive">
+    <table class="table table-sm table-hover table-cadastre" id="tblTimeline">
+      <thead><tr>
+        <th>#</th><th>Date</th><th>Type</th>
+        <th class="text-end">Prix (Fbu)</th>
+        <th>Vendeur</th><th>Acheteur</th>
+        <th>Titre</th><th>Acte</th><th>Statut</th>
+      </tr></thead>
+      <tbody id="tbodyTimeline"></tbody>
+    </table>
+  </div>
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const EVENTS = {{ events|safe }};
+if (!EVENTS || EVENTS.length === 0) {
+  // rien à faire
+} else {
+  // KPIs
+  const nbSusp = EVENTS.filter(e => e.suspect).length;
+  const totalFbu = EVENTS.reduce((s,e) => s + (parseFloat(e.prix)||0), 0);
+  document.getElementById('kpiSusp').textContent  = nbSusp;
+  document.getElementById('kpiTotal').textContent = (totalFbu/1e6).toFixed(2) + ' M';
+
+  // ── Frise chronologique ───────────────────────────────────────────────
+  const container = document.getElementById('timelineContainer');
+  // Ligne centrale
+  const line = document.createElement('div');
+  line.style.cssText = 'position:absolute;top:50px;left:0;right:0;height:4px;background:#dee2e6;border-radius:2px;z-index:0';
+  container.appendChild(line);
+
+  container.style.minHeight = '160px';
+  container.style.overflowX = 'auto';
+
+  const wrapper = document.createElement('div');
+  wrapper.style.cssText = `display:flex;gap:0;min-width:${EVENTS.length * 160}px;position:relative;padding:0 20px`;
+  container.appendChild(wrapper);
+
+  EVENTS.forEach((ev, i) => {
+    const above = i % 2 === 0;
+    const col = document.createElement('div');
+    col.style.cssText = 'flex:1;min-width:140px;position:relative;text-align:center';
+
+    const badge_color = ev.suspect ? '#dc3545' :
+      ev.type === 'Vente' ? '#0d6efd' :
+      ev.type === 'Donation' ? '#198754' : '#6c757d';
+
+    const prix_m = (parseFloat(ev.prix)||0) / 1e6;
+
+    col.innerHTML = `
+      <!-- Point sur la ligne -->
+      <div style="position:absolute;top:44px;left:50%;transform:translateX(-50%);
+                  width:14px;height:14px;border-radius:50%;background:${badge_color};
+                  border:3px solid white;box-shadow:0 0 0 2px ${badge_color};z-index:2"></div>
+      <!-- Carte au-dessus -->
+      ${above ? `
+        <div style="margin-bottom:8px;margin-top:0;background:white;border-radius:8px;
+                    padding:10px;box-shadow:0 2px 8px rgba(0,0,0,.1);
+                    border-top:3px solid ${badge_color};font-size:.8rem">
+          <div style="font-weight:700;color:${badge_color}">${ev.type}</div>
+          <div style="color:#6c757d">${ev.date}</div>
+          ${prix_m > 0 ? `<div class="fw-semibold">${prix_m.toFixed(2)} M Fbu</div>` : ''}
+          <div style="font-size:.72rem;color:#888">${(ev.vendeur||'').substring(0,18)}</div>
+          <div style="font-size:.72rem">→ ${(ev.acheteur||'').substring(0,18)}</div>
+          ${ev.suspect ? '<span style="background:#dc3545;color:white;border-radius:3px;padding:1px 5px;font-size:.7rem">Suspect</span>' : ''}
+        </div>
+        <div style="height:52px"></div>` : `
+        <div style="height:62px"></div>
+        <div style="margin-top:8px;background:white;border-radius:8px;
+                    padding:10px;box-shadow:0 2px 8px rgba(0,0,0,.1);
+                    border-bottom:3px solid ${badge_color};font-size:.8rem">
+          <div style="font-weight:700;color:${badge_color}">${ev.type}</div>
+          <div style="color:#6c757d">${ev.date}</div>
+          ${prix_m > 0 ? `<div class="fw-semibold">${prix_m.toFixed(2)} M Fbu</div>` : ''}
+          <div style="font-size:.72rem;color:#888">${(ev.vendeur||'').substring(0,18)}</div>
+          <div style="font-size:.72rem">→ ${(ev.acheteur||'').substring(0,18)}</div>
+          ${ev.suspect ? '<span style="background:#dc3545;color:white;border-radius:3px;padding:1px 5px;font-size:.7rem">Suspect</span>' : ''}
+        </div>`}
+      <!-- Flèche vers suivant -->
+      ${i < EVENTS.length-1 ? `
+        <div style="position:absolute;top:46px;right:-8px;font-size:14px;color:#adb5bd;z-index:3">▶</div>` : ''}
+    `;
+    wrapper.appendChild(col);
+  });
+
+  // ── Tableau ───────────────────────────────────────────────────────────
+  const tbody = document.getElementById('tbodyTimeline');
+  EVENTS.forEach((ev, i) => {
+    const prixFbu = (parseFloat(ev.prix)||0).toLocaleString('fr');
+    tbody.innerHTML += `
+      <tr>
+        <td class="text-muted small">${i+1}</td>
+        <td class="small">${ev.date}</td>
+        <td><span class="badge ${ev.type==='Vente'?'bg-primary':ev.type==='Donation'?'bg-success':'bg-secondary'}">${ev.type}</span></td>
+        <td class="text-end small">${prixFbu}</td>
+        <td class="small">${ev.vendeur||'—'}</td>
+        <td class="small">${ev.acheteur||'—'}</td>
+        <td class="small"><code>${ev.titre||'—'}</code></td>
+        <td class="small">${ev.acte||'—'}</td>
+        <td>${ev.suspect
+          ? '<span class="badge badge-suspect">Suspect</span>'
+          : '<span class="badge badge-normal">Normal</span>'}</td>
+      </tr>`;
+  });
+}
+</script>
+{% endblock %}

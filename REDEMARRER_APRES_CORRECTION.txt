@@ -1,0 +1,169 @@
+════════════════════════════════════════════════════════════════════════════════
+   🔄 REDÉMARRER L'APPLICATION APRÈS CORRECTION
+════════════════════════════════════════════════════════════════════════════════
+
+L'erreur NameError a été CORRIGÉE dans le fichier gestion_immobiliere/i18n.py
+
+Vous DEVEZ maintenant redémarrer l'application pour que la correction soit active.
+
+════════════════════════════════════════════════════════════════════════════════
+3 MÉTHODES POUR REDÉMARRER
+════════════════════════════════════════════════════════════════════════════════
+
+MÉTHODE 1 : DEPUIS LA FENÊTRE CMD (Recommandé)
+─────────────────────────────────────────────────────────────────────────────
+
+1. Regardez la fenêtre CMD qui a lancé l'application
+   
+2. Appuyez sur Ctrl + C pour arrêter le serveur
+   
+3. Attendez que vous voyiez :
+   "Keyboard interrupt received, shutting down"
+   ou
+   "Process interrupted"
+   
+4. Lancez à nouveau :
+   python app.py
+   
+5. Attendez 10-15 secondes
+   
+6. Navigateur s'ouvre automatiquement
+   ou allez à : http://127.0.0.1:5000/dashboard
+
+═══════════════════════════════════════════════════════════════════════════════
+
+MÉTHODE 2 : FERMER ET RELANCER LE RACCOURCI
+─────────────────────────────────────────────────────────────────────────────
+
+1. Fermer la fenêtre CMD de l'application
+   
+2. Aller au Bureau
+   
+3. Double-cliquez le raccourci :
+   "SIG Cadastral Burundi.lnk"
+   
+4. Une nouvelle fenêtre CMD s'ouvre
+   
+5. L'application redémarre (10-15 sec)
+   
+6. Navigateur s'ouvre automatiquement
+
+═══════════════════════════════════════════════════════════════════════════════
+
+MÉTHODE 3 : DIRECTEMENT DEPUIS LE PROJET
+─────────────────────────────────────────────────────────────────────────────
+
+1. Ouvrir CMD
+   
+2. Naviguer vers le projet :
+   cd e:\Cours ENS EZE\GestionImmobiliere
+   
+3. Lancer l'application :
+   python app.py
+   
+4. Navigateur s'ouvre automatiquement
+
+════════════════════════════════════════════════════════════════════════════════
+VÉRIFICATION DE SUCCÈS
+════════════════════════════════════════════════════════════════════════════════
+
+Une fois l'application redémarrée, vérifiez :
+
+✅ POINT 1 : Application démarre sans erreur
+   • Pas de message d'erreur rouge
+   • Pas de "NameError"
+   • Message vert : "Running on http://127.0.0.1:5000"
+
+✅ POINT 2 : Dashboard visible
+   • Ouvrir http://127.0.0.1:5000/dashboard
+   • Page s'affiche sans erreur
+
+✅ POINT 3 : Multi-langue fonctionne
+   • Menu haut-droit affiche un sélecteur langue
+   • Voir les drapeaux : 🇫🇷 🇧🇮 🇬🇧
+   • Cliquer pour changer de langue
+
+✅ POINT 4 : Nouvelles v1.1 accessibles
+   • Boutons "Export" sur parcelles/titres
+   • Formats : PDF, Excel, GeoJSON, Shapefile, KML
+
+════════════════════════════════════════════════════════════════════════════════
+SI ERREUR PERSISTE
+════════════════════════════════════════════════════════════════════════════════
+
+ERREUR 1 : "NameError: name 'get_locale' is not defined" (encore)
+   
+   Cause : Python a mis en cache l'ancien code
+   Solution :
+      1. Fermer CMD complètement
+      2. Attendre 5 secondes
+      3. Relancer : python app.py
+
+ERREUR 2 : "Module not found" ou "ImportError"
+   
+   Cause : Dépendances manquantes
+   Solution :
+      pip install -r requirements.txt
+
+ERREUR 3 : "Port 5000 already in use"
+   
+   Cause : L'ancien processus ne s'est pas arrêté
+   Solution :
+      1. Redémarrer l'ordinateur
+      2. Ou modifier port dans app.py ligne 42
+      3. Ou fermer autres applications
+
+ERREUR 4 : Navigateur ne s'ouvre pas
+   
+   Cause : Normal parfois
+   Solution :
+      1. Ouvrir navigateur manuellement
+      2. Aller à : http://127.0.0.1:5000/dashboard
+      3. App fonctionne quand même
+
+════════════════════════════════════════════════════════════════════════════════
+ARRÊTER L'APPLICATION
+════════════════════════════════════════════════════════════════════════════════
+
+Une fois que vous avez terminé :
+
+MÉTHODE 1 : CMD
+   • Dans la fenêtre CMD de l'application
+   • Appuyez sur Ctrl + C
+   • La fenêtre se ferme
+
+MÉTHODE 2 : Fermer la fenêtre
+   • Simplement fermer la fenêtre CMD
+   • L'application s'arrête
+
+RÉSULTAT
+   • L'application s'arrête
+   • Navigateur peut rester ouvert (page reste visible)
+
+════════════════════════════════════════════════════════════════════════════════
+VÉRIFICATION FINALE
+════════════════════════════════════════════════════════════════════════════════
+
+Checklist pour confirmer que tout fonctionne :
+
+   [✓] Application démarre sans NameError
+   [✓] Dashboard visible et sans erreur
+   [✓] Sélecteur langue visible (menu top-right)
+   [✓] Boutons "Export" présents
+   [✓] Nouvelles v1.1 accessibles
+   [✓] Application stable après redémarrage
+
+════════════════════════════════════════════════════════════════════════════════
+📝 RÉSUMÉ
+════════════════════════════════════════════════════════════════════════════════
+
+✅ Correction appliquée : gestion_immobiliere/i18n.py
+✅ 3 méthodes pour redémarrer l'application
+✅ Vérification facile (dashboard sans erreur)
+✅ Documentation dépannage incluse
+
+════════════════════════════════════════════════════════════════════════════════
+
+🚀 REDÉMARREZ MAINTENANT !
+
+════════════════════════════════════════════════════════════════════════════════

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Validation SHACL{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-shield-check me-2"></i>Validation SHACL</h1>
+  <p>Vérification des contraintes d'intégrité du graphe RDF cadastral (W3C SHACL)</p>
+</div>
+
+<!-- Lancer la validation -->
+<div class="section-card mb-4">
+  <div class="row align-items-center">
+    <div class="col-md-7">
+      <h5 class="mb-1">Shapes SHACL définies</h5>
+      <p class="text-muted mb-0 small">
+        13 shapes actives : ParcelleShape · TitreFoncierShape · ProprietaireShape ·
+        PersonnePhysiqueShape · PersonneMoraleShape · DroitShape · ActeNotarieShape ·
+        MutationFonciereShape · ScoreAnomalieShape · GeometrieShape · CommuneShape +
+        2 contraintes SPARQL (unicité titre, vendeur ≠ acheteur).
+      </p>
+    </div>
+    <div class="col-md-3 text-end">
+      <form method="POST">
+        <button type="submit" class="btn btn-primary px-4" id="btnValider">
+          <i class="bi bi-play-fill me-1"></i>Lancer la validation
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% if rapport %}
+<!-- Résultat global -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="kpi-card border-start border-4
+        {{ 'border-success' if rapport.conforme else 'border-danger' }}">
+      <div class="kpi-val {{ 'text-success' if rapport.conforme else 'text-danger' }}">
+        {{ '✅ Conforme' if rapport.conforme else '❌ Non conforme' }}
+      </div>
+      <div class="kpi-label">Statut global</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card border-start border-4 border-danger">
+      <div class="kpi-val text-danger">{{ rapport.nb_violations }}</div>
+      <div class="kpi-label">Violations détectées</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card border-start border-4 border-info">
+      <div class="kpi-val text-info">{{ doublons|length }}</div>
+      <div class="kpi-label">Doublons de numéro de titre</div>
+    </div>
+  </div>
+</div>
+
+<!-- Violations détaillées -->
+{% if rapport.violations %}
+<div class="section-card mb-4">
+  <h5><i class="bi bi-exclamation-octagon text-danger me-2"></i>
+    Détail des violations ({{ rapport.nb_violations }})</h5>
+
+  <div class="table-responsive">
+    <table class="table table-sm table-hover table-cadastre">
+      <thead>
+        <tr>
+          <th>Sévérité</th>
+          <th>Nœud focus</th>
+          <th>Shape</th>
+          <th>Propriété</th>
+          <th>Message</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in rapport.violations %}
+        <tr>
+          <td>
+            <span class="badge {% if v.severite == 'Violation' %}bg-danger
+              {% elif v.severite == 'Avertissement' %}bg-warning text-dark
+              {% else %}bg-info text-dark{% endif %}">
+              {{ v.severite }}
+            </span>
+          </td>
+          <td><code class="small text-primary">{{ v.focus }}</code></td>
+          <td><small class="text-muted">{{ v.shape }}</small></td>
+          <td><small class="text-info">{{ v.path }}</small></td>
+          <td><small>{{ v.message }}</small></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-success">
+  <i class="bi bi-check-circle me-2"></i>
+  Aucune violation SHACL — le graphe est conforme à toutes les contraintes.
+</div>
+{% endif %}
+
+<!-- Vérifications complémentaires -->
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="section-card">
+      <h5><i class="bi bi-files me-2"></i>Unicité des numéros de titre</h5>
+      {% if doublons %}
+        {% for num, nb in doublons %}
+        <div class="violation-card">
+          <strong>{{ num }}</strong> — {{ nb }} titre(s) avec ce numéro
+          <div class="viol-shape">Contrainte : UniCiteNumeroTitreShape</div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="text-success"><i class="bi bi-check me-1"></i>Aucun doublon détecté.</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="section-card">
+      <h5><i class="bi bi-file-x me-2"></i>Parcelles sans titre</h5>
+      {% if sans_titre %}
+        <ul class="list-unstyled mb-0">
+          {% for uri, num in sans_titre %}
+          <li class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge bg-danger"><i class="bi bi-x"></i></span>
+            <code class="small">{{ num }}</code>
+          </li>
+          {% endfor %}
+        </ul>
+        <small class="text-muted mt-2 d-block">
+          {{ sans_titre|length }} parcelle(s) sans titre — risque foncier élevé.
+        </small>
+      {% else %}
+        <div class="text-success"><i class="bi bi-check me-1"></i>Toutes les parcelles ont un titre.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<small class="text-muted d-block mt-3">
+  <i class="bi bi-clock me-1"></i>Validation exécutée le {{ rapport.horodatage }}
+</small>
+
+{% else %}
+<!-- État initial -->
+<div class="section-card text-center py-5 text-muted">
+  <i class="bi bi-shield-check fs-1 d-block mb-3 opacity-25"></i>
+  <p>Cliquez sur <strong>Lancer la validation</strong> pour vérifier l'intégrité du graphe RDF.</p>
+  <p class="small">La validation utilise <strong>pyshacl</strong> avec inférence RDFS activée.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,272 @@
+# French translations for SIG Cadastral Burundi
+# Copyright (C) 2026 ENS EZE
+# This file is distributed under the same license as the SIG Cadastral package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: SIG Cadastral Burundi 1.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 14:00+0200\n"
+"PO-Revision-Date: 2026-12-04 14:00+0200\n"
+"Last-Translator: ENS EZE\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: web/templates/base.html:1
+msgid "Dashboard"
+msgstr "Tableau de Bord"
+
+msgid "Parcelles"
+msgstr "Parcelles"
+
+msgid "Titres Fonciers"
+msgstr "Titres Fonciers"
+
+msgid "Propriétaires"
+msgstr "Propriétaires"
+
+msgid "Graphes"
+msgstr "Graphes"
+
+msgid "Analyse GNN"
+msgstr "Analyse GNN"
+
+msgid "Connaissance"
+msgstr "Graphe de Connaissances"
+
+msgid "Validation"
+msgstr "Validation SHACL"
+
+msgid "Fraudes"
+msgstr "Fraudes Détectées"
+
+msgid "Saisie"
+msgstr "Saisie Données"
+
+msgid "Rapports"
+msgstr "Rapports"
+
+msgid "Paramètres"
+msgstr "Paramètres"
+
+msgid "Déconnexion"
+msgstr "Déconnexion"
+
+msgid "Accueil"
+msgstr "Accueil"
+
+msgid "À Propos"
+msgstr "À Propos"
+
+msgid "Aide"
+msgstr "Aide"
+
+msgid "Retour"
+msgstr "Retour"
+
+msgid "Enregistrer"
+msgstr "Enregistrer"
+
+msgid "Annuler"
+msgstr "Annuler"
+
+msgid "Supprimer"
+msgstr "Supprimer"
+
+msgid "Modifier"
+msgstr "Modifier"
+
+msgid "Ajouter"
+msgstr "Ajouter"
+
+msgid "Chercher"
+msgstr "Chercher"
+
+msgid "Chargement..."
+msgstr "Chargement..."
+
+msgid "Erreur"
+msgstr "Erreur"
+
+msgid "Succès"
+msgstr "Succès"
+
+msgid "Avertissement"
+msgstr "Avertissement"
+
+msgid "Information"
+msgstr "Information"
+
+msgid "Oui"
+msgstr "Oui"
+
+msgid "Non"
+msgstr "Non"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Parcelle"
+msgstr "Parcelle"
+
+msgid "Titre Foncier"
+msgstr "Titre Foncier"
+
+msgid "Propriétaire"
+msgstr "Propriétaire"
+
+msgid "Commune"
+msgstr "Commune"
+
+msgid "Province"
+msgstr "Province"
+
+msgid "Superficie"
+msgstr "Superficie"
+
+msgid "Valeur"
+msgstr "Valeur"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Statut"
+msgstr "Statut"
+
+msgid "Actif"
+msgstr "Actif"
+
+msgid "Inactif"
+msgstr "Inactif"
+
+msgid "Langue"
+msgstr "Langue"
+
+msgid "Thème"
+msgstr "Thème"
+
+msgid "Clair"
+msgstr "Clair"
+
+msgid "Sombre"
+msgstr "Sombre"
+
+msgid "Bienvenue au SIG Cadastral Burundi"
+msgstr "Bienvenue au SIG Cadastral Burundi"
+
+msgid "Système d'Information Géographique - Gestion des Terres"
+msgstr "Système d'Information Géographique - Gestion des Terres"
+
+msgid "Aucune donnée disponible"
+msgstr "Aucune donnée disponible"
+
+msgid "Chargement en cours..."
+msgstr "Chargement en cours..."
+
+msgid "Une erreur s'est produite"
+msgstr "Une erreur s'est produite"
+
+msgid "Réessayer"
+msgstr "Réessayer"
+msgid "Agricole"
+msgstr ""
+msgid "Commercial"
+msgstr ""
+msgid "Industriel"
+msgstr ""
+msgid "Mixte"
+msgstr ""
+msgid "Résidentiel"
+msgstr ""
+msgid "Suspendu"
+msgstr ""
+msgid "Transféré"
+msgstr ""
+msgid "rdflib"
+msgstr ""
+msgid "Actualiser"
+msgstr ""
+msgid "Analyse"
+msgstr ""
+msgid "Chevauchements"
+msgstr ""
+msgid "Connaissances & IA"
+msgstr ""
+msgid "Détection IA"
+msgstr ""
+msgid "Explorateur SPARQL"
+msgstr ""
+msgid "Friday"
+msgstr ""
+msgid "Galerie des graphes"
+msgstr ""
+msgid "Graphe RDF"
+msgstr ""
+msgid "Graphes NetworkX"
+msgstr ""
+msgid "Graphes statistiques"
+msgstr ""
+msgid "Indicateurs"
+msgstr ""
+msgid "Menu"
+msgstr ""
+msgid "Monday"
+msgstr ""
+msgid "Navigation"
+msgstr ""
+msgid "Ontologie LADM"
+msgstr ""
+msgid "Portail RDF/OWL"
+msgstr ""
+msgid "Prix mutations"
+msgstr ""
+msgid "Radar risques"
+msgstr ""
+msgid "Registre foncier"
+msgstr ""
+msgid "Réseau propriété"
+msgstr ""
+msgid "SPARQL → Graphe"
+msgstr ""
+msgid "Saisie de données"
+msgstr ""
+msgid "Saturday"
+msgstr ""
+msgid "Statistiques graphe"
+msgstr ""
+msgid "Sunday"
+msgstr ""
+msgid "Système de Digitalisation"
+msgstr ""
+msgid "Système de Gestion Foncière et Cadastrale"
+msgstr ""
+msgid "Tableau de bord"
+msgstr ""
+msgid "Taux de titrement"
+msgstr ""
+msgid "Thursday"
+msgstr ""
+msgid "Timeline PROV-O"
+msgstr ""
+msgid "Tuesday"
+msgstr ""
+msgid "Usages parcelles"
+msgstr ""
+msgid "Valeur foncière"
+msgstr ""
+msgid "Validation SHACL"
+msgstr ""
+msgid "Visualisations"
+msgstr ""
+msgid "Wednesday"
+msgstr ""
+msgid "triplets"
+msgstr ""
+msgid "Éditeur de graphes"
+msgstr ""
+msgid "Évolution mutations"
+msgstr ""

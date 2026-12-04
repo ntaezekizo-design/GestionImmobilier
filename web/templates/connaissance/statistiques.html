@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}Statistiques du graphe{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('connaissance') }}">Connaissances</a></li>
+      <li class="breadcrumb-item active">Statistiques</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="page-header mb-3">
+  <h1><i class="bi bi-graph-up me-2"></i>Statistiques du graphe de connaissances</h1>
+  <p>Métriques structurelles du graphe RDF/OWL cadastral burundais</p>
+</div>
+
+<!-- Métriques principales -->
+<div class="row g-3 mb-4">
+  {% set metrics = [
+    ("Triplets RDF","total_triplets","primary","database"),
+    ("Nœuds (ressources)","nb_nodes","success","circle-fill"),
+    ("Arêtes (prédicats)","nb_edges","warning","arrow-right-circle"),
+    ("Prédicats distincts","nb_predicates","info","tags"),
+    ("Densité du graphe","density","secondary","percent"),
+    ("Degré moyen","deg_mean","danger","bar-chart"),
+  ] %}
+  {% for label, var, color, icon in metrics %}
+  <div class="col-md-2 col-6">
+    <div class="kpi-card border-start border-4 border-{{ color }} text-center">
+      <i class="bi bi-{{ icon }} text-{{ color }} fs-4 mb-1"></i>
+      <div class="kpi-val text-{{ color }}">
+        {% if var == "total_triplets" %}{{ total_triplets }}
+        {% elif var == "nb_nodes" %}{{ nb_nodes }}
+        {% elif var == "nb_edges" %}{{ nb_edges }}
+        {% elif var == "nb_predicates" %}{{ nb_predicates }}
+        {% elif var == "density" %}{{ density }}%
+        {% elif var == "deg_mean" %}{{ deg_mean }}
+        {% endif %}
+      </div>
+      <div class="kpi-label">{{ label }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Degrés min/max -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="kpi-card">
+      <div class="kpi-val text-success">{{ deg_max }}</div>
+      <div class="kpi-label">Degré maximum</div>
+      <small class="text-muted">Nœud le plus connecté</small>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card">
+      <div class="kpi-val text-warning">{{ deg_mean }}</div>
+      <div class="kpi-label">Degré moyen</div>
+      <small class="text-muted">Connexions par nœud en moyenne</small>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card">
+      <div class="kpi-val text-danger">{{ deg_min }}</div>
+      <div class="kpi-label">Degré minimum</div>
+      <small class="text-muted">Nœud le moins connecté</small>
+    </div>
+  </div>
+</div>
+
+<!-- Graphiques -->
+<div class="row g-4 mb-4">
+  <div class="col-md-7">
+    <div class="section-card">
+      <h5><i class="bi bi-bar-chart me-2"></i>Top 20 propriétés les plus utilisées</h5>
+      <canvas id="chartProps" height="320"></canvas>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="section-card">
+      <h5><i class="bi bi-pie-chart me-2"></i>Triplets par espace de noms (sujet)</h5>
+      <canvas id="chartNs" height="300"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="section-card">
+      <h5><i class="bi bi-bar-chart-line me-2"></i>Distribution des degrés des nœuds</h5>
+      <canvas id="chartDeg" height="260"></canvas>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="section-card">
+      <h5><i class="bi bi-layers me-2"></i>Espaces de noms utilisés</h5>
+      <div class="table-responsive" style="max-height:270px;overflow-y:auto">
+        <div id="nsTableBody"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Standards du graphe de connaissances -->
+<div class="section-card mt-2">
+  <h5><i class="bi bi-book me-2"></i>Standards et ontologies du graphe</h5>
+  <div class="row g-3 mt-1">
+    {% for name, info in namespaces_info.items() %}
+    <div class="col-md-4">
+      <div class="card border-0 h-100" style="border-left:4px solid {{ info.color }} !important; border-left-style:solid !important">
+        <div class="card-body ps-3 py-3">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <div class="rounded" style="width:12px;height:28px;background:{{ info.color }};flex-shrink:0"></div>
+            <div>
+              <div class="fw-bold small">{{ name }}</div>
+              <code class="text-muted" style="font-size:.72rem">{{ info.uri }}</code>
+            </div>
+          </div>
+          <p class="text-muted small mb-2">{{ info.role }}</p>
+          <div class="d-flex flex-wrap gap-1">
+            {% for cls in info.classes %}
+            <code class="badge bg-light text-dark border" style="font-size:.68rem">{{ cls }}</code>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const PROPS_LABELS = {{ props_labels|safe }};
+const PROPS_COUNTS = {{ props_counts|safe }};
+const NS_LABELS    = {{ ns_labels|safe }};
+const NS_COUNTS    = {{ ns_counts|safe }};
+const HIST_LABELS  = {{ hist_labels|safe }};
+const HIST_COUNTS  = {{ hist_counts|safe }};
+
+const pal = ['#0d6efd','#198754','#ffc107','#dc3545','#fd7e14',
+             '#6610f2','#20c997','#0dcaf0','#6c757d','#343a40'];
+
+// Top propriétés
+new Chart(document.getElementById('chartProps'), {
+  type: 'bar',
+  data: {
+    labels: PROPS_LABELS,
+    datasets: [{
+      label: 'Nb triplets',
+      data : PROPS_COUNTS,
+      backgroundColor: PROPS_LABELS.map((_,i) => pal[i % pal.length]),
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    plugins: { legend: { display: false }},
+    scales : { x: { beginAtZero: true }}
+  }
+});
+
+// Namespaces (donut)
+new Chart(document.getElementById('chartNs'), {
+  type: 'doughnut',
+  data: {
+    labels: NS_LABELS,
+    datasets: [{ data: NS_COUNTS, backgroundColor: pal }]
+  },
+  options: { plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }}}}}
+});
+
+// Distribution degrés
+new Chart(document.getElementById('chartDeg'), {
+  type: 'bar',
+  data: {
+    labels: HIST_LABELS,
+    datasets: [{
+      label: 'Nb nœuds',
+      data : HIST_COUNTS,
+      backgroundColor: '#0d6efd',
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false }},
+    scales: {
+      x: { title: { display: true, text: 'Degré (nb triplets)' }},
+      y: { beginAtZero: true, title: { display: true, text: 'Nb nœuds' }}
+    }
+  }
+});
+
+// Tableau namespaces
+const nsBody = document.getElementById('nsTableBody');
+const nsRoles = {
+  parcelle:'Individus parcelle',titre:'Individus titre',proprietaire:'Individus propriétaire',
+  commune:'Individus commune',activite:'Individus mutation',acte:'Individus acte',
+  ontologie:'TBox (ontologie)',geonames:'Données liées GeoNames',autre:'Autre'
+};
+let html = '<table class="table table-sm table-hover mb-0"><tbody>';
+NS_LABELS.forEach((ns, i) => {
+  html += `<tr><td><code class="small">${ns}</code></td>
+            <td class="small text-muted">${nsRoles[ns]||ns}</td>
+            <td class="text-end small"><strong>${NS_COUNTS[i]}</strong></td></tr>`;
+});
+html += '</tbody></table>';
+nsBody.innerHTML = html;
+</script>
+{% endblock %}

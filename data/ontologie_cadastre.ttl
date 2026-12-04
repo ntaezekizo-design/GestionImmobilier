@@ -1,0 +1,409 @@
+@prefix cadastre: <http://cadastre.ens-eze.org/ontologie#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix ladm: <http://www.opengis.net/ont/ladm#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sf: <http://www.opengis.net/ont/sf#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+cadastre:Droit_Bail a skos:Concept ;
+    skos:inScheme cadastre:TypesDroit ;
+    skos:prefLabel "Bail"@fr .
+
+cadastre:Droit_Emphyteose a skos:Concept ;
+    skos:inScheme cadastre:TypesDroit ;
+    skos:prefLabel "Emphyteose"@fr .
+
+cadastre:Droit_Hypotheque a skos:Concept ;
+    skos:inScheme cadastre:TypesDroit ;
+    skos:prefLabel "Hypotheque"@fr .
+
+cadastre:Droit_NuePropriete a skos:Concept ;
+    skos:inScheme cadastre:TypesDroit ;
+    skos:prefLabel "NuePropriete"@fr .
+
+cadastre:Droit_PleinePropriete a skos:Concept ;
+    skos:inScheme cadastre:TypesDroit ;
+    skos:prefLabel "PleinePropriete"@fr .
+
+cadastre:Droit_Servitude a skos:Concept ;
+    skos:inScheme cadastre:TypesDroit ;
+    skos:prefLabel "Servitude"@fr .
+
+cadastre:Droit_Usufruit a skos:Concept ;
+    skos:inScheme cadastre:TypesDroit ;
+    skos:prefLabel "Usufruit"@fr .
+
+cadastre:GeometrieParcelle a owl:Class ;
+    rdfs:label "Géométrie de parcelle"@fr ;
+    rdfs:comment "Représentation géométrique WKT d'une parcelle."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf geo:Geometry,
+        sf:Polygon .
+
+cadastre:PersonneMorale a owl:Class ;
+    rdfs:label "Personne morale"@fr ;
+    rdfs:comment "Société ou organisation propriétaire (LA_Party - nonNaturalPerson)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf cadastre:Proprietaire .
+
+cadastre:Usage_Administratif a skos:Concept ;
+    skos:inScheme cadastre:UsageParcelle ;
+    skos:prefLabel "Administratif"@fr .
+
+cadastre:Usage_Agricole a skos:Concept ;
+    skos:inScheme cadastre:UsageParcelle ;
+    skos:prefLabel "Agricole"@fr .
+
+cadastre:Usage_Commercial a skos:Concept ;
+    skos:inScheme cadastre:UsageParcelle ;
+    skos:prefLabel "Commercial"@fr .
+
+cadastre:Usage_Industriel a skos:Concept ;
+    skos:inScheme cadastre:UsageParcelle ;
+    skos:prefLabel "Industriel"@fr .
+
+cadastre:Usage_Mixte a skos:Concept ;
+    skos:inScheme cadastre:UsageParcelle ;
+    skos:prefLabel "Mixte"@fr .
+
+cadastre:Usage_NonDefini a skos:Concept ;
+    skos:inScheme cadastre:UsageParcelle ;
+    skos:prefLabel "NonDefini"@fr .
+
+cadastre:Usage_Résidentiel a skos:Concept ;
+    skos:inScheme cadastre:UsageParcelle ;
+    skos:prefLabel "Résidentiel"@fr .
+
+cadastre:aMutation a owl:ObjectProperty ;
+    rdfs:label "a pour mutation"@fr ;
+    rdfs:comment "Mutation foncière associée à ce titre."@fr ;
+    rdfs:domain cadastre:TitreFoncier ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:MutationFonciere .
+
+cadastre:aPourDroit a owl:ObjectProperty ;
+    rdfs:label "a pour droit"@fr ;
+    rdfs:comment "Droit grevant ou attaché à la parcelle."@fr ;
+    rdfs:domain cadastre:Parcelle ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:Droit .
+
+cadastre:acheteurMutation a owl:ObjectProperty ;
+    rdfs:label "acheteur de la mutation"@fr ;
+    rdfs:comment "Propriétaire acquéreur lors de la mutation."@fr ;
+    rdfs:domain cadastre:MutationFonciere ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:Proprietaire .
+
+cadastre:adresseProprietaire a owl:DatatypeProperty ;
+    rdfs:label "adresse"@fr ;
+    rdfs:comment "Adresse postale du propriétaire."@fr ;
+    rdfs:domain cadastre:Proprietaire ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:cinProprietaire a owl:DatatypeProperty ;
+    rdfs:label "CIN / RCCM"@fr ;
+    rdfs:comment "Identifiant officiel : CIN pour personne physique, RCCM pour personne morale."@fr ;
+    rdfs:domain cadastre:Proprietaire ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:codeCommune a owl:DatatypeProperty ;
+    rdfs:label "code commune"@fr ;
+    rdfs:comment "Code officiel de la commune."@fr ;
+    rdfs:domain cadastre:Commune ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:coordonneesWKT a owl:DatatypeProperty ;
+    rdfs:label "géométrie WKT"@fr ;
+    rdfs:comment "Géométrie de la parcelle encodée en WKT (EPSG:4326)."@fr ;
+    rdfs:domain cadastre:Parcelle ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range geo:wktLiteral .
+
+cadastre:dateActe a owl:DatatypeProperty ;
+    rdfs:label "date de l'acte"@fr ;
+    rdfs:comment "Date de signature de l'acte."@fr ;
+    rdfs:domain cadastre:ActeNotarie ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:date .
+
+cadastre:dateDebutDroit a owl:DatatypeProperty ;
+    rdfs:label "date de début du droit"@fr ;
+    rdfs:comment "Date d'entrée en vigueur du droit foncier."@fr ;
+    rdfs:domain cadastre:Droit ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:date .
+
+cadastre:dateEnregistrement a owl:DatatypeProperty ;
+    rdfs:label "date d'enregistrement"@fr ;
+    rdfs:comment "Date de création ou de mise à jour du titre foncier."@fr ;
+    rdfs:domain cadastre:TitreFoncier ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:date .
+
+cadastre:dateFinDroit a owl:DatatypeProperty ;
+    rdfs:label "date de fin du droit"@fr ;
+    rdfs:comment "Date d'expiration du droit (si limité dans le temps)."@fr ;
+    rdfs:domain cadastre:Droit ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:date .
+
+cadastre:dateMutation a owl:DatatypeProperty ;
+    rdfs:label "date de la mutation"@fr ;
+    rdfs:comment "Date à laquelle la mutation foncière a été réalisée."@fr ;
+    rdfs:domain cadastre:MutationFonciere ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:date .
+
+cadastre:dateNaissanceProprietaire a owl:DatatypeProperty ;
+    rdfs:label "date de naissance"@fr ;
+    rdfs:comment "Date de naissance (données personnelles sensibles – RGPD)."@fr ;
+    rdfs:domain cadastre:PersonnePhysique ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:date .
+
+cadastre:estIssuDe a owl:ObjectProperty ;
+    rdfs:label "est issu de"@fr ;
+    rdfs:comment "Version issue de la parcelle mère (prov:wasDerivedFrom)."@fr ;
+    rdfs:domain cadastre:VersionParcelle ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:Parcelle .
+
+cadastre:justifiePar a owl:ObjectProperty ;
+    rdfs:label "justifié par"@fr ;
+    rdfs:comment "Document source justifiant le droit foncier."@fr ;
+    rdfs:domain cadastre:Droit ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:ActeNotarie .
+
+cadastre:lieuGeoNames a owl:ObjectProperty ;
+    rdfs:label "lieu GeoNames"@fr ;
+    rdfs:comment "Lien vers l'entité GeoNames correspondant à la commune."@fr ;
+    rdfs:domain cadastre:Commune ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre .
+
+cadastre:nomCommune a owl:DatatypeProperty ;
+    rdfs:label "nom de la commune"@fr ;
+    rdfs:comment "Dénomination officielle de la commune."@fr ;
+    rdfs:domain cadastre:Commune ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:nomProprietaire a owl:DatatypeProperty ;
+    rdfs:label "nom du propriétaire"@fr ;
+    rdfs:comment "Nom complet de la personne physique ou dénomination sociale."@fr ;
+    rdfs:domain cadastre:Proprietaire ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:notaire a owl:DatatypeProperty ;
+    rdfs:label "notaire rédacteur"@fr ;
+    rdfs:comment "Nom du notaire ayant rédigé l'acte."@fr ;
+    rdfs:domain cadastre:ActeNotarie ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:numeroActe a owl:DatatypeProperty ;
+    rdfs:label "numéro d'acte"@fr ;
+    rdfs:comment "Référence de l'acte notarié."@fr ;
+    rdfs:domain cadastre:ActeNotarie ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:numeroParcelle a owl:DatatypeProperty ;
+    rdfs:label "numéro de parcelle"@fr ;
+    rdfs:comment "Identifiant unique de la parcelle dans le cadastre."@fr ;
+    rdfs:domain cadastre:Parcelle ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:numeroTitre a owl:DatatypeProperty ;
+    rdfs:label "numéro du titre foncier"@fr ;
+    rdfs:comment "Référence officielle du titre foncier."@fr ;
+    rdfs:domain cadastre:TitreFoncier ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:prixMutation a owl:DatatypeProperty ;
+    rdfs:label "prix de la mutation (FCFA)"@fr ;
+    rdfs:comment "Prix de cession déclaré lors de la mutation foncière."@fr ;
+    rdfs:domain cadastre:MutationFonciere ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:decimal .
+
+cadastre:scoreAnomalie a owl:DatatypeProperty ;
+    rdfs:label "score d'anomalie IA"@fr ;
+    rdfs:comment "Score calculé par le module IA pour détecter les transactions suspectes."@fr ;
+    rdfs:domain cadastre:MutationFonciere ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:decimal .
+
+cadastre:superficie a owl:DatatypeProperty ;
+    rdfs:label "superficie (m²)"@fr ;
+    rdfs:comment "Superficie de la parcelle en mètres carrés."@fr ;
+    rdfs:domain cadastre:Parcelle ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:decimal .
+
+cadastre:telephoneProprietaire a owl:DatatypeProperty ;
+    rdfs:label "téléphone"@fr ;
+    rdfs:comment "Numéro de téléphone du propriétaire."@fr ;
+    rdfs:domain cadastre:Proprietaire ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:typeDroit a owl:DatatypeProperty ;
+    rdfs:label "type de droit"@fr ;
+    rdfs:comment "Catégorie du droit : pleine propriété, usufruit, servitude, hypothèque."@fr ;
+    rdfs:domain cadastre:Droit ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:typeMutation a owl:DatatypeProperty ;
+    rdfs:label "type de mutation"@fr ;
+    rdfs:comment "Catégorie de mutation : vente, donation, héritage, échange."@fr ;
+    rdfs:domain cadastre:MutationFonciere ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:usageParcelle a owl:DatatypeProperty ;
+    rdfs:label "usage de la parcelle"@fr ;
+    rdfs:comment "Destination principale : résidentiel, agricole, commercial, industriel."@fr ;
+    rdfs:domain cadastre:Parcelle ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:string .
+
+cadastre:valeurEstimee a owl:DatatypeProperty ;
+    rdfs:label "valeur estimée (FCFA)"@fr ;
+    rdfs:comment "Valeur vénale estimée de la propriété en FCFA."@fr ;
+    rdfs:domain cadastre:TitreFoncier ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range xsd:decimal .
+
+cadastre:vendeurMutation a owl:ObjectProperty ;
+    rdfs:label "vendeur de la mutation"@fr ;
+    rdfs:comment "Propriétaire cédant lors de la mutation."@fr ;
+    rdfs:domain cadastre:MutationFonciere ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:Proprietaire .
+
+cadastre:PersonnePhysique a owl:Class ;
+    rdfs:label "Personne physique"@fr ;
+    rdfs:comment "Propriétaire individuel (LA_Party - naturalPerson)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf cadastre:Proprietaire .
+
+cadastre:VersionParcelle a owl:Class ;
+    rdfs:label "Version de parcelle"@fr ;
+    rdfs:comment "État d'une parcelle à un instant donné dans son historique (prov:Entity)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf cadastre:Parcelle,
+        prov:Entity .
+
+cadastre:aPourProprietaire a owl:ObjectProperty ;
+    rdfs:label "a pour propriétaire"@fr ;
+    rdfs:comment "Relie un titre foncier à son ou ses propriétaires."@fr ;
+    rdfs:domain cadastre:TitreFoncier ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:Proprietaire ;
+    owl:inverseOf cadastre:estProprietaireDe .
+
+cadastre:aPourTitre a owl:ObjectProperty ;
+    rdfs:label "a pour titre foncier"@fr ;
+    rdfs:comment "Relie une parcelle à son titre foncier (1 titre max par parcelle active)."@fr ;
+    rdfs:domain cadastre:Parcelle ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:TitreFoncier ;
+    owl:inverseOf cadastre:titreConcerneParcelle .
+
+cadastre:contientParcelle a owl:ObjectProperty ;
+    rdfs:label "contient la parcelle"@fr ;
+    rdfs:comment "Inverse de estSitueDans."@fr ;
+    rdfs:domain cadastre:Commune ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:Parcelle ;
+    owl:inverseOf cadastre:estSitueDans .
+
+cadastre:estProprietaireDe a owl:ObjectProperty ;
+    rdfs:label "est propriétaire de"@fr ;
+    rdfs:comment "Inverse de aPourProprietaire."@fr ;
+    rdfs:domain cadastre:Proprietaire ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:TitreFoncier ;
+    owl:inverseOf cadastre:aPourProprietaire .
+
+cadastre:estSitueDans a owl:ObjectProperty ;
+    rdfs:label "est situé dans"@fr ;
+    rdfs:comment "Localisation administrative de la parcelle."@fr ;
+    rdfs:domain cadastre:Parcelle ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:Commune ;
+    owl:inverseOf cadastre:contientParcelle .
+
+cadastre:titreConcerneParcelle a owl:ObjectProperty ;
+    rdfs:label "titre concernant la parcelle"@fr ;
+    rdfs:comment "Inverse de aPourTitre."@fr ;
+    rdfs:domain cadastre:TitreFoncier ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:range cadastre:Parcelle ;
+    owl:inverseOf cadastre:aPourTitre .
+
+cadastre:ActeNotarie a owl:Class ;
+    rdfs:label "Acte notarié"@fr ;
+    rdfs:comment "Document source officiel justifiant un droit foncier (LA_Source)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf ladm:LA_Source,
+        prov:Entity .
+
+cadastre:Commune a owl:Class ;
+    rdfs:label "Commune"@fr ;
+    rdfs:comment "Entité administrative regroupant des parcelles."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf geo:Feature .
+
+cadastre:Droit a owl:Class ;
+    rdfs:label "Droit foncier"@fr ;
+    rdfs:comment "Droit, restriction ou responsabilité associé à une parcelle (LA_RRR)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf ladm:LA_RRR .
+
+cadastre:MutationFonciere a owl:Class ;
+    rdfs:label "Mutation foncière"@fr ;
+    rdfs:comment "Activité de transfert de propriété entre deux parties (prov:Activity)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf prov:Activity .
+
+cadastre:TitreFoncier a owl:Class ;
+    rdfs:label "Titre foncier"@fr ;
+    rdfs:comment "Unité administrative de base formalisant un droit foncier (LA_BAUnit)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf ladm:LA_BAUnit .
+
+cadastre:Proprietaire a owl:Class ;
+    rdfs:label "Propriétaire"@fr ;
+    rdfs:comment "Partie prenante détenant un droit foncier (LA_Party)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf ladm:LA_Party,
+        prov:Agent .
+
+cadastre:Parcelle a owl:Class ;
+    rdfs:label "Parcelle cadastrale"@fr ;
+    rdfs:comment "Unité spatiale élémentaire du cadastre (LA_SpatialUnit / geo:Feature)."@fr ;
+    rdfs:isDefinedBy cadastre:OntologieCadastre ;
+    rdfs:subClassOf geo:Feature,
+        ladm:LA_SpatialUnit .
+
+cadastre:OntologieCadastre a owl:Ontology ;
+    dcterms:description "Modèle sémantique de gestion immobilière et cadastrale fondé sur LADM ISO 19152, GeoSPARQL et PROV-O."@fr ;
+    dcterms:title "Ontologie Cadastrale LADM"@fr ;
+    owl:imports geo:geosparql,
+        prov:prov-o ;
+    owl:versionInfo "1.0" .
+

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Prix des mutations{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('graphes') }}">Graphes</a></li>
+      <li class="breadcrumb-item active">Prix des mutations</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="kpi-card border-start border-4 border-primary">
+      <div class="kpi-val text-primary">{{ nb_mutations }}</div>
+      <div class="kpi-label">Mutations avec prix &gt; 0</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card border-start border-4 border-warning">
+      <div class="kpi-val text-warning">{{ "%.1f"|format(moy_fbu / 1000000) }}M Fbu</div>
+      <div class="kpi-label">Prix moyen de cession</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card border-start border-4 border-danger">
+      <div class="kpi-val text-danger" id="nbSuspectes">—</div>
+      <div class="kpi-label">Mutations suspectes (score ≥ 0.5)</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-7">
+    <div class="section-card">
+      <h5><i class="bi bi-bar-chart me-2"></i>Histogramme des prix (M Fbu)</h5>
+      <canvas id="chartHisto" height="280"></canvas>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="section-card">
+      <h5><i class="bi bi-scatter-chart me-2"></i>Prix dans le temps</h5>
+      <canvas id="chartScatter" height="280"></canvas>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="section-card">
+      <h5><i class="bi bi-table me-2"></i>Détail des mutations</h5>
+      <div class="d-flex gap-2 mb-2">
+        <select id="filterType" class="form-select form-select-sm w-auto" onchange="filterTable()">
+          <option value="">Tous types</option>
+        </select>
+        <div class="form-check ms-2 mb-0">
+          <input type="checkbox" class="form-check-input" id="chkSusp" onchange="filterTable()">
+          <label class="form-check-label small" for="chkSusp">Suspectes seulement</label>
+        </div>
+      </div>
+      <div class="table-responsive" style="max-height:300px;overflow-y:auto">
+        <table class="table table-sm table-hover table-cadastre" id="tblPrix">
+          <thead><tr>
+            <th>Date</th><th>Type</th>
+            <th class="text-end">Prix (M Fbu)</th>
+            <th>Score IA</th><th>Statut</th>
+          </tr></thead>
+          <tbody id="tbodyPrix"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const D = {{ data|safe }};
+const muts = D.mutations;
+
+// Comptage suspects
+const nbSusp = muts.filter(m => m.susp).length;
+document.getElementById('nbSuspectes').textContent = nbSusp;
+
+// Types uniques pour filtre
+const types = [...new Set(muts.map(m => m.type))];
+const sel = document.getElementById('filterType');
+types.forEach(t => { sel.innerHTML += `<option value="${t}">${t}</option>`; });
+
+// Histogramme : bins de 20M Fbu
+const max = D.max_m;
+const binSize = Math.max(10, Math.ceil(max / 10));
+const bins = [];
+for (let b = 0; b < max + binSize; b += binSize) bins.push(b);
+const counts = bins.map(b => muts.filter(m => m.prix_m >= b && m.prix_m < b + binSize).length);
+const couleurs = bins.map((b,i) => muts.some(m => m.prix_m >= b && m.prix_m < b+binSize && m.susp)
+  ? '#dc3545' : '#0d6efd');
+
+new Chart(document.getElementById('chartHisto'), {
+  type: 'bar',
+  data: {
+    labels: bins.map(b => `${b}–${b+binSize}M`),
+    datasets: [{ label: 'Nb mutations', data: counts,
+      backgroundColor: couleurs, borderRadius: 4 }]
+  },
+  options: {
+    plugins: { legend:{display:false} },
+    scales: { y: { beginAtZero:true, ticks:{stepSize:1} }}
+  }
+});
+
+// Scatter : prix dans le temps
+const scatterNorm = muts.filter(m=>!m.susp).map(m => ({ x: m.date, y: m.prix_m }));
+const scatterSusp = muts.filter(m=> m.susp).map(m => ({ x: m.date, y: m.prix_m }));
+new Chart(document.getElementById('chartScatter'), {
+  type: 'scatter',
+  data: { datasets: [
+    { label: 'Normal',   data: scatterNorm, backgroundColor: '#198754', pointRadius: 6 },
+    { label: 'Suspect',  data: scatterSusp, backgroundColor: '#dc3545', pointRadius: 8,
+      pointStyle: 'triangle' },
+  ]},
+  options: {
+    plugins: { legend: { position: 'bottom' }},
+    scales: {
+      x: { type: 'category', title: { display: true, text: 'Date' }},
+      y: { beginAtZero: true, title: { display: true, text: 'Prix (M Fbu)' }}
+    }
+  }
+});
+
+// Tableau
+function renderTable(data) {
+  const tbody = document.getElementById('tbodyPrix');
+  tbody.innerHTML = data.map(m => `
+    <tr>
+      <td class="small">${m.date}</td>
+      <td><span class="badge ${m.type==='Vente'?'bg-primary':m.type==='Donation'?'bg-success':'bg-secondary'}">${m.type}</span></td>
+      <td class="text-end small">${m.prix_m.toFixed(2)}</td>
+      <td>
+        <div style="width:80px;height:6px;background:#e9ecef;border-radius:3px;display:inline-block;vertical-align:middle">
+          <div style="width:${(m.score*100).toFixed(0)}%;height:100%;background:${m.score>=0.75?'#dc3545':m.score>=0.5?'#ffc107':'#198754'};border-radius:3px"></div>
+        </div>
+        <small class="ms-1 text-muted">${m.score.toFixed(2)}</small>
+      </td>
+      <td>${m.susp ? '<span class="badge badge-suspect">Suspect</span>' : '<span class="badge badge-normal">Normal</span>'}</td>
+    </tr>`).join('');
+}
+renderTable(muts);
+
+function filterTable() {
+  const typ  = document.getElementById('filterType').value;
+  const susp = document.getElementById('chkSusp').checked;
+  renderTable(muts.filter(m =>
+    (!typ  || m.type === typ) &&
+    (!susp || m.susp)
+  ));
+}
+</script>
+{% endblock %}

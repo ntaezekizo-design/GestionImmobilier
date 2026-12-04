@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Parcelles{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-grid-3x3-gap me-2"></i>Parcelles cadastrales</h1>
+  <p>Liste complète des parcelles – modèle LADM (LA_SpatialUnit / geo:Feature)</p>
+</div>
+
+<!-- Filtres et Exports -->
+<div class="section-card mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small">Rechercher</label>
+      <input type="text" id="searchInput" class="form-control form-control-sm"
+             placeholder="Numéro, usage, commune…" oninput="filterTable()">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">Commune</label>
+      <select id="filterCommune" class="form-select form-select-sm" onchange="filterTable()">
+        <option value="">Toutes</option>
+        {% set communes = parcelles|map(attribute='nomCommune')|unique|sort %}
+        {% for c in communes %}
+        <option value="{{ c }}">{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">Usage</label>
+      <select id="filterUsage" class="form-select form-select-sm" onchange="filterTable()">
+        <option value="">Tous</option>
+        {% set usages = parcelles|map(attribute='usage')|unique|sort %}
+        {% for u in usages %}
+        <option value="{{ u }}">{{ u }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small">Titre</label>
+      <select id="filterTitre" class="form-select form-select-sm" onchange="filterTable()">
+        <option value="">Tous</option>
+        <option value="oui">Avec titre</option>
+        <option value="non">Sans titre</option>
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2 align-items-center">
+      <span class="badge bg-secondary" id="countLabel">{{ parcelles|length }} résultats</span>
+      <!-- Export dropdown -->
+      <div class="dropdown">
+        <button class="btn btn-sm btn-outline-success dropdown-toggle" type="button" data-bs-toggle="dropdown" title="Exporter les données">
+          <i class="bi bi-download me-1"></i><span class="d-none d-md-inline">Export</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="{{ url_for('export.export_pdf_all_parcelles') }}"><i class="bi bi-file-pdf me-2"></i>PDF Rapport</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('export.export_excel_parcelles') }}"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Excel</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="{{ url_for('export.export_gis_geojson_parcelles') }}"><i class="bi bi-geo me-2"></i>GeoJSON</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('export.export_gis_shapefile_parcelles') }}"><i class="bi bi-geo me-2"></i>Shapefile</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('export.export_gis_kml_parcelles') }}"><i class="bi bi-geo me-2"></i>KML (Google Earth)</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-card">
+  <div class="table-responsive">
+    <table class="table table-hover table-cadastre mb-0" id="tblParcelles">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Numéro</th>
+          <th>Usage</th>
+          <th class="text-end">Superficie m²</th>
+          <th>Commune</th>
+          <th>Titre foncier</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in parcelles %}
+        <tr data-commune="{{ p.nomCommune }}" data-usage="{{ p.usage }}"
+            data-titre="{{ 'oui' if p.numTitre else 'non' }}">
+          <td><code class="text-primary">{{ p.id }}</code></td>
+          <td><strong>{{ p.numero }}</strong></td>
+          <td>
+            <span class="badge
+              {% if p.usage == 'Résidentiel' %}bg-info text-dark
+              {% elif p.usage == 'Commercial' %}bg-warning text-dark
+              {% elif p.usage == 'Agricole' %}bg-success
+              {% elif p.usage == 'Industriel' %}bg-secondary
+              {% else %}bg-light text-dark{% endif %}">
+              {{ p.usage }}
+            </span>
+          </td>
+          <td class="text-end">{{ "{:,.0f}".format(p.superficie|float) }}</td>
+          <td>{{ p.nomCommune }}</td>
+          <td>
+            {% if p.numTitre %}
+              <span class="badge bg-success"><i class="bi bi-check me-1"></i>{{ p.numTitre }}</span>
+            {% else %}
+              <span class="badge bg-danger"><i class="bi bi-x me-1"></i>Sans titre</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('parcelle_detail', pid=p.id) }}"
+               class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-eye"></i> Détail
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function filterTable() {
+  const q       = document.getElementById('searchInput').value.toLowerCase();
+  const commune = document.getElementById('filterCommune').value;
+  const usage   = document.getElementById('filterUsage').value;
+  const titre   = document.getElementById('filterTitre').value;
+  let count = 0;
+  document.querySelectorAll('#tblParcelles tbody tr').forEach(tr => {
+    const txt = tr.innerText.toLowerCase();
+    const ok  = (!q || txt.includes(q))
+              && (!commune || tr.dataset.commune === commune)
+              && (!usage   || tr.dataset.usage === usage)
+              && (!titre   || tr.dataset.titre === titre);
+    tr.style.display = ok ? '' : 'none';
+    if (ok) count++;
+  });
+  document.getElementById('countLabel').textContent = count + ' résultat(s)';
+}
+</script>
+{% endblock %}

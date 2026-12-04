@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Réseau de propriété{% endblock %}
+
+{% block extra_head %}
+<!-- Vis.js Network -->
+<script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/dist/vis-network.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/dist/vis-network.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('graphes') }}">Graphes</a></li>
+      <li class="breadcrumb-item active">Réseau de propriété</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="kpi-card border-start border-4 border-danger">
+      <div class="kpi-val text-danger">{{ nb_noeuds }}</div>
+      <div class="kpi-label">Nœuds (propriétaires, titres, parcelles)</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="kpi-card border-start border-4 border-primary">
+      <div class="kpi-val text-primary">{{ nb_liens }}</div>
+      <div class="kpi-label">Liens (possession + mutations)</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="section-card py-2">
+      <div class="d-flex flex-column gap-1 small">
+        <span><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#0d6efd;margin-right:6px"></span>Propriétaire</span>
+        <span><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#198754;margin-right:6px"></span>Titre foncier</span>
+        <span><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#ffc107;margin-right:6px"></span>Parcelle</span>
+        <span><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#dc3545;margin-right:6px"></span>Lien mutation</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Contrôles -->
+<div class="section-card mb-3 py-2">
+  <div class="d-flex flex-wrap gap-3 align-items-center">
+    <div class="form-check form-switch mb-0">
+      <input class="form-check-input" type="checkbox" id="chkLabels" checked onchange="toggleLabels()">
+      <label class="form-check-label small" for="chkLabels">Afficher les étiquettes</label>
+    </div>
+    <div class="form-check form-switch mb-0">
+      <input class="form-check-input" type="checkbox" id="chkMutations" checked onchange="toggleMutations()">
+      <label class="form-check-label small" for="chkMutations">Liens de mutation</label>
+    </div>
+    <select id="selPhysics" class="form-select form-select-sm w-auto" onchange="changePhysics()">
+      <option value="barnesHut">Barnes-Hut (défaut)</option>
+      <option value="repulsion">Répulsion</option>
+      <option value="hierarchicalRepulsion">Hiérarchique</option>
+      <option value="forceAtlas2Based">Force Atlas 2</option>
+    </select>
+    <button class="btn btn-sm btn-outline-secondary" onclick="network.fit()">
+      <i class="bi bi-arrows-fullscreen me-1"></i>Recentrer
+    </button>
+    <button class="btn btn-sm btn-outline-danger" onclick="stabilize()">
+      <i class="bi bi-lightning me-1"></i>Stabiliser
+    </button>
+  </div>
+</div>
+
+<!-- Réseau -->
+<div class="section-card p-0 overflow-hidden">
+  <div id="mynetwork" style="height:560px;background:#f8f9fa"></div>
+</div>
+
+<!-- Panneau info nœud -->
+<div class="section-card mt-3 d-none" id="nodeInfo">
+  <h6><i class="bi bi-info-circle me-2"></i>Nœud sélectionné</h6>
+  <div id="nodeInfoContent"></div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const RAW = {{ data|safe }};
+
+// Couleurs par groupe
+const GROUP_COLORS = {
+  proprietaire : { background: '#0d6efd', border: '#0a4ebf', font: '#fff' },
+  titre        : { background: '#198754', border: '#145c38', font: '#fff' },
+  parcelle     : { background: '#ffc107', border: '#c79400', font: '#000' },
+};
+
+const nodes = new vis.DataSet(RAW.nodes.map(n => ({
+  id      : n.id,
+  label   : n.label,
+  group   : n.group,
+  size    : n.size,
+  color   : GROUP_COLORS[n.group] || { background: '#6c757d' },
+  font    : { color: GROUP_COLORS[n.group]?.font || '#fff', size: 11 },
+  shape   : n.group === 'proprietaire' ? 'dot' :
+            n.group === 'titre'        ? 'square' : 'triangle',
+  title   : `Type : ${n.group}<br>ID : ${n.id}`,
+})));
+
+const allEdges = RAW.edges;
+const edgesNormal   = allEdges.filter(e => e.group !== 'mutation');
+const edgesMutation = allEdges.filter(e => e.group === 'mutation');
+
+let showMutations = true;
+function buildEdges() {
+  const src = showMutations ? allEdges : edgesNormal;
+  return src.map((e,i) => ({
+    id    : i,
+    from  : e.from, to: e.to,
+    label : e.label || '',
+    color : e.group === 'mutation'
+              ? { color: '#dc3545', opacity: 0.6 }
+              : { color: '#6c757d', opacity: 0.5 },
+    arrows: 'to',
+    width : e.group === 'mutation' ? 2 : 1,
+    dashes: e.group === 'mutation',
+    font  : { size: 9, color: '#888' },
+  }));
+}
+
+const edges = new vis.DataSet(buildEdges());
+
+const container = document.getElementById('mynetwork');
+const options = {
+  physics: { solver: 'barnesHut', stabilization: { iterations: 150 }},
+  interaction: { hover: true, tooltipDelay: 200 },
+  layout: { improvedLayout: true },
+};
+const network = new vis.Network(container, { nodes, edges }, options);
+
+// Sélection d'un nœud
+network.on('click', params => {
+  if (params.nodes.length === 0) return;
+  const id = params.nodes[0];
+  const n  = nodes.get(id);
+  document.getElementById('nodeInfo').classList.remove('d-none');
+  document.getElementById('nodeInfoContent').innerHTML =
+    `<dl class="row mb-0 small">
+      <dt class="col-4">ID</dt><dd class="col-8"><code>${n.id}</code></dd>
+      <dt class="col-4">Étiquette</dt><dd class="col-8">${n.label}</dd>
+      <dt class="col-4">Type</dt><dd class="col-8">${n.group}</dd>
+    </dl>`;
+});
+
+function toggleLabels() {
+  const show = document.getElementById('chkLabels').checked;
+  nodes.forEach(n => nodes.update({ id: n.id, label: show ? n.label : '' }));
+}
+
+function toggleMutations() {
+  showMutations = document.getElementById('chkMutations').checked;
+  edges.clear();
+  edges.add(buildEdges());
+}
+
+function changePhysics() {
+  const solver = document.getElementById('selPhysics').value;
+  network.setOptions({ physics: { solver }});
+}
+
+function stabilize() {
+  network.stabilize(300);
+}
+</script>
+{% endblock %}

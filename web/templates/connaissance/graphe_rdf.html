@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Graphe RDF complet{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/dist/vis-network.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vis-network@9.1.9/dist/vis-network.min.css">
+{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('connaissance') }}">Connaissances</a></li>
+      <li class="breadcrumb-item active">Graphe RDF</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="page-header mb-3">
+  <h1><i class="bi bi-share-fill me-2"></i>Graphe RDF — ABox</h1>
+  <p>Visualisation interactive des individus et de leurs relations dans le graphe cadastral</p>
+</div>
+
+<!-- KPI -->
+<div class="row g-3 mb-3">
+  <div class="col-md-3">
+    <div class="kpi-card border-start border-4 border-primary">
+      <div class="kpi-val text-primary">{{ nb_noeuds }}</div>
+      <div class="kpi-label">Nœuds (ressources)</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card border-start border-4 border-warning">
+      <div class="kpi-val text-warning">{{ nb_aretes }}</div>
+      <div class="kpi-label">Arêtes (propriétés)</div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <!-- Légende types de nœuds -->
+    <div class="section-card py-2 px-3">
+      <div class="d-flex flex-wrap gap-2 small">
+        {% for lbl, color, shape in [
+            ("Parcelle","#0d6efd","■"),("Titre","#198754","◆"),("Propriétaire","#fd7e14","●"),
+            ("Commune","#6610f2","★"),("Mutation","#dc3545","▲"),("Acte","#0dcaf0","▽"),
+            ("GeoNames","#6c757d","○")] %}
+        <span>
+          <span style="color:{{ color }};font-size:1rem">{{ shape }}</span>
+          <span class="ms-1">{{ lbl }}</span>
+        </span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Contrôles -->
+<div class="section-card mb-3 py-2">
+  <div class="d-flex flex-wrap gap-3 align-items-center">
+    <!-- Filtres par type -->
+    <span class="small fw-semibold text-muted">Afficher :</span>
+    {% for grp, lbl in [("parcelle","Parcelles"),("titre","Titres"),("proprio","Propriétaires"),
+                         ("commune","Communes"),("mutation","Mutations"),("acte","Actes"),
+                         ("geonames","GeoNames")] %}
+    <div class="form-check form-switch mb-0">
+      <input class="form-check-input filter-grp" type="checkbox" id="chk_{{ grp }}"
+             value="{{ grp }}" checked onchange="applyFilters()">
+      <label class="form-check-label small" for="chk_{{ grp }}">{{ lbl }}</label>
+    </div>
+    {% endfor %}
+    <div class="sep" style="width:1px;height:20px;background:#dee2e6"></div>
+    <select id="selPhysics" class="form-select form-select-sm w-auto" onchange="changePhysics()">
+      <option value="barnesHut">Barnes-Hut</option>
+      <option value="forceAtlas2Based">Force Atlas 2</option>
+      <option value="repulsion">Répulsion</option>
+    </select>
+    <button class="btn btn-sm btn-outline-secondary" onclick="network.fit()">
+      <i class="bi bi-arrows-fullscreen me-1"></i>Recentrer
+    </button>
+    <button class="btn btn-sm btn-outline-primary" onclick="network.stabilize(200)">
+      <i class="bi bi-lightning me-1"></i>Stabiliser
+    </button>
+    <div class="ms-auto d-flex gap-2 align-items-center">
+      <input type="text" id="searchNode" class="form-control form-control-sm"
+             style="width:160px" placeholder="Chercher un nœud…" oninput="searchNode()">
+    </div>
+  </div>
+</div>
+
+<!-- Graphe -->
+<div class="section-card p-0 overflow-hidden">
+  <div id="rdfNet" style="height:600px;background:#f8f9fa"></div>
+</div>
+
+<!-- Panneau info nœud sélectionné -->
+<div class="section-card mt-3 d-none" id="nodePanel">
+  <h6><i class="bi bi-info-circle me-2"></i>Nœud sélectionné</h6>
+  <div id="nodePanelContent" class="row g-2 small"></div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const GD = {{ graph_data|safe }};
+let allNodes = new vis.DataSet(GD.nodes);
+let allEdges = new vis.DataSet(GD.edges);
+const container = document.getElementById('rdfNet');
+let network;
+
+function initNetwork() {
+  network = new vis.Network(container, { nodes: allNodes, edges: allEdges }, {
+    physics: { solver: 'barnesHut', stabilization: { iterations: 200 }},
+    interaction: { hover: true, tooltipDelay: 150 },
+    edges: { smooth: { type: 'continuous' }, arrows: { to: { scaleFactor: 0.7 }}},
+  });
+
+  network.on('click', params => {
+    if (!params.nodes.length) return;
+    const id  = params.nodes[0];
+    const nd  = allNodes.get(id);
+    const panel = document.getElementById('nodePanel');
+    panel.classList.remove('d-none');
+    // Voisins
+    const edges = network.getConnectedEdges(id);
+    const neighbors = network.getConnectedNodes(id);
+    document.getElementById('nodePanelContent').innerHTML = `
+      <div class="col-md-4">
+        <dl class="mb-0">
+          <dt>ID</dt><dd><code class="small">${nd.id}</code></dd>
+          <dt>Libellé</dt><dd>${nd.label}</dd>
+          <dt>Type</dt><dd><span class="badge" style="background:${nd.color?.background||'#999'}">${nd.group}</span></dd>
+          <dt>Voisins</dt><dd>${neighbors.length}</dd>
+          <dt>Liens</dt><dd>${edges.length}</dd>
+        </dl>
+      </div>
+      <div class="col-md-8">
+        <div class="text-muted small">${nd.title || ''}</div>
+      </div>`;
+  });
+}
+initNetwork();
+
+function applyFilters() {
+  const active = new Set([...document.querySelectorAll('.filter-grp:checked')].map(c => c.value));
+  const filtered = GD.nodes.filter(n => active.has(n.group));
+  const fids = new Set(filtered.map(n => n.id));
+  const filteredEdges = GD.edges.filter(e => fids.has(e.from) && fids.has(e.to));
+  allNodes.clear(); allNodes.add(filtered);
+  allEdges.clear(); allEdges.add(filteredEdges);
+}
+
+function changePhysics() {
+  network.setOptions({ physics: { solver: document.getElementById('selPhysics').value }});
+}
+
+function searchNode() {
+  const q = document.getElementById('searchNode').value.toLowerCase();
+  if (!q) { network.unselectAll(); return; }
+  const found = GD.nodes.filter(n => n.label.toLowerCase().includes(q) || n.id.toLowerCase().includes(q));
+  if (found.length) {
+    network.selectNodes(found.map(n => n.id));
+    network.focus(found[0].id, { scale: 1.5, animation: true });
+  }
+}
+</script>
+{% endblock %}

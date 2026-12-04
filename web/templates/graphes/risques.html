@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Radar des risques{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('graphes') }}">Graphes</a></li>
+      <li class="breadcrumb-item active">Radar des risques</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="section-card">
+      <h5><i class="bi bi-bullseye me-2"></i>Radar multi-axes par province</h5>
+      <p class="text-muted small">
+        Axes : Taux de titrement (%), Risque de chevauchement (0–100),
+        Activité mutative (0–100).
+      </p>
+      <canvas id="chartRadar" height="340"></canvas>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="section-card">
+      <h5><i class="bi bi-table me-2"></i>Tableau des indicateurs de risque</h5>
+      <div class="table-responsive">
+        <table class="table table-hover table-cadastre mb-0">
+          <thead><tr>
+            <th>Province</th>
+            <th class="text-end">Titrement %</th>
+            <th class="text-end">Risque Chev.</th>
+            <th class="text-end">Activité mut.</th>
+            <th class="text-end">Parcelles</th>
+            <th class="text-end">Valeur M Fbu</th>
+          </tr></thead>
+          <tbody>
+            {% for p in provinces %}
+            <tr>
+              <td><strong>{{ p.province }}</strong></td>
+              <td class="text-end">
+                <span class="fw-bold {% if p.taux_tit >= 80 %}text-success{% elif p.taux_tit >= 50 %}text-warning{% else %}text-danger{% endif %}">
+                  {{ "%.1f"|format(p.taux_tit) }}%
+                </span>
+              </td>
+              <td class="text-end">
+                <span class="badge {% if p.risque_chev == 0 %}badge-faible{% elif p.risque_chev < 30 %}badge-modere{% else %}badge-critique{% endif %}">
+                  {{ p.risque_chev }}
+                </span>
+              </td>
+              <td class="text-end">{{ p.activite_mut }}</td>
+              <td class="text-end">{{ p.nb_parcelles }}</td>
+              <td class="text-end">{{ "%.1f"|format(p.valeur_m) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section-card mt-3">
+      <h5><i class="bi bi-bar-chart-line me-2"></i>Comparatif valeur foncière (M Fbu)</h5>
+      <canvas id="chartValeurProv" height="200"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const D = {{ data|safe }};
+const pals = ['#0d6efd','#198754','#ffc107','#fd7e14','#dc3545'];
+
+new Chart(document.getElementById('chartRadar'), {
+  type: 'radar',
+  data: {
+    labels: ['Taux titrement (%)', 'Risque chevauchements', 'Activité mutative'],
+    datasets: D.provinces.map((p, i) => ({
+      label           : p,
+      data            : [D.taux_tit[i], D.risque_chev[i], D.activite_mut[i]],
+      backgroundColor : pals[i] + '33',
+      borderColor     : pals[i],
+      pointBackgroundColor: pals[i],
+      borderWidth     : 2,
+      pointRadius     : 5,
+    }))
+  },
+  options: {
+    scales: {
+      r: {
+        beginAtZero: true, max: 100,
+        ticks: { stepSize: 20 },
+        pointLabels: { font: { size: 12 }}
+      }
+    },
+    plugins: { legend: { position: 'bottom' }}
+  }
+});
+
+// Données valeur depuis les provinces
+const vals = {{ provinces | map(attribute='valeur_m') | list | tojson }};
+new Chart(document.getElementById('chartValeurProv'), {
+  type: 'bar',
+  data: {
+    labels: D.provinces,
+    datasets: [{
+      label: 'Valeur M Fbu',
+      data: vals,
+      backgroundColor: pals,
+      borderRadius: 5,
+    }]
+  },
+  options: {
+    plugins: { legend: { display:false }},
+    scales: { y: { beginAtZero:true }}
+  }
+});
+</script>
+{% endblock %}

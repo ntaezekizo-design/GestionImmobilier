@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Nouveau propriétaire{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('saisie') }}">Saisie</a></li>
+      <li class="breadcrumb-item active">Nouveau propriétaire</li>
+    </ol>
+  </nav>
+</div>
+
+<div class="row g-4 justify-content-center">
+  <div class="col-md-7">
+    <div class="section-card">
+      <h5><i class="bi bi-person-plus me-2 text-info"></i>Enregistrement d'un propriétaire</h5>
+      <p class="text-muted small mb-3">
+        Modèle LADM : <strong>LA_Party</strong>.
+        <span class="badge bg-warning text-dark">
+          <i class="bi bi-shield-lock me-1"></i>Données personnelles RGPD
+        </span>
+      </p>
+
+      {% if erreurs %}
+      <div class="alert alert-danger">
+        <ul class="mb-0">{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+      {% endif %}
+
+      <form method="POST" novalidate>
+
+        <!-- Type -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            Type de propriétaire <span class="text-danger">*</span>
+          </label>
+          <div class="d-flex gap-3">
+            <div class="form-check">
+              <input class="form-check-input" type="radio"
+                     name="type_proprietaire" id="typePhysique"
+                     value="PersonnePhysique"
+                     {% if not form or form.type_proprietaire != 'PersonneMorale' %}checked{% endif %}
+                     onchange="toggleDDN()">
+              <label class="form-check-label" for="typePhysique">
+                <i class="bi bi-person me-1"></i>Personne physique
+              </label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio"
+                     name="type_proprietaire" id="typeMorale"
+                     value="PersonneMorale"
+                     {% if form and form.type_proprietaire == 'PersonneMorale' %}checked{% endif %}
+                     onchange="toggleDDN()">
+              <label class="form-check-label" for="typeMorale">
+                <i class="bi bi-building me-1"></i>Personne morale
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nom -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            <span id="labelNom">Nom complet</span> <span class="text-danger">*</span>
+          </label>
+          <input name="nom" type="text" class="form-control"
+                 value="{{ form.nom if form else '' }}"
+                 placeholder="ex: Nkurunziza Jean-Pierre" required>
+        </div>
+
+        <!-- CIN / RCCM -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">
+            <span id="labelCin">CIN</span> <span class="text-danger">*</span>
+            <i class="bi bi-lock-fill text-warning ms-1" title="Donnée protégée"></i>
+          </label>
+          <input name="cin" type="text" class="form-control"
+                 value="{{ form.cin if form else '' }}"
+                 placeholder="ex: BI0012345" required>
+          <div class="form-text" id="cinHelp">Carte nationale d'identité burundaise</div>
+        </div>
+
+        <!-- Téléphone -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Téléphone</label>
+          <input name="telephone" type="tel" class="form-control"
+                 value="{{ form.telephone if form else '' }}"
+                 placeholder="ex: +25779012345">
+        </div>
+
+        <!-- Adresse -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Adresse</label>
+          <input name="adresse" type="text" class="form-control"
+                 value="{{ form.adresse if form else '' }}"
+                 placeholder="ex: Quartier Rohero, Bujumbura">
+        </div>
+
+        <!-- Date de naissance (physique seulement) -->
+        <div class="mb-4" id="boxDDN">
+          <label class="form-label fw-semibold">
+            Date de naissance
+            <i class="bi bi-lock-fill text-warning ms-1" title="Donnée sensible RGPD Art.9"></i>
+          </label>
+          <input name="date_naissance" type="date" class="form-control"
+                 value="{{ form.date_naissance if form else '' }}"
+                 max="2008-01-01">
+          <div class="form-text text-warning">
+            Donnée sensible – accès restreint conformément au RGPD.
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-info px-4">
+            <i class="bi bi-save me-1"></i>Enregistrer le propriétaire
+          </button>
+          <a href="{{ url_for('saisie') }}" class="btn btn-outline-secondary">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="alert alert-warning">
+      <h6><i class="bi bi-shield-lock me-2"></i>Protection des données (RGPD)</h6>
+      <ul class="small mb-0">
+        <li>Le CIN et la date de naissance sont des données personnelles sensibles.</li>
+        <li>Accès restreint aux agents habilités de l'AFAFO.</li>
+        <li>Durée de conservation : 30 ans après le dernier acte.</li>
+        <li>Droit d'accès et de rectification garanti.</li>
+      </ul>
+    </div>
+    <div class="alert alert-info mt-3">
+      <h6><i class="bi bi-info-circle me-2"></i>Triplets RDF générés</h6>
+      <ul class="small mb-0">
+        <li><code>rdf:type cadastre:PersonnePhysique</code></li>
+        <li><code>rdf:type prov:Agent</code></li>
+        <li><code>cadastre:nomProprietaire</code></li>
+        <li><code>cadastre:cinProprietaire</code></li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function toggleDDN() {
+  const isMorale = document.getElementById('typeMorale').checked;
+  document.getElementById('boxDDN').style.display = isMorale ? 'none' : '';
+  document.getElementById('labelNom').textContent = isMorale ? 'Dénomination sociale' : 'Nom complet';
+  document.getElementById('labelCin').textContent = isMorale ? 'RCCM' : 'CIN';
+  document.getElementById('cinHelp').textContent  = isMorale
+    ? 'Registre du Commerce et du Crédit Mobilier'
+    : 'Carte nationale d\'identité burundaise';
+}
+toggleDDN();
+</script>
+{% endblock %}

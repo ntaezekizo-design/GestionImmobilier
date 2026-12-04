@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Parcelles Cadastrales Burundi</name>
+    <description>Données cadastrales du Burundi - SIG Cadastral v1.1</description>
+    <Style id="styleYellow">
+      <IconStyle>
+        <color>ffff00ff</color>
+        <scale>1.0</scale>
+      </IconStyle>
+      <LineStyle>
+        <color>ff00ff00</color>
+        <width>2</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>7fff0000</color>
+      </PolyStyle>
+    </Style>
+    <Placemark>
+      <name>P-2024-001</name>
+      <description>
+        <![CDATA[
+          <b>Numéro Parcelle:</b> P-2024-001<br/>
+          <b>Usage:</b> Résidentiel<br/>
+          <b>Superficie:</b> 1500 m²<br/>
+          <b>Commune:</b> Bujumbura<br/>
+          <b>Propriétaire:</b> Jean Nkurunziza<br/>
+          <b>Titre Foncier:</b> TF-2024-001<br/>
+          <b>Valeur:</b> 50,000,000 FBu
+        ]]>
+      </description>
+      <styleUrl>#styleYellow</styleUrl>
+      <Point>
+        <coordinates>29.9,-3.4,0</coordinates>
+      </Point>
+    </Placemark>
+    <Placemark>
+      <name>P-2024-002</name>
+      <description>
+        <![CDATA[
+          <b>Numéro Parcelle:</b> P-2024-002<br/>
+          <b>Usage:</b> Agricole<br/>
+          <b>Superficie:</b> 5000 m²<br/>
+          <b>Commune:</b> Gitega<br/>
+          <b>Propriétaire:</b> Marie Habimana<br/>
+          <b>Titre Foncier:</b> TF-2024-002<br/>
+          <b>Valeur:</b> 75,000,000 FBu
+        ]]>
+      </description>
+      <styleUrl>#styleYellow</styleUrl>
+      <Point>
+        <coordinates>29.9,-3.4,0</coordinates>
+      </Point>
+    </Placemark>
+  </Document>
+</kml>

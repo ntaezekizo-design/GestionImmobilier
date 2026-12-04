@@ -1,0 +1,193 @@
+════════════════════════════════════════════════════════════════════════════════
+   🇧🇮 SIG CADASTRAL BURUNDI v1.1
+   INSTRUCTIONS FINALES RACCOURCI CORRIGÉ
+════════════════════════════════════════════════════════════════════════════════
+
+PROBLÈME RÉSOLU
+   ❌ Ancien : Erreur "Demander droits administrateur"
+   ✅ Nouveau : Raccourci sans admin - FONCTIONNE !
+
+════════════════════════════════════════════════════════════════════════════════
+3 ÉTAPES SIMPLES POUR LANCER L'APPLICATION
+════════════════════════════════════════════════════════════════════════════════
+
+ÉTAPE 1 : TROUVER LE RACCOURCI
+   • Bureau (Desktop)
+   • Cherchez l'icône 🌐 "SIG Cadastral Burundi.lnk"
+
+ÉTAPE 2 : DOUBLE-CLIQUER
+   • Double-cliquez sur le raccourci
+   • Une fenêtre CMD s'ouvre
+   • Attendez 10-15 secondes...
+
+ÉTAPE 3 : C'EST PRÊT !
+   • Navigateur s'ouvre automatiquement
+   • URL : http://127.0.0.1:5000/dashboard
+   • Application prête d'utilisation ✓
+
+════════════════════════════════════════════════════════════════════════════════
+SI ERREUR OU PROBLÈME
+════════════════════════════════════════════════════════════════════════════════
+
+ERREUR 1 : "Python n'est pas installé"
+   Solution :
+   1. Télécharger Python : https://www.python.org/downloads/
+   2. IMPORTANT : Cocher "Add Python to PATH" à l'installation
+   3. Redémarrer l'ordinateur
+   4. Réessayer le raccourci
+
+ERREUR 2 : "Module ... not found"
+   Solution :
+   1. Ouvrir CMD
+   2. Aller au dossier : cd e:\Cours ENS EZE\GestionImmobiliere
+   3. Installer : pip install -r requirements.txt
+   4. Attendre 2-5 minutes
+   5. Réessayer le raccourci
+
+ERREUR 3 : Raccourci ne s'ouvre pas
+   Solution :
+   1. Supprimer le raccourci du Bureau
+   2. Dans le dossier du projet, double-cliquer :
+      create_simple_shortcut.vbs
+   3. Un nouveau raccourci sera créé
+   4. Réessayer
+
+ERREUR 4 : "Port 5000 already in use"
+   Solution :
+   1. Fermer l'autre application qui utilise le port 5000
+   2. Ou modifier le port dans app.py (ligne 42)
+   3. Redémarrer l'application
+
+════════════════════════════════════════════════════════════════════════════════
+NOUVELLES CAPACITÉS ACCESSIBLES v1.1
+════════════════════════════════════════════════════════════════════════════════
+
+Une fois l'application lancée, vous pouvez utiliser :
+
+🌍 MULTI-LANGUE
+   Menu → Haut-droit → Sélecteur langue
+   • 🇫🇷 Français (par défaut)
+   • 🇧🇮 Kirundi
+   • 🇬🇧 Anglais
+
+📥 EXPORTS (5 FORMATS)
+   Menu → Parcelles → Bouton "Export"
+   • PDF (certificats + rapports)
+   • Excel (données complètes)
+   • GeoJSON (analyse SIG)
+   • Shapefile (ArcGIS, QGIS)
+   • KML (Google Earth)
+
+🧠 DOCUMENTATION GNN (35+ PAGES)
+   Menu → Connaissances & IA → GNN Guides
+   • Architecture Guide (20 pages)
+   • API Reference (15 pages)
+   • Tutoriels complets
+
+════════════════════════════════════════════════════════════════════════════════
+ARRÊTER L'APPLICATION
+════════════════════════════════════════════════════════════════════════════════
+
+Méthode 1 (Simple)
+   • Fermer la fenêtre CMD
+   • L'application s'arrête automatiquement
+
+Méthode 2 (Alternative)
+   • Dans la fenêtre CMD
+   • Appuyer sur Ctrl + C
+   • Répondre "Y" si demandé
+
+════════════════════════════════════════════════════════════════════════════════
+FICHIERS IMPORTANTS
+════════════════════════════════════════════════════════════════════════════════
+
+RACCOURCI
+   • C:\Users\SERVICE INFORMATIQUE\Desktop\SIG Cadastral Burundi.lnk
+   → Double-cliquez pour lancer
+
+DOCUMENTATION
+   • README.md (145+ pages) - Vue d'ensemble complète
+   • UTILISATION_RACCOURCI_v1.1.md (10 pages) - Guide détaillé
+   • FIX_PERMISSIONS_RACCOURCI.md - Explication correction
+   • RACCOURCI_FIXE_v1.1.txt - Résumé correction
+
+SCRIPTS
+   • launch_simple.bat - Script principal
+   • create_simple_shortcut.vbs - Recréer le raccourci
+
+GNN DOCUMENTATION
+   • docs/gnn/GNN_ARCHITECTURE_GUIDE.md (20 pages)
+   • docs/gnn/GNN_API_REFERENCE.md (15 pages)
+
+════════════════════════════════════════════════════════════════════════════════
+CARACTÉRISTIQUES TECHNIQUES
+════════════════════════════════════════════════════════════════════════════════
+
+RACCOURCI AMÉLIORÉ
+   ✓ Pas de permissions admin requises
+   ✓ Lancement direct via batch file
+   ✓ Vérification automatique dépendances
+   ✓ Installation automatique packages manquants
+   ✓ Navigateur s'ouvre automatiquement
+   ✓ Plus rapide qu'avant
+
+APPLICATION v1.1
+   ✓ 3 langues (FR/RN/EN)
+   ✓ 5 formats d'export
+   ✓ 35+ pages documentation GNN
+   ✓ 6 capacités d'analyse graphe
+   ✓ Ontologie LADM ISO 19152
+   ✓ SPARQL interactive queries
+
+ENVIRONNEMENT
+   ✓ Python 3.8+
+   ✓ Flask 2.3.0
+   ✓ RDFlib, NetworkX
+   ✓ Flask-Babel, openpyxl, pypdf
+   ✓ Fiona, GeoPandas, geojson
+
+════════════════════════════════════════════════════════════════════════════════
+RÉSUMÉ RAPIDE
+════════════════════════════════════════════════════════════════════════════════
+
+✅ PROBLÈME : Erreur permissions admin
+✅ SOLUTION : Raccourci corrigé, utilisateur standard
+✅ UTILISATION : Double-clic sur Bureau
+✅ LANCEMENT : 10-15 secondes
+✅ NOUVELLES v1.1 : Multi-langue + Exports + GNN Docs
+✅ DOCUMENTATION : 145+ pages complètes
+
+════════════════════════════════════════════════════════════════════════════════
+LES 3 POINTS CLÉ
+════════════════════════════════════════════════════════════════════════════════
+
+1️⃣  BUREAU DOUBLE-CLIC
+    "SIG Cadastral Burundi.lnk" → Application s'ouvre
+
+2️⃣  VÉRIFICATION PYTHON
+    Installer si absent avec "Add Python to PATH"
+
+3️⃣  INSTALLATION DÉPENDANCES
+    Automatique au 1er lancement (pip install -r requirements.txt)
+
+════════════════════════════════════════════════════════════════════════════════
+CONTACT & SUPPORT
+════════════════════════════════════════════════════════════════════════════════
+
+Institution   : ENS EZE (Ecole Normale Supérieure, Burundi)
+Année         : 2026
+Localisation  : Bujumbura, Burundi
+Version       : 1.1 (Décembre 2026)
+Documentation : 145+ pages
+
+Pour questions techniques, consulter les fichiers de documentation dans le
+dossier du projet :
+   e:\Cours ENS EZE\GestionImmobiliere\
+
+════════════════════════════════════════════════════════════════════════════════
+
+🎉 VOUS ÊTES PRÊT ! 🎉
+
+Double-cliquez le raccourci du Bureau et profitez de SIG Cadastral Burundi v1.1 !
+
+════════════════════════════════════════════════════════════════════════════════

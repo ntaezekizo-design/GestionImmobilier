@@ -1,0 +1,80 @@
+<!-- Language Selector Component -->
+<!-- Displays in topbar, allows switching between FR / RN / EN -->
+
+<div class="language-selector dropdown" id="langSelector">
+  <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Changer la langue / Guhindura Ururimi / Change Language">
+    <!-- Current Language Icon + Code -->
+    <span id="currentLangFlag" class="me-2">🇫🇷</span>
+    <span id="currentLangCode">FR</span>
+    <i class="bi bi-chevron-down ms-1"></i>
+  </button>
+  
+  <ul class="dropdown-menu dropdown-menu-end">
+    <!-- FRANÇAIS -->
+    <li>
+      <a class="dropdown-item {% if get_locale() == 'fr' %}active{% endif %}" href="{{ url_for(request.endpoint, _external=True) }}?lang=fr" title="Français">
+        <span class="me-2">🇫🇷</span>
+        <strong>Français</strong>
+        {% if get_locale() == 'fr' %}<i class="bi bi-check-lg ms-2"></i>{% endif %}
+      </a>
+    </li>
+    
+    <!-- KIRUNDI -->
+    <li>
+      <a class="dropdown-item {% if get_locale() == 'rn' %}active{% endif %}" href="{{ url_for(request.endpoint, _external=True) }}?lang=rn" title="Ikinyarwanda">
+        <span class="me-2">🇧🇮</span>
+        <strong>Ikinyarwanda</strong>
+        {% if get_locale() == 'rn' %}<i class="bi bi-check-lg ms-2"></i>{% endif %}
+      </a>
+    </li>
+    
+    <!-- ENGLISH -->
+    <li>
+      <a class="dropdown-item {% if get_locale() == 'en' %}active{% endif %}" href="{{ url_for(request.endpoint, _external=True) }}?lang=en" title="English">
+        <span class="me-2">🇬🇧</span>
+        <strong>English</strong>
+        {% if get_locale() == 'en' %}<i class="bi bi-check-lg ms-2"></i>{% endif %}
+      </a>
+    </li>
+  </ul>
+</div>
+
+<script>
+  // Update language selector display on page load
+  function updateLanguageSelectorDisplay() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const lang = urlParams.get('lang') || localStorage.getItem('language') || 'fr';
+    
+    const langMap = {
+      'fr': { flag: '🇫🇷', code: 'FR', name: 'Français' },
+      'rn': { flag: '🇧🇮', code: 'RN', name: 'Ikinyarwanda' },
+      'en': { flag: '🇬🇧', code: 'EN', name: 'English' }
+    };
+    
+    const langInfo = langMap[lang] || langMap['fr'];
+    document.getElementById('currentLangFlag').textContent = langInfo.flag;
+    document.getElementById('currentLangCode').textContent = langInfo.code;
+    
+    // Store language preference
+    localStorage.setItem('language', lang);
+  }
+  
+  // Initialize on page load
+  document.addEventListener('DOMContentLoaded', updateLanguageSelectorDisplay);
+</script>
+
+<style>
+  .language-selector {
+    margin: 0 10px;
+  }
+  
+  .language-selector .dropdown-item.active {
+    background-color: #f8b90e;
+    color: #000;
+    font-weight: bold;
+  }
+  
+  .language-selector .dropdown-item:hover {
+    background-color: #fff3cd;
+  }
+</style>

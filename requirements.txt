@@ -1,0 +1,46 @@
+# Graphe RDF et SPARQL
+rdflib==7.0.0
+rdflib-jsonld==0.6.2
+SPARQLWrapper==2.0.0
+
+# Validation SHACL
+pyshacl==0.25.0
+
+# Géospatial
+shapely==2.0.3
+geopandas==0.14.3
+pyproj==3.6.1
+
+# Machine Learning / IA
+scikit-learn==1.4.2
+numpy==1.26.4
+pandas==2.2.2
+scipy==1.13.0
+
+# Visualisation
+matplotlib==3.9.0
+seaborn==0.13.2
+folium==0.16.0
+
+# Utilitaires
+click==8.1.7
+rich==13.7.1
+python-dateutil==2.9.0
+requests==2.32.3
+
+# Export / Rapports
+reportlab==4.2.0
+jinja2==3.1.4
+openpyxl==3.1.2
+pypdf==4.0.1
+Fiona==1.9.6
+geojson==3.0.1
+
+# Web Framework
+Flask==2.3.3
+Flask-Caching==2.0.2
+
+# Multi-language Support (i18n)
+Flask-Babel==4.0.0
+babel==2.14.0
+pytz==2024.1

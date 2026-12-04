@@ -1,0 +1,211 @@
+﻿{% extends "base.html" %}
+{% block title %}Détection IA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-cpu me-2"></i>Détection IA – Transactions suspectes</h1>
+  <p>Isolation Forest + Z-score + 5 règles métier cadastrales</p>
+</div>
+
+<!-- KPI -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="kpi-card border-start border-4 border-primary">
+      <div class="kpi-val text-primary">{{ nb_total }}</div>
+      <div class="kpi-label">Mutations analysées</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card border-start border-4 border-danger">
+      <div class="kpi-val text-danger">{{ nb_critique }}</div>
+      <div class="kpi-label">Critiques (score ≥ 0.75)</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card border-start border-4 border-warning">
+      <div class="kpi-val text-warning">{{ nb_suspect }}</div>
+      <div class="kpi-label">Suspects (score ≥ 0.50)</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="kpi-card border-start border-4 border-success">
+      <div class="kpi-val text-success">{{ nb_total - nb_critique - nb_suspect }}</div>
+      <div class="kpi-label">Normales</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Distribution des scores -->
+  <div class="col-md-5">
+    <div class="section-card">
+      <h5><i class="bi bi-bar-chart me-2"></i>Distribution des scores d'anomalie</h5>
+      <canvas id="chartScores" height="220"></canvas>
+    </div>
+  </div>
+  <!-- Méthodes utilisées -->
+  <div class="col-md-7">
+    <div class="section-card">
+      <h5><i class="bi bi-gear me-2"></i>Méthodes d'analyse</h5>
+      <div class="row g-3">
+        <div class="col-6">
+          <div class="p-3 rounded border">
+            <div class="fw-bold mb-1"><i class="bi bi-tree me-2 text-primary"></i>Isolation Forest</div>
+            <small class="text-muted">Détection non supervisée des anomalies dans l'espace des features (prix, ratio, fréquence). Poids : 40 %.</small>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="p-3 rounded border">
+            <div class="fw-bold mb-1"><i class="bi bi-graph-up me-2 text-info"></i>Z-score</div>
+            <small class="text-muted">Détection statistique univariée des prix aberrants. Score normalisé |z|/3. Poids : 30 %.</small>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="p-3 rounded border">
+            <div class="fw-bold mb-1"><i class="bi bi-clipboard-check me-2 text-success"></i>Règles métier</div>
+            <small class="text-muted">Prix &lt; 1% valeur · Vente à 0 · Donation payante · Rotation rapide · Flip circulaire. Poids : 30 %.</small>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="p-3 rounded border">
+            <div class="fw-bold mb-1"><i class="bi bi-funnel me-2 text-warning"></i>Seuils</div>
+            <small class="text-muted">Score ≥ 0.75 → Critique · Score ≥ 0.50 → Suspect · Score &lt; 0.50 → Normal.</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tableau complet des alertes -->
+<div class="section-card">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0"><i class="bi bi-table me-2"></i>Toutes les mutations</h5>
+    <div class="d-flex gap-2">
+      <select id="filterNiveau" class="form-select form-select-sm w-auto" onchange="filterIA()">
+        <option value="">Tous niveaux</option>
+        <option value="Critique">Critique</option>
+        <option value="Suspect">Suspect</option>
+        <option value="Normal">Normal</option>
+      </select>
+      <button class="btn btn-sm btn-outline-secondary" onclick="exportCSV()">
+        <i class="bi bi-download me-1"></i>CSV
+      </button>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-sm table-hover table-cadastre" id="tblIA">
+      <thead>
+        <tr>
+          <th>Niveau</th>
+          <th>Score</th>
+          <th>ID</th>
+          <th>Titre</th>
+          <th>Type</th>
+          <th>Date</th>
+          <th class="text-end">Prix (Fbu)</th>
+          <th class="text-end">Val. estimée</th>
+          <th>Vendeur</th>
+          <th>Acheteur</th>
+          <th>Raisons</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in alertes %}
+        <tr data-niveau="{{ a.niveau }}">
+          <td>
+            <span class="badge {% if a.niveau == 'Critique' %}badge-critique
+              {% elif a.niveau == 'Suspect' %}badge-suspect
+              {% else %}badge-normal{% endif %}">
+              {{ a.niveau }}
+            </span>
+          </td>
+          <td>
+            <div class="d-flex align-items-center gap-1">
+              <div class="score-bar flex-grow-1"
+                   style="background:#e9ecef;width:60px">
+                <div class="score-bar"
+                     style="width:{{ (a.score * 100)|int }}%;
+                     background:{% if a.score >= 0.75 %}#dc3545
+                       {% elif a.score >= 0.5 %}#ffc107
+                       {% else %}#198754{% endif %}"></div>
+              </div>
+              <small class="text-muted">{{ "%.3f"|format(a.score) }}</small>
+            </div>
+          </td>
+          <td><code class="small">{{ a.id }}</code></td>
+          <td><small>{{ a.titre }}</small></td>
+          <td>
+            <span class="badge {% if a.type == 'Vente' %}bg-primary
+              {% elif a.type == 'Donation' %}bg-success
+              {% elif a.type == 'Héritage' %}bg-secondary
+              {% else %}bg-info text-dark{% endif %}">
+              {{ a.type }}
+            </span>
+          </td>
+          <td><small>{{ a.date }}</small></td>
+          <td class="text-end"><small>{{ a.prix }}</small></td>
+          <td class="text-end"><small>{{ a.valeur }}</small></td>
+          <td><small class="text-truncate d-block" style="max-width:120px"
+                     title="{{ a.vendeur }}">{{ a.vendeur }}</small></td>
+          <td><small class="text-truncate d-block" style="max-width:120px"
+                     title="{{ a.acheteur }}">{{ a.acheteur }}</small></td>
+          <td>
+            {% for r in a.raisons %}
+            <span class="badge bg-light text-dark border small d-block mb-1">{{ r[:60] }}</span>
+            {% endfor %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Distribution des scores
+const labels = {{ chart_labels|safe }};
+const counts = {{ chart_counts|safe }};
+new Chart(document.getElementById('chartScores'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [{
+      label: 'Nombre de mutations',
+      data: counts,
+      backgroundColor: labels.map((_, i) =>
+        i >= 7 ? '#dc3545' : i >= 5 ? '#ffc107' : '#198754'
+      )
+    }]
+  },
+  options: {
+    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+    plugins: { legend: { display: false } }
+  }
+});
+
+function filterIA() {
+  const niv = document.getElementById('filterNiveau').value;
+  document.querySelectorAll('#tblIA tbody tr').forEach(tr => {
+    tr.style.display = (!niv || tr.dataset.niveau === niv) ? '' : 'none';
+  });
+}
+
+function exportCSV() {
+  const tbl = document.getElementById('tblIA');
+  let csv = '';
+  for (const row of tbl.rows) {
+    if (row.style.display === 'none') continue;
+    csv += Array.from(row.cells).map(c => '"' + c.innerText.trim().replace(/\n/g,' ') + '"').join(';') + '\n';
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], {type:'text/csv'}));
+  a.download = 'alertes_ia.csv';
+  a.click();
+}
+</script>
+{% endblock %}
+

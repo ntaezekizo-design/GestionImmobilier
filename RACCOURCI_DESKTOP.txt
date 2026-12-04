@@ -1,0 +1,314 @@
+════════════════════════════════════════════════════════════════════════════════
+   🇧🇮 SIG CADASTRAL BURUNDI v1.1 — RACCOURCI DESKTOP ✓
+   Système d'Information Géographique - Gestion des Terres
+════════════════════════════════════════════════════════════════════════════════
+
+📍 LOCALISATION
+─────────────────────────────────────────────────────────────────────────────
+  Chemin        : C:\Users\SERVICE INFORMATIQUE\Desktop
+  Fichier       : SIG Cadastral Burundi.lnk
+  Icône         : icon.ico
+  Version       : v1.1 (Décembre 2026) — MISE À JOUR COMPLÈTE
+  Statut        : Prototype académique (non-production)
+  Nouvelles     : 🌍 Multi-langue (FR/RN/EN) ✅ | 📥 Exports (5 formats) ✅ | 🧠 GNN Docs ✅
+
+════════════════════════════════════════════════════════════════════════════════
+🚀 LANCEMENT RAPIDE
+════════════════════════════════════════════════════════════════════════════════
+
+PROCÉDURE SIMPLE (Windows):
+  1. Allez sur le Desktop (Bureau)
+  2. Double-cliquez sur : "SIG Cadastral Burundi.lnk"
+  3. Attendez 10-15 secondes…
+
+L'application va :
+  ✓ Vérifier que Python est installé
+  ✓ Vérifier les dépendances (rdflib, flask, flask-babel, etc.)
+  ✓ Lancer le serveur Flask (localhost:5000)
+  ✓ Ouvrir le navigateur automatiquement → http://127.0.0.1:5000
+
+════════════════════════════════════════════════════════════════════════════════
+🌍 NOUVELLES FONCTIONNALITÉS v1.1
+════════════════════════════════════════════════════════════════════════════════
+
+🗣️ MULTI-LANGUE (FR/RN/EN)
+  │
+  ├─ Sélecteur de langue (dropdown flags) : 🇫🇷 🇧🇮 🇬🇧
+  ├─ 57 chaînes UI traduites (Français, Kirundi, Anglais)
+  ├─ Routes API : /lang/<code> , /api/languages
+  └─ Persistence : Cookie 'locale' (30 jours)
+
+📥 EXPORTS MULTI-FORMATS
+  │
+  ├─ 📄 PDF : Certificats cadastraux + Rapports détaillés
+  ├─ 📊 Excel : Multi-feuilles (parcelles, titres, propriétaires)
+  ├─ 🗺️  GeoJSON : Import SIG, Leaflet, analyse spatiale
+  ├─ 🗺️  Shapefile (.zip) : ArcGIS, QGIS, mapinfo
+  ├─ 🗺️  KML : Google Earth, Google Maps, Cesium
+  └─ 🔗 Boutons "Export" intégrés dans chaque page (parcelles, titres, propriétaires)
+
+📚 DOCUMENTATION GNN (35+ pages)
+  │
+  ├─ 📖 Architecture Guide (20 pages) : Design, intégration, performance
+  ├─ 📖 API Reference (15 pages) : 6 endpoints + exemples Python
+  ├─ 📖 User Guide (Phase 3C) : Bonnes pratiques, cas d'usage
+  ├─ 📖 Testing Suite (Phase 4A) : Plan tests unitaires & intégration
+  └─ Accès : Menu → Connaissances & IA → Guides GNN
+
+════════════════════════════════════════════════════════════════════════════════
+🌐 PAGES PRINCIPALES DE L'APPLICATION
+════════════════════════════════════════════════════════════════════════════════
+
+ACCUEIL & NAVIGATION
+  🏠 URL racine              → http://127.0.0.1:5000
+  📊 Dashboard              → http://127.0.0.1:5000/dashboard
+
+DONNÉES CADASTRALES
+  📍 Parcelles (liste)      → http://127.0.0.1:5000/parcelles
+      └─ Boutons export : PDF, Excel, GeoJSON, Shapefile, KML
+  📄 Titres fonciers        → http://127.0.0.1:5000/titres
+      └─ Boutons export : PDF, Excel
+  👥 Propriétaires          → http://127.0.0.1:5000/proprietaires
+      └─ Boutons export : Excel
+
+ANALYSE & GRAPHES
+  📈 Graphes statistiques   → http://127.0.0.1:5000/graphes
+  🕸️ Graphes NetworkX       → http://127.0.0.1:5000/graphes/nx
+  🧠 Analyse GNN            → http://127.0.0.1:5000/gnn
+      └─ 6 capacités : Centralité, Communautés, Prédiction liens, Classification, Stats, Anomalies
+
+DONNÉES DE CONNAISSANCES
+  🔗 Graphe RDF             → http://127.0.0.1:5000/connaissance/graphe-rdf
+  📚 Ontologie              → http://127.0.0.1:5000/connaissance/ontologie
+  🔍 SPARQL Explorer        → http://127.0.0.1:5000/sparql
+
+GESTION
+  ✏️ Saisie données         → http://127.0.0.1:5000/saisie
+  ⚠️ Fraudes détectées      → http://127.0.0.1:5000/ia
+  🗂️ Chevauchements         → http://127.0.0.1:5000/chevauchements
+  ✅ Validation SHACL       → http://127.0.0.1:5000/validation
+
+LOCALISATION (NEW)
+  🗣️ Changer la langue      → Dropdown menu (haut) ou /lang/<code>
+  ✓ Français (par défaut)   → /lang/fr
+  ✓ Kirundi                 → /lang/rn
+  ✓ Anglais                 → /lang/en
+
+EXPORTS (NEW)
+  📥 Formats disponibles    → /api/export/formats
+  📄 PDF parcelle           → /api/export/pdf/parcelle/<id>
+  📄 PDF tous              → /api/export/pdf/parcelles/all
+  📊 Excel parcelles        → /api/export/excel/parcelles
+  📊 Excel titres           → /api/export/excel/titres
+  📊 Excel propriétaires    → /api/export/excel/proprietaires
+  🗺️  GeoJSON              → /api/export/gis/geojson/parcelles
+  🗺️  Shapefile            → /api/export/gis/shapefile/parcelles
+  🗺️  KML                  → /api/export/gis/kml/parcelles
+
+════════════════════════════════════════════════════════════════════════════════
+📋 LANCEURS ALTERNATIFS
+════════════════════════════════════════════════════════════════════════════════
+
+  Si le raccourci ne fonctionne pas, utilisez l'une de ces méthodes :
+
+  OPTION 1 - Invite de commandes (CMD)
+    └─ Ouvrir : e:\Cours ENS EZE\GestionImmobiliere\LANCER_APP.bat
+
+  OPTION 2 - PowerShell (recommandé)
+    └─ Ouvrir : e:\Cours ENS EZE\GestionImmobiliere\launch.ps1
+
+  OPTION 3 - Dossier du projet
+    └─ Accédez au dossier : e:\Cours ENS EZE\GestionImmobiliere
+    └─ Double-cliquez : launch.bat
+
+════════════════════════════════════════════════════════════════════════════════
+🛑 ARRÊTER L'APPLICATION
+════════════════════════════════════════════════════════════════════════════════
+
+  Dans la fenêtre de commande (CMD ou PowerShell) :
+    Appuyez sur → Ctrl + C
+
+  Cela va arrêter le serveur Flask et fermer l'application.
+
+════════════════════════════════════════════════════════════════════════════════
+🔴 AVERTISSEMENT — VERSION ACTUELLE
+════════════════════════════════════════════════════════════════════════════════
+
+⚠️ VERSION PROTOTYPE (Prototype Académique)
+   ├─ ❌ Pas d'authentification (login/mot de passe)
+   ├─ ❌ Pas de persistence database (données en fichiers)
+   ├─ ❌ Pas de chiffrement (HTTP uniquement)
+   ├─ ❌ Pas d'audit trail (traçabilité complète)
+   ├─ ✅ Multi-langue (FR/RN/EN) — NEW v1.1
+   ├─ ✅ Exports 5 formats — NEW v1.1
+   ├─ ✅ GNN Documentation (35+ pages) — NEW v1.1
+   └─ ⚠️ GNN Embeddings (Node2Vec, TransE) — À venir Phase 1-2
+
+⛔ NE PAS UTILISER EN PRODUCTION sans résoudre les lacunes sécurité.
+   Voir "DIAGNOSTIC_COMPLET.md" pour liste complète des améliorations requises.
+
+════════════════════════════════════════════════════════════════════════════════
+❓ DÉPANNAGE & SUPPORT
+════════════════════════════════════════════════════════════════════════════════
+
+ERREUR : "Python n'est pas trouvé"
+  Cause    : Python n'est pas installé ou n'est pas dans PATH
+  Solution : 
+    1. Télécharger Python 3.9+ depuis : https://www.python.org/downloads/
+    2. IMPORTANT : Cocher "Add Python to PATH" pendant l'installation
+    3. Redémarrer l'ordinateur
+    4. Réessayer
+
+ERREUR : "Port 5000 déjà utilisé"
+  Cause    : Une autre application utilise le port 5000
+  Solution :
+    1. Fermer l'application précédente
+    2. Ou modifier le port dans app.py (ligne 44) :
+       app.run(debug=True, host="127.0.0.1", port=5001)
+
+ERREUR : "Dépendances manquantes" ou "Module not found"
+  Cause    : Dépendances Python non installées (Flask-Babel, openpyxl, etc.)
+  Solution :
+    1. Ouvrir CMD dans le dossier du projet
+    2. Lancer :
+       pip install -r requirements.txt
+    3. Attendre la fin (peut prendre 2-5 min)
+    4. Vérifier que Flask-Babel==4.0.0, openpyxl==3.1.2, pypdf==4.0.1 sont installés
+
+ERREUR : "Module 'flask_babel' not found"
+  Cause    : Flask-Babel non installé
+  Solution :
+    pip install Flask-Babel==4.0.0 babel==2.14.0
+
+ERREUR : "Export PDF/Excel/GIS échoue"
+  Cause    : Dépendances export manquantes (openpyxl, pypdf, Fiona, geojson)
+  Solution :
+    pip install openpyxl==3.1.2 pypdf==4.0.1 Fiona==1.9.6 geojson==3.0.1 GeoPandas==0.13.0
+
+ERREUR : "La langue ne change pas"
+  Cause    : Fichiers .mo (compiled) manquants
+  Solution :
+    1. Exécuter depuis le dossier du projet :
+       python extract_translations.py
+    2. Redémarrer l'application
+
+L'APPLICATION DÉMARRE MAIS LES PAGES DONNENT ERREUR 500
+  Cause    : Données manquantes ou format invalide
+  Solution :
+    1. Vérifier le dossier 'data/' contient les fichiers .ttl
+    2. Vérifier dossier 'web/templates/' n'est pas vide
+    3. Consulter la console CMD pour les messages d'erreur détaillés
+
+════════════════════════════════════════════════════════════════════════════════
+📚 RESSOURCES & DOCUMENTATION
+════════════════════════════════════════════════════════════════════════════════
+
+  README.md
+    └─ Vue d'ensemble complet, features, standards, 145+ pages total
+
+  DOCUMENTATION v1.1 (NEW)
+    ├─ GNN_ARCHITECTURE_GUIDE.md (20 pages)
+    ├─ GNN_API_REFERENCE.md (15 pages)
+    ├─ GNN_USER_GUIDE.md (Phase 3C, 15 pages)
+    └─ GNN_TESTING_SUITE.md (Phase 4A, 10 pages)
+
+  EXPOSITION_ACADEMIQUE.md
+    └─ Documentation théorique (graphes de connaissances, SPARQL, SHACL, GNN)
+
+  DIAGNOSTIC_COMPLET.md
+    └─ ⭐ IMPORTANT pour déploiement Burundi
+    └─ Listes les 10 domaines manquants (auth, backup, i18n, etc.)
+
+  MISE_A_JOUR_v1.1.md
+    └─ Changelog v1.0 → v1.1 (multi-langue, exports, GNN docs)
+
+  update_shortcut.ps1
+    └─ Script PowerShell pour mettre à jour le raccourci
+
+════════════════════════════════════════════════════════════════════════════════
+🛠️ TECHNOLOGIES & STANDARDS
+════════════════════════════════════════════════════════════════════════════════
+
+BACKEND
+  • Python 3.9+ avec Flask (micro-framework web)
+  • RDFlib (graphe de connaissances RDF/OWL)
+  • NetworkX (analyse graphes et GNN)
+  • Flask-Babel (localisation multi-langue FR/RN/EN)
+  • PostgreSQL (recommandé pour production)
+
+DONNÉES & STANDARDS
+  • RDF/Turtle (sérialisation graphe)
+  • SPARQL 1.1 (requêtes sémantiques)
+  • SHACL (validation RDF)
+  • PROV-O (provenance des données)
+  • LADM ISO 19152 (modèle cadastral international)
+  • OGC GeoSPARQL (requêtes géospatiales)
+  • OWL 2 (ontologies logiques)
+
+FRONTEND
+  • HTML5 / Bootstrap 5 (responsive design)
+  • JavaScript ES6+ (interactivité)
+  • Cytoscape.js (visualisation graphes)
+  • Leaflet (cartes géographiques)
+  • Chart.js (visualisations)
+
+EXPORTS & FORMATS (NEW)
+  • PDF : ReportLab (certificats, rapports)
+  • Excel : OpenPyXL (multi-feuilles, formatage)
+  • GeoJSON : geojson library (import SIG)
+  • Shapefile : Fiona + GeoPandas (ArcGIS, QGIS)
+  • KML : Google Earth format (visualisation)
+
+FEATURES SPÉCIALISÉES
+  • GNN (Graph Neural Networks) pour détection fraudes
+  • Validation SHACL pour intégrité données
+  • Chevauchement détection (topologie parcelles)
+  • Intelligence Artificielle (alertes fraudes)
+  • Multi-langue (localisation FR/RN/EN)
+
+════════════════════════════════════════════════════════════════════════════════
+📧 SUPPORT TECHNIQUE
+════════════════════════════════════════════════════════════════════════════════
+
+  Institution   : ENS EZE (Ecole Normale Supérieure, Burundi)
+  Année         : 2026
+  Version       : 1.1 (Décembre 2026)
+  Maintenance   : À définir avec les autorités cadastrales burundaises
+  Budget requis : ~18.3K EUR pour Phase 1-2 GNN embeddings (8 semaines)
+  Effort total  : ~18 semaines d'équipe développement
+
+  Pour intégration production :
+    → Consulter DIAGNOSTIC_COMPLET.md (feuille de route détaillée)
+    → Consulter README.md (documentation complète 145+ pages)
+
+════════════════════════════════════════════════════════════════════════════════
+🎓 NOUVELLES CAPACITÉS v1.1
+════════════════════════════════════════════════════════════════════════════════
+
+✅ 1. MULTI-LANGUE (Flask-Babel)
+   └─ Français (FR), Kirundi (RN), Anglais (EN)
+   └─ 57 chaînes UI traduites
+   └─ Sélecteur dropdown + cookie persistence
+
+✅ 2. EXPORTS (5 formats)
+   ├─ PDF (certificats + rapports)
+   ├─ Excel (multi-feuilles)
+   ├─ GeoJSON (import SIG)
+   ├─ Shapefile (ArcGIS, QGIS)
+   └─ KML (Google Earth)
+
+✅ 3. DOCUMENTATION GNN (35+ pages)
+   ├─ Architecture Guide (20 pages)
+   ├─ API Reference (15 pages)
+   ├─ User Guide + Testing Suite (Phase 3C-4A)
+   └─ Prêt pour Phase 1-2 embeddings (Node2Vec, TransE)
+
+📅 À VENIR (Phase 1-2, semaines 3-8)
+   ├─ Node2Vec Embeddings (Phase 1)
+   ├─ TransE Knowledge Graph Embeddings (Phase 2)
+   ├─ Advanced ML models pour fraude detection
+   └─ Performance optimization & caching
+
+════════════════════════════════════════════════════════════════════════════════
+© 2026 — ENS EZE | Burundi Land Information System | v1.1
+════════════════════════════════════════════════════════════════════════════════
