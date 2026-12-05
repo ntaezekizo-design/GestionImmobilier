@@ -1,40 +1,101 @@
 {% extends "base.html" %}
-{% block title %}Chevauchements{% endblock %}
+{% block title %}Chevauchements géométriques{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  #map { height: 540px; border-radius: 8px; border: 1px solid #dee2e6; }
+
+  /* Contrôle filtre commune */
+  .map-filter-bar {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    padding: 10px 14px; background: #f8fafc;
+    border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 10px;
+  }
+  .map-filter-bar label { font-size: .82rem; font-weight: 600; color: #334155; white-space: nowrap; }
+  .map-filter-bar select { font-size: .83rem; padding: 4px 10px; border-radius: 6px;
+    border: 1px solid #cbd5e1; background: white; min-width: 180px; }
+  .map-filter-bar .btn { font-size: .8rem; padding: 4px 12px; }
+
+  /* Contrôle couche personnalisé */
+  .layer-switcher {
+    position: absolute; top: 10px; right: 10px; z-index: 1000;
+    background: white; border-radius: 8px; padding: 8px 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    display: flex; flex-direction: column; gap: 4px;
+    font-size: .78rem; font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+  .layer-switcher .ls-title {
+    font-weight: 700; font-size: .72rem; text-transform: uppercase;
+    color: #64748b; letter-spacing: .5px; margin-bottom: 2px;
+  }
+  .layer-btn {
+    display: flex; align-items: center; gap: 7px; cursor: pointer;
+    padding: 4px 8px; border-radius: 5px; border: 1px solid #e2e8f0;
+    background: white; font-size: .78rem; color: #334155;
+    transition: all .15s;
+  }
+  .layer-btn:hover { background: #f1f5f9; }
+  .layer-btn.active { background: #eff6ff; border-color: #3b82f6; color: #1d4ed8; font-weight: 600; }
+  .layer-btn .thumb {
+    width: 22px; height: 16px; border-radius: 3px; flex-shrink: 0;
+  }
+
+  /* Légende */
+  .map-legend {
+    display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+    font-size: .8rem; color: #64748b; margin-top: 8px; padding: 8px 12px;
+    background: #f8fafc; border-radius: 6px;
+  }
+  .map-legend .leg-item { display: flex; align-items: center; gap: 5px; }
+  .leg-swatch { width: 16px; height: 10px; border-radius: 2px; }
+
+  /* Badge gravité */
+  .badge-critique { background:#fef2f2;color:#b91c1c;border:1px solid #fecaca; }
+  .badge-modere   { background:#fffbeb;color:#d97706;border:1px solid #fde68a; }
+  .badge-faible   { background:#f1f5f9;color:#475569;border:1px solid #cbd5e1; }
+
+  /* Stat badges dans le tableau */
+  .conf-card { border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; border-left: 4px solid; }
+  .conf-card.critique { border-color:#ef4444; background:#fef2f2; }
+  .conf-card.modere   { border-color:#f59e0b; background:#fffbeb; }
+  .conf-card.faible   { border-color:#94a3b8; background:#f8fafc; }
+</style>
+{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <h1><i class="bi bi-intersect me-2"></i>Chevauchements géométriques</h1>
-  <p>Détection des conflits spatiaux entre parcelles – GeoSPARQL + Shapely + inférence geo:sfOverlaps</p>
+  <p>Détection des conflits spatiaux entre parcelles — GeoSPARQL + Shapely + inférence <code>geo:sfOverlaps</code></p>
 </div>
 
-<!-- Résumé -->
+<!-- KPI -->
 <div class="row g-3 mb-4">
-  <div class="col-md-3">
-    <div class="kpi-card border-start border-4
-        {{ 'border-danger' if chevauchements|length > 0 else 'border-success' }}">
+  <div class="col-6 col-md-3">
+    <div class="kpi-card border-start border-4 {{ 'border-danger' if chevauchements|length > 0 else 'border-success' }}">
       <div class="kpi-val {{ 'text-danger' if chevauchements|length > 0 else 'text-success' }}">
         {{ chevauchements|length }}
       </div>
-      <div class="kpi-label">Chevauchements détectés</div>
+      <div class="kpi-label">Chevauchements</div>
     </div>
   </div>
-  <div class="col-md-3">
+  <div class="col-6 col-md-3">
     <div class="kpi-card border-start border-4 border-danger">
       <div class="kpi-val text-danger">
         {{ chevauchements|selectattr('gravite','eq','Critique')|list|length }}
       </div>
-      <div class="kpi-label">Critiques (> 50 %)</div>
+      <div class="kpi-label">Critiques (&gt; 50 %)</div>
     </div>
   </div>
-  <div class="col-md-3">
+  <div class="col-6 col-md-3">
     <div class="kpi-card border-start border-4 border-warning">
       <div class="kpi-val text-warning">
         {{ chevauchements|selectattr('gravite','eq','Modéré')|list|length }}
       </div>
-      <div class="kpi-label">Modérés (10 – 50 %)</div>
+      <div class="kpi-label">Modérés (10–50 %)</div>
     </div>
   </div>
-  <div class="col-md-3">
+  <div class="col-6 col-md-3">
     <div class="kpi-card border-start border-4 border-secondary">
       <div class="kpi-val text-secondary">
         {{ chevauchements|selectattr('gravite','eq','Faible')|list|length }}
@@ -45,113 +106,378 @@
 </div>
 
 <div class="row g-4">
-  <!-- Carte Leaflet -->
-  <div class="col-md-7">
+
+  <!-- ═══ COLONNE CARTE ═══ -->
+  <div class="col-lg-8">
     <div class="section-card">
-      <h5><i class="bi bi-map me-2"></i>Carte des parcelles et chevauchements</h5>
-      <div id="map"></div>
-      <div class="mt-2 d-flex gap-3 small text-muted">
-        <span><span class="badge" style="background:#27ae60">■</span> Parcelle normale</span>
-        <span><span class="badge bg-danger">■</span> Critique</span>
-        <span><span class="badge bg-warning text-dark">■</span> Modéré</span>
+      <h5 class="mb-3"><i class="bi bi-map me-2"></i>Carte des parcelles et chevauchements</h5>
+
+      <!-- Barre de filtres -->
+      <div class="map-filter-bar">
+        <label for="filterCommune"><i class="bi bi-geo-alt me-1"></i>Commune :</label>
+        <select id="filterCommune" onchange="filtrerParCommune(this.value)">
+          <option value="">— Toutes les communes —</option>
+        </select>
+
+        <label for="filterGravite"><i class="bi bi-exclamation-triangle me-1"></i>Gravité :</label>
+        <select id="filterGravite" onchange="filtrerParGravite(this.value)">
+          <option value="">— Toutes —</option>
+          <option value="Critique">🔴 Critique</option>
+          <option value="Modéré">🟡 Modéré</option>
+          <option value="Faible">⚪ Faible</option>
+        </select>
+
+        <button class="btn btn-sm btn-outline-secondary" onclick="resetFiltres()">
+          <i class="bi bi-arrow-counterclockwise me-1"></i>Réinitialiser
+        </button>
+
+        <button class="btn btn-sm btn-outline-primary" onclick="zoomBurundi()">
+          <i class="bi bi-globe me-1"></i>Vue Burundi
+        </button>
+      </div>
+
+      <!-- Carte Leaflet (position relative pour le switcher) -->
+      <div style="position:relative">
+        <div id="map"></div>
+
+        <!-- Switcher de couche personnalisé -->
+        <div class="layer-switcher" id="layerSwitcher">
+          <div class="ls-title">🗺 Fond de carte</div>
+          <button class="layer-btn active" id="btn-osm" onclick="switchLayer('osm')">
+            <div class="thumb" style="background:linear-gradient(135deg,#b8e0a8,#a8c4e8)"></div>
+            OpenStreetMap
+          </button>
+          <button class="layer-btn" id="btn-satellite" onclick="switchLayer('satellite')">
+            <div class="thumb" style="background:linear-gradient(135deg,#2d5a1b,#1a3a5c)"></div>
+            Satellite
+          </button>
+          <button class="layer-btn" id="btn-hybrid" onclick="switchLayer('hybrid')">
+            <div class="thumb" style="background:linear-gradient(135deg,#3d7a2b,#2a4a6c)"></div>
+            Hybride
+          </button>
+        </div>
+      </div>
+
+      <!-- Légende -->
+      <div class="map-legend">
+        <div class="leg-item">
+          <div class="leg-swatch" style="background:#22c55e;border:1px solid #15803d"></div>
+          Parcelle normale
+        </div>
+        <div class="leg-item">
+          <div class="leg-swatch" style="background:#ef4444;opacity:.7"></div>
+          Chevauchement critique
+        </div>
+        <div class="leg-item">
+          <div class="leg-swatch" style="background:#f59e0b;opacity:.7"></div>
+          Chevauchement modéré
+        </div>
+        <div class="leg-item">
+          <div class="leg-swatch" style="background:#94a3b8;opacity:.7"></div>
+          Chevauchement faible
+        </div>
+        <div class="leg-item ms-auto text-muted" style="font-size:.74rem">
+          <i class="bi bi-info-circle me-1"></i>Cliquez une zone pour les détails
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Tableau -->
-  <div class="col-md-5">
+  <!-- ═══ COLONNE LISTE ═══ -->
+  <div class="col-lg-4">
     <div class="section-card">
-      <h5><i class="bi bi-table me-2"></i>Liste des conflits</h5>
+      <h5 class="mb-2"><i class="bi bi-table me-2"></i>Liste des conflits</h5>
+
+      <!-- Compteur dynamique -->
+      <div class="text-muted small mb-2" id="conflitCount">
+        {% if chevauchements %}{{ chevauchements|length }} conflit(s) affiché(s){% endif %}
+      </div>
+
       {% if chevauchements %}
-      <div style="max-height:480px;overflow-y:auto">
+      <div id="listeConflits" style="max-height:460px;overflow-y:auto">
         {% for c in chevauchements %}
-        <div class="card mb-2 border-0 shadow-sm
-            {% if c.gravite == 'Critique' %}border-start border-danger border-3
-            {% elif c.gravite == 'Modéré' %}border-start border-warning border-3
-            {% else %}border-start border-secondary border-3{% endif %}">
-          <div class="card-body py-2 px-3">
-            <div class="d-flex justify-content-between align-items-center">
-              <span class="badge
-                {% if c.gravite == 'Critique' %}badge-critique
-                {% elif c.gravite == 'Modéré' %}badge-modere
-                {% else %}badge-faible{% endif %}">
-                {{ c.gravite }}
-              </span>
-              <small class="text-muted">{{ c.nom_commune }}</small>
-            </div>
-            <div class="mt-1">
-              <code class="small text-primary">{{ c.num_p1 }}</code>
-              <i class="bi bi-intersect mx-1 text-danger"></i>
-              <code class="small text-primary">{{ c.num_p2 }}</code>
-            </div>
-            <div class="text-muted small mt-1">
-              Intersection : <strong>{{ "%.2f"|format(c.superficie_intersection) }} m²</strong>
-              · P1 : {{ "%.1f"|format(c.pourcentage_p1) }}%
-              · P2 : {{ "%.1f"|format(c.pourcentage_p2) }}%
-            </div>
+        <div class="conf-card {{ 'critique' if c.gravite == 'Critique' else ('modere' if c.gravite == 'Modéré' else 'faible') }}"
+             data-commune="{{ c.nom_commune }}"
+             data-gravite="{{ c.gravite }}"
+             onclick="zoomSurConflit('{{ c.num_p1 }}', '{{ c.num_p2 }}')">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="badge badge-{{ 'critique' if c.gravite == 'Critique' else ('modere' if c.gravite == 'Modéré' else 'faible') }}">
+              {{ c.gravite }}
+            </span>
+            <small class="text-muted">
+              <i class="bi bi-geo-alt me-1"></i>{{ c.nom_commune }}
+            </small>
+          </div>
+          <div>
+            <code class="small text-primary">{{ c.num_p1 }}</code>
+            <i class="bi bi-intersect mx-1 text-danger"></i>
+            <code class="small text-primary">{{ c.num_p2 }}</code>
+          </div>
+          <div class="text-muted small mt-1">
+            Intersection : <strong>{{ "%.2f"|format(c.superficie_intersection) }} m²</strong>
+            · P1: {{ "%.1f"|format(c.pourcentage_p1) }}%
+            · P2: {{ "%.1f"|format(c.pourcentage_p2) }}%
           </div>
         </div>
         {% endfor %}
       </div>
       {% else %}
-      <div class="text-success text-center py-4">
+      <div class="text-success text-center py-5">
         <i class="bi bi-check-circle fs-2 d-block mb-2"></i>
         Aucun chevauchement détecté.
       </div>
       {% endif %}
     </div>
   </div>
+
 </div>
 
 <!-- Note technique -->
 <div class="alert alert-info mt-4 small">
   <i class="bi bi-info-circle me-2"></i>
   <strong>Méthode :</strong> Les géométries WKT sont extraites du graphe RDF via SPARQL,
-  puis intersectées avec <strong>Shapely</strong>. Les chevauchements confirmés sont
-  réinjectés dans le graphe comme triplets <code>geo:sfOverlaps</code> (GeoSPARQL).
+  puis intersectées avec <strong>Shapely</strong>. Les chevauchements confirmés sont réinjectés
+  dans le graphe comme triplets <code>geo:sfOverlaps</code> (GeoSPARQL).
+  <br>
+  <i class="bi bi-satellite me-1"></i>
+  <strong>Couche satellite :</strong> Esri World Imagery (utilisation libre à des fins d'analyse).
+  <strong>Couche hybride :</strong> satellite + étiquettes de rues OSM.
 </div>
 {% endblock %}
 
 {% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const carteData    = {{ carte_data|safe }};
-const parcellesData = {{ parcelles_data|safe }};
+// ── Données ────────────────────────────────────────────────────────────────
+const carteData     = {{ carte_data     | safe }};
+const parcellesData = {{ parcelles_data | safe }};
 
-// Initialisation de la carte Leaflet centrée sur le Burundi
-const map = L.map('map').setView([-3.4, 29.9], 8);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '© OpenStreetMap'
-}).addTo(map);
+// ── Couches de fond ────────────────────────────────────────────────────────
+const tileOSM = L.tileLayer(
+  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  { attribution: '© OpenStreetMap contributors', maxZoom: 19 }
+);
 
-// Toutes les parcelles en vert léger
-parcellesData.forEach(p => {
-  if (!p.wkt) return;
-  try {
-    const coords = p.wkt.match(/[-\d.]+\s+[-\d.]+/g)
-      .map(s => { const [x, y] = s.split(' '); return [+y, +x]; });
-    L.polygon(coords, {
-      color: '#27ae60', weight: 1.5,
-      fillColor: '#2ecc71', fillOpacity: 0.2
-    }).bindTooltip(`${p.num} (${p.commune})`).addTo(map);
-  } catch(e) {}
+const tileSatellite = L.tileLayer(
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  {
+    attribution: 'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics',
+    maxZoom: 19
+  }
+);
+
+const tileLabels = L.tileLayer(
+  'https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',
+  { attribution: '© CARTO', pane: 'shadowPane', maxZoom: 19 }
+);
+
+// ── Initialisation de la carte ─────────────────────────────────────────────
+const map = L.map('map', {
+  center: [-3.4, 29.9],
+  zoom: 8,
+  layers: [tileOSM],
+  zoomControl: true,
 });
 
-// Chevauchements surlignés
-const couleurs = { Critique: '#e74c3c', 'Modéré': '#f39c12', Faible: '#f1c40f' };
+let currentBaseLayer = tileOSM;
+let labelsLayer = null;
+
+// ── Groupes de layers (pour filtrage) ─────────────────────────────────────
+const layerParcelles   = L.layerGroup().addTo(map);
+const layerChevauche   = L.layerGroup().addTo(map);
+
+// ── Stockage des polygones pour filtrage ──────────────────────────────────
+const polygonesParcelles = [];   // { poly, commune, num }
+const polygonesChevauch  = [];   // { poly, commune, gravite, p1, p2 }
+const communesBounds     = {};   // { nom_commune: L.LatLngBounds }
+
+// ── Couleurs par gravité ──────────────────────────────────────────────────
+const COULEURS = {
+  'Critique': { stroke: '#dc2626', fill: '#ef4444' },
+  'Modéré'  : { stroke: '#d97706', fill: '#f59e0b' },
+  'Faible'  : { stroke: '#64748b', fill: '#94a3b8' },
+};
+
+// ── Utilitaire : parse WKT POLYGON → [[lat, lon], ...] ─────────────────────
+function parseWkt(wkt) {
+  if (!wkt) return null;
+  const m = wkt.match(/POLYGON\s*\(\(([^)]+)\)/i);
+  if (!m) return null;
+  return m[1].trim().split(',').map(s => {
+    const p = s.trim().split(/\s+/);
+    return [parseFloat(p[1]), parseFloat(p[0])];  // [lat, lon]
+  });
+}
+
+// ── Dessiner toutes les parcelles ──────────────────────────────────────────
+parcellesData.forEach(p => {
+  const coords = parseWkt(p.wkt);
+  if (!coords || coords.length < 3) return;
+  const poly = L.polygon(coords, {
+    color: '#15803d', weight: 1.5,
+    fillColor: '#22c55e', fillOpacity: 0.18
+  }).bindTooltip(`${p.num} — ${p.commune}`, { sticky: true });
+  poly.addTo(layerParcelles);
+  polygonesParcelles.push({ poly, commune: p.commune, num: p.num });
+
+  // Accumuler les bounds par commune
+  const b = poly.getBounds();
+  if (!communesBounds[p.commune]) {
+    communesBounds[p.commune] = L.latLngBounds(b.getSouthWest(), b.getNorthEast());
+  } else {
+    communesBounds[p.commune].extend(b);
+  }
+});
+
+// ── Dessiner les chevauchements ────────────────────────────────────────────
 carteData.forEach(c => {
-  if (!c.wkt) return;
-  try {
-    const coords = c.wkt.match(/[-\d.]+\s+[-\d.]+/g)
-      .map(s => { const [x, y] = s.split(' '); return [+y, +x]; });
-    const coul = couleurs[c.gravite] || '#e74c3c';
-    L.polygon(coords, {
-      color: coul, weight: 3,
-      fillColor: coul, fillOpacity: 0.5
-    }).bindPopup(
-      `<b>${c.gravite}</b><br>${c.num_p1} ↔ ${c.num_p2}<br>` +
-      `${c.surface.toFixed(2)} m² | P1: ${c.pct_p1.toFixed(1)}% P2: ${c.pct_p2.toFixed(1)}%`
-    ).addTo(map);
-  } catch(e) {}
+  const coords = parseWkt(c.wkt);
+  if (!coords || coords.length < 3) return;
+  const col = COULEURS[c.gravite] || COULEURS['Faible'];
+  const poly = L.polygon(coords, {
+    color: col.stroke, weight: 3,
+    fillColor: col.fill, fillOpacity: 0.55,
+    dashArray: c.gravite === 'Critique' ? null : '5, 4',
+  }).bindPopup(
+    `<div style="font-size:.82rem">
+      <strong style="color:${col.stroke}">${c.gravite}</strong>
+      <div class="mt-1"><code>${c.num_p1}</code> ↔ <code>${c.num_p2}</code></div>
+      <div class="text-muted mt-1">
+        Commune : ${c.commune}<br>
+        Surface intersection : <strong>${c.surface.toFixed(2)} m²</strong><br>
+        % P1 : ${c.pct_p1.toFixed(1)} % — % P2 : ${c.pct_p2.toFixed(1)} %
+      </div>
+     </div>`,
+    { maxWidth: 240 }
+  );
+  poly.addTo(layerChevauche);
+  polygonesChevauch.push({ poly, commune: c.commune, gravite: c.gravite, p1: c.num_p1, p2: c.num_p2 });
+});
+
+// ── Peupler le select des communes ────────────────────────────────────────
+(function() {
+  const communes = [...new Set([
+    ...polygonesParcelles.map(p => p.commune),
+    ...polygonesChevauch.map(p => p.commune),
+  ])].sort();
+  const sel = document.getElementById('filterCommune');
+  communes.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c; opt.textContent = c;
+    sel.appendChild(opt);
+  });
+})();
+
+// ── Filtrer par commune ────────────────────────────────────────────────────
+let currentCommune = '';
+let currentGravite = '';
+
+function filtrerParCommune(commune) {
+  currentCommune = commune;
+  appliquerFiltres();
+
+  if (commune && communesBounds[commune]) {
+    map.flyToBounds(communesBounds[commune], { padding: [40, 40], maxZoom: 14, duration: 0.8 });
+  } else if (!commune) {
+    zoomBurundi();
+  }
+
+  // Filtrer aussi la liste
+  filtrerListeConflits();
+}
+
+function filtrerParGravite(gravite) {
+  currentGravite = gravite;
+  appliquerFiltres();
+  filtrerListeConflits();
+}
+
+function appliquerFiltres() {
+  // Parcelles
+  polygonesParcelles.forEach(({ poly, commune }) => {
+    const visible = !currentCommune || commune === currentCommune;
+    if (visible) {
+      if (!map.hasLayer(poly)) poly.addTo(layerParcelles);
+    } else {
+      if (map.hasLayer(poly)) layerParcelles.removeLayer(poly);
+    }
+  });
+
+  // Chevauchements
+  polygonesChevauch.forEach(({ poly, commune, gravite }) => {
+    const okCommune = !currentCommune || commune === currentCommune;
+    const okGravite = !currentGravite || gravite === currentGravite;
+    if (okCommune && okGravite) {
+      if (!map.hasLayer(poly)) poly.addTo(layerChevauche);
+    } else {
+      if (map.hasLayer(poly)) layerChevauche.removeLayer(poly);
+    }
+  });
+}
+
+function filtrerListeConflits() {
+  let count = 0;
+  document.querySelectorAll('#listeConflits .conf-card').forEach(el => {
+    const okCommune = !currentCommune || el.dataset.commune === currentCommune;
+    const okGravite = !currentGravite || el.dataset.gravite === currentGravite;
+    el.style.display = (okCommune && okGravite) ? '' : 'none';
+    if (okCommune && okGravite) count++;
+  });
+  document.getElementById('conflitCount').textContent = count + ' conflit(s) affiché(s)';
+}
+
+function resetFiltres() {
+  currentCommune = '';
+  currentGravite = '';
+  document.getElementById('filterCommune').value = '';
+  document.getElementById('filterGravite').value = '';
+  appliquerFiltres();
+  filtrerListeConflits();
+  zoomBurundi();
+}
+
+function zoomBurundi() {
+  map.flyTo([-3.4, 29.9], 8, { duration: 0.7 });
+}
+
+// ── Zoom sur un conflit spécifique depuis la liste ─────────────────────────
+function zoomSurConflit(p1, p2) {
+  const item = polygonesChevauch.find(c => c.p1 === p1 && c.p2 === p2);
+  if (item) {
+    map.flyToBounds(item.poly.getBounds(), { padding: [60, 60], maxZoom: 16, duration: 0.7 });
+    item.poly.openPopup();
+  }
+}
+
+// ── Switcher de couche ─────────────────────────────────────────────────────
+function switchLayer(type) {
+  // Retirer toutes les couches de fond
+  [tileOSM, tileSatellite, tileLabels].forEach(l => { if (map.hasLayer(l)) map.removeLayer(l); });
+
+  // Mettre à jour les boutons
+  ['osm', 'satellite', 'hybrid'].forEach(id => {
+    document.getElementById('btn-' + id).classList.remove('active');
+  });
+  document.getElementById('btn-' + type).classList.add('active');
+
+  if (type === 'osm') {
+    tileOSM.addTo(map);
+  } else if (type === 'satellite') {
+    tileSatellite.addTo(map);
+  } else if (type === 'hybrid') {
+    tileSatellite.addTo(map);
+    // Étiquettes par-dessus le satellite
+    tileLabels.addTo(map);
+    // S'assurer que les polygones restent visibles au-dessus
+    layerParcelles.bringToFront();
+    layerChevauche.bringToFront();
+  }
+}
+
+// ── Maintenir les polygones au-dessus lors du changement de tuiles ─────────
+map.on('baselayerchange', () => {
+  layerParcelles.bringToFront();
+  layerChevauche.bringToFront();
 });
 </script>
 {% endblock %}
