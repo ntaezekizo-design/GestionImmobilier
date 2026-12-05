@@ -3,6 +3,7 @@ Toutes les routes Flask de l'application cadastrale.
 """
 
 import json
+from datetime import date
 from pathlib import Path
 from flask import render_template, request, jsonify, redirect, url_for, flash
 from flask_login import login_required
@@ -311,6 +312,150 @@ def register_routes(app, cache):
             "violations"    : r["violations"][:20],
         })
 
+    @app.route("/api/valider-saisie", methods=["POST"])
+    @admin_required
+    def api_valider_saisie():
+        """Valide les données de saisie AVANT persistance dans le graphe.
+        
+        POST JSON:
+        {
+            "type": "parcelle|titre|proprietaire|mutation|acte",
+            "data": { ... champs spécifiques ... }
+        }
+        
+        Retourne:
+        {
+            "valide": true/false,
+            "erreurs": [],
+            "avertissements": [],
+            "champs_requis_manquants": []
+        }
+        """
+        from gestion_immobiliere.validation.shacl_shapes import SHAPES_PARCELLE, SHAPES_TITRE
+        
+        try:
+            payload = request.get_json()
+            if not payload:
+                return jsonify({"valide": False, "erreurs": ["Payload JSON vide"]}), 400
+            
+            type_saisie = payload.get("type", "").lower()
+            data = payload.get("data", {})
+            
+            erreurs = []
+            avertissements = []
+            champs_requis = {}
+            
+            # ── Validation par type ─────────────────────────────────────────
+            if type_saisie == "parcelle":
+                champs_requis = {
+                    "numero": "Numéro de parcelle",
+                    "usage": "Usage",
+                    "superficie": "Superficie (m²)",
+                    "commune": "Commune",
+                }
+                
+                # Vérifications
+                for champ, label in champs_requis.items():
+                    if not data.get(champ):
+                        erreurs.append(f"{label} est obligatoire")
+                
+                # Superficie > 0
+                try:
+                    sup = float(data.get("superficie", 0))
+                    if sup <= 0:
+                        erreurs.append("La superficie doit être positive")
+                except ValueError:
+                    erreurs.append("La superficie doit être un nombre")
+                
+                # Vérifier unicité du numéro
+                gc = get_graphe()
+                from gestion_immobiliere.sparql.queries import PREFIXES
+                moteur = MoteurSPARQL(gc)
+                existing = moteur.executer_brut(PREFIXES + f"""
+                    SELECT ?p WHERE {{
+                        ?p cadastre:numeroParcelle "{data.get('numero')}" .
+                    }}
+                """)
+                if existing:
+                    erreurs.append(f"Une parcelle avec le numéro '{data.get('numero')}' existe déjà")
+            
+            elif type_saisie == "titre":
+                champs_requis = {
+                    "numero": "Numéro de titre",
+                    "date_enregistrement": "Date d'enregistrement",
+                    "valeur_estimee": "Valeur estimée",
+                    "parcelle": "Parcelle",
+                    "proprietaire": "Propriétaire",
+                }
+                
+                for champ, label in champs_requis.items():
+                    if not data.get(champ):
+                        erreurs.append(f"{label} est obligatoire")
+                
+                try:
+                    val = float(data.get("valeur_estimee", 0))
+                    if val < 0:
+                        erreurs.append("La valeur estimée doit être positive")
+                except ValueError:
+                    erreurs.append("La valeur estimée doit être un nombre")
+            
+            elif type_saisie == "mutation":
+                champs_requis = {
+                    "type_mutation": "Type de mutation",
+                    "date_mutation": "Date de mutation",
+                    "titre": "Titre foncier",
+                    "vendeur": "Vendeur",
+                    "acheteur": "Acheteur",
+                }
+                
+                for champ, label in champs_requis.items():
+                    if not data.get(champ):
+                        erreurs.append(f"{label} est obligatoire")
+                
+                # Vendeur ≠ Acheteur
+                if data.get("vendeur") and data.get("acheteur"):
+                    if data.get("vendeur") == data.get("acheteur"):
+                        erreurs.append("Le vendeur et l'acheteur doivent être différents")
+                
+                # Prix bas = avertissement
+                try:
+                    prix = float(data.get("prix_mutation", 0))
+                    if prix > 0 and prix < 1_000_000:  # < 1M Fbu
+                        avertissements.append("⚠ Prix très bas (< 1M Fbu) — vérifier la fraude")
+                except ValueError:
+                    pass
+            
+            elif type_saisie == "acte":
+                champs_requis = {
+                    "numero": "Numéro d'acte",
+                    "date_acte": "Date de l'acte",
+                    "notaire": "Notaire",
+                }
+                
+                for champ, label in champs_requis.items():
+                    if not data.get(champ):
+                        erreurs.append(f"{label} est obligatoire")
+            
+            else:
+                return jsonify({"valide": False, "erreurs": [f"Type de saisie inconnu: {type_saisie}"]}), 400
+            
+            # ── Résultat final ───────────────────────────────────────────────
+            valide = len(erreurs) == 0
+            
+            return jsonify({
+                "valide": valide,
+                "erreurs": erreurs,
+                "avertissements": avertissements,
+                "champs_requis": list(champs_requis.keys()),
+                "type": type_saisie,
+            })
+        
+        except Exception as e:
+            return jsonify({
+                "valide": False,
+                "erreurs": [f"Erreur serveur: {str(e)}"]
+            }), 500
+
     # ════════════════════════════════════════════════════════════════════════
     # CHEVAUCHEMENTS
     # ════════════════════════════════════════════════════════════════════════
@@ -449,6 +594,7 @@ def register_routes(app, cache):
         return jsonify(gc.stats())
 
     @app.route("/api/parcelles")
+    @login_required
     def api_parcelles():
         gc     = get_graphe()
         moteur = MoteurSPARQL(gc)
@@ -467,6 +613,7 @@ def register_routes(app, cache):
         return jsonify(rows)
 
     @app.route("/api/mutations_suspectes")
+    @login_required
     def api_mutations_suspectes():
         gc     = get_graphe()
         moteur = MoteurSPARQL(gc)

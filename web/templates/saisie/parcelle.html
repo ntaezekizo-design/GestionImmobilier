@@ -413,5 +413,28 @@ document.getElementById('formParcelle').addEventListener('submit', function(e) {
 
   if (!valid) e.preventDefault();
 });
+
+// ── Validation SHACL en temps réel ────────────────────────────────────────────
+{% if config.TESTING == False %}
+<script src="{{ url_for('static', filename='js/form-validation.js') }}"></script>
+<script>
+  const validator = new FormValidator(document.getElementById("formParcelle"));
+  
+  // Bouton "Valider avant sauvegarde"
+  const btnValider = document.createElement("button");
+  btnValider.type = "button";
+  btnValider.className = "btn btn-outline-info btn-sm me-2";
+  btnValider.innerHTML = '<i class="bi bi-check-circle me-1"></i>Valider';
+  btnValider.addEventListener("click", () => validator.valider());
+  
+  const submitBtn = document.querySelector("#formParcelle button[type='submit']");
+  if (submitBtn) {
+    submitBtn.parentNode.insertBefore(btnValider, submitBtn);
+  }
+  
+  // Validation au blur sur champs clés
+  validator.attacherValidationBlur(["numero", "usage", "superficie", "commune"]);
+</script>
+{% endif %}
 </script>
 {% endblock %}
