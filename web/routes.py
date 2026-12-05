@@ -712,6 +712,82 @@ def register_routes(app, cache):
         gc = get_graphe()
         return jsonify(gc.stats())
 
+    # ════════════════════════════════════════════════════════════════════════
+    # ADMIN — Exports et téléchargements
+    # ════════════════════════════════════════════════════════════════════════
+    
+    @app.route("/admin/exports")
+    @admin_required
+    def admin_exports():
+        """Page d'accès aux exports audit et données."""
+        gc = get_graphe()
+        stats = gc.stats()
+        
+        exports_disponibles = [
+            {
+                "titre": "Export Audit CSV",
+                "description": "Données complètes (parcelles, titres, mutations, actes) + traçabilité PROV-O",
+                "format": "CSV",
+                "url": "/api/export/audit/csv",
+                "icon": "file-earmark-spreadsheet",
+                "color": "success",
+                "size_estimee": f"~{max(1, stats.get('parcelles', 0) * 0.5)} KB",
+            },
+            {
+                "titre": "Export Excel Parcelles",
+                "description": "Toutes les parcelles avec détails usage, superficie, commune",
+                "format": "XLSX",
+                "url": "/api/export/excel/parcelles",
+                "icon": "file-earmark-excel",
+                "color": "info",
+                "size_estimee": f"~{max(1, stats.get('parcelles', 0) * 0.3)} KB",
+            },
+            {
+                "titre": "Export Excel Titres",
+                "description": "Tous les titres fonciers avec propriétaires et dates d'enregistrement",
+                "format": "XLSX",
+                "url": "/api/export/excel/titres",
+                "icon": "file-earmark-excel",
+                "color": "info",
+                "size_estimee": f"~{max(1, stats.get('titres', 0) * 0.3)} KB",
+            },
+            {
+                "titre": "Export GeoJSON Parcelles",
+                "description": "Données géoréférencées pour SIG (QGIS, ArcGIS, etc.)",
+                "format": "GEOJSON",
+                "url": "/api/export/gis/geojson/parcelles",
+                "icon": "map",
+                "color": "warning",
+                "size_estimee": f"~{max(1, stats.get('parcelles', 0) * 1.5)} KB",
+            },
+            {
+                "titre": "Export Shapefile Parcelles",
+                "description": "Format GIS standard (compatible QGIS, ArcGIS)",
+                "format": "ZIP",
+                "url": "/api/export/gis/shapefile/parcelles",
+                "icon": "archive",
+                "color": "secondary",
+                "size_estimee": f"~{max(1, stats.get('parcelles', 0) * 2)} KB",
+            },
+            {
+                "titre": "Export KML Parcelles",
+                "description": "Format Google Earth (visualisation 3D)",
+                "format": "KML",
+                "url": "/api/export/gis/kml/parcelles",
+                "icon": "globe",
+                "color": "danger",
+                "size_estimee": f"~{max(1, stats.get('parcelles', 0) * 1.2)} KB",
+            },
+        ]
+        
+        return render_template(
+            "admin/exports.html",
+            exports=exports_disponibles,
+            stats=stats,
+        )
+
+    @app.route("/api/stats")
+
     @app.route("/api/parcelles")
     @login_required
     def api_parcelles():

@@ -441,6 +441,164 @@ def export_gis_kml_parcelles():
 
 
 # ════════════════════════════════════════════════════════════════════════════
+# AUDIT EXPORT (CSV avec traçabilité PROV-O)
+# ════════════════════════════════════════════════════════════════════════════
+
+@export_bp.route('/audit/csv', methods=['GET'])
+@admin_required
+def export_audit_csv():
+    """Export complet pour audit: parcelles + titres + mutations + traçabilité PROV-O"""
+    try:
+        import csv
+        from flask_login import current_user
+        
+        gc = get_graphe()
+        moteur = MoteurSPARQL(gc)
+        
+        # CSV en mémoire
+        output = io.StringIO()
+        writer = csv.writer(output, delimiter=';', quoting=csv.QUOTE_ALL)
+        
+        # En-têtes
+        headers = [
+            "audit_date", "audit_user", "audit_ip",
+            "type_entite", "entite_id", "entite_numero",
+            "proprietaire_nom", "commune",
+            "superficie_m2", "valeur_estimee_fbu",
+            "prov_agent", "prov_activity", "prov_start_time",
+            "chemin_complet_rdf"
+        ]
+        writer.writerow(headers)
+        
+        audit_date = datetime.now().isoformat()
+        audit_user = current_user.username if current_user else "system"
+        audit_ip = request.remote_addr
+        
+        # ── Parcelles ───────────────────────────────────────────────────────
+        query_parcelles = PREFIXES + """
+            SELECT ?p ?numero ?superficie ?commune ?nomCommune ?titre ?numTitre ?valeur
+                   ?proprietaire ?nomProprio ?prov_agent ?prov_time
+            WHERE {
+                ?p rdf:type              cadastre:Parcelle ;
+                   cadastre:numeroParcelle ?numero ;
+                   cadastre:superficie     ?superficie ;
+                   cadastre:estSitueDans   ?commune .
+                ?commune cadastre:nomCommune ?nomCommune .
+                OPTIONAL {
+                    ?p   cadastre:aPourTitre  ?titre .
+                    ?titre cadastre:numeroTitre ?numTitre ;
+                           cadastre:valeurEstimee ?valeur ;
+                           cadastre:aPourProprietaire ?proprietaire ;
+                           prov:wasGeneratedBy ?prov_activity ;
+                           prov:wasAttributedTo ?prov_agent .
+                    ?proprietaire cadastre:nomProprietaire ?nomProprio .
+                    ?prov_activity prov:startedAtTime ?prov_time .
+                }
+            }
+        """
+        
+        parcelles = moteur.executer_brut(query_parcelles)
+        for p in parcelles:
+            writer.writerow([
+                audit_date,
+                audit_user,
+                audit_ip,
+                "Parcelle",
+                p.get("p", "").rsplit("/", 1)[-1],
+                p.get("numero", ""),
+                p.get("nomProprio", "N/A"),
+                p.get("nomCommune", ""),
+                p.get("superficie", ""),
+                p.get("valeur", ""),
+                p.get("prov_agent", ""),
+                p.get("prov_activity", ""),
+                p.get("prov_time", ""),
+                str(p.get("p", "")),
+            ])
+        
+        # ── Mutations ────────────────────────────────────────────────────────
+        query_mutations = PREFIXES + """
+            SELECT ?m ?type ?date ?prix ?titre ?numTitre ?vendeur ?nomVendeur 
+                   ?acheteur ?nomAcheteur ?prov_time
+            WHERE {
+                ?m rdf:type              cadastre:MutationFonciere ;
+                   cadastre:typeMutation  ?type ;
+                   cadastre:dateMutation  ?date ;
+                   cadastre:aMutation     ?titre ;
+                   cadastre:vendeurMutation ?vendeur ;
+                   cadastre:acheteurMutation ?acheteur ;
+                   prov:startedAtTime ?prov_time .
+                OPTIONAL { ?m cadastre:prixMutation ?prix . }
+                OPTIONAL { ?titre cadastre:numeroTitre ?numTitre . }
+                OPTIONAL { ?vendeur cadastre:nomProprietaire ?nomVendeur . }
+                OPTIONAL { ?acheteur cadastre:nomProprietaire ?nomAcheteur . }
+            }
+        """
+        
+        mutations = moteur.executer_brut(query_mutations)
+        for m in mutations:
+            writer.writerow([
+                audit_date,
+                audit_user,
+                audit_ip,
+                "Mutation",
+                m.get("m", "").rsplit("/", 1)[-1],
+                f"{m.get('type', '')} - {m.get('date', '')}",
+                f"{m.get('nomVendeur', '')} → {m.get('nomAcheteur', '')}",
+                "",
+                "",
+                m.get("prix", ""),
+                "Mutation",
+                m.get("m", ""),
+                m.get("prov_time", ""),
+                str(m.get("m", "")),
+            ])
+        
+        # ── Actes notariés ──────────────────────────────────────────────────
+        query_actes = PREFIXES + """
+            SELECT ?a ?numero ?date ?notaire ?prov_time
+            WHERE {
+                ?a rdf:type             cadastre:ActeNotarie ;
+                   cadastre:numeroActe   ?numero ;
+                   cadastre:dateActe     ?date ;
+                   cadastre:notaire      ?notaire ;
+                   prov:generatedAtTime  ?prov_time .
+            }
+        """
+        
+        actes = moteur.executer_brut(query_actes)
+        for a in actes:
+            writer.writerow([
+                audit_date,
+                audit_user,
+                audit_ip,
+                "ActeNotarie",
+                a.get("a", "").rsplit("/", 1)[-1],
+                a.get("numero", ""),
+                a.get("notaire", ""),
+                "",
+                "",
+                "",
+                "ActeNotarie",
+                a.get("a", ""),
+                a.get("prov_time", ""),
+                str(a.get("a", "")),
+            ])
+        
+        # Retourner le CSV
+        output.seek(0)
+        return send_file(
+            io.BytesIO(output.getvalue().encode('utf-8-sig')),  # UTF-8 BOM pour Excel
+            mimetype='text/csv',
+            as_attachment=True,
+            download_name=f"audit_cadastre_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
+        )
+    
+    except Exception as e:
+        return jsonify({"error": str(e), "type": type(e).__name__}), 500
+
+
+# ════════════════════════════════════════════════════════════════════════════
 # EXPORT FORMATS LISTING
 # ════════════════════════════════════════════════════════════════════════════
 

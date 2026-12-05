@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Téléchargements et Exports{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-download me-2"></i>Centre de téléchargements</h1>
+  <p>Exports audit et données cadastrales pour archivage, conformité et analyse externe</p>
+</div>
+
+<!-- Statistiques des données disponibles -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card text-center bg-light border-0">
+      <div class="card-body">
+        <h5 class="card-title text-muted">Parcelles</h5>
+        <h3 class="card-text fw-bold text-primary">{{ stats.parcelles }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center bg-light border-0">
+      <div class="card-body">
+        <h5 class="card-title text-muted">Titres</h5>
+        <h3 class="card-text fw-bold text-success">{{ stats.titres }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center bg-light border-0">
+      <div class="card-body">
+        <h5 class="card-title text-muted">Mutations</h5>
+        <h3 class="card-text fw-bold text-warning">{{ stats.mutations }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center bg-light border-0">
+      <div class="card-body">
+        <h5 class="card-title text-muted">Triplets RDF</h5>
+        <h3 class="card-text fw-bold text-info">{{ stats.total_triplets }}</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Formats d'export -->
+<div class="row g-4">
+  {% for export in exports %}
+  <div class="col-md-6">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-header bg-{{ export.color }} bg-opacity-10 border-bottom-0">
+        <h5 class="card-title mb-0">
+          <i class="bi bi-{{ export.icon }} me-2 text-{{ export.color }}"></i>{{ export.titre }}
+        </h5>
+      </div>
+      <div class="card-body">
+        <p class="card-text small text-muted">{{ export.description }}</p>
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <span class="badge bg-{{ export.color }}">{{ export.format }}</span>
+            <small class="text-muted d-block mt-1">Taille estimée: {{ export.size_estimee }}</small>
+          </div>
+          <a href="{{ export.url }}" class="btn btn-{{ export.color }}" download>
+            <i class="bi bi-download me-1"></i>Télécharger
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Guide d'utilisation -->
+<div class="alert alert-info mt-4">
+  <h6 class="fw-semibold mb-2"><i class="bi bi-info-circle me-1"></i>Guide des formats</h6>
+  <ul class="small mb-0">
+    <li><strong>CSV Audit</strong> : Format universel pour analyse dans Excel/Google Sheets, inclut traçabilité PROV-O (agent, timestamps)</li>
+    <li><strong>XLSX (Excel)</strong> : Tableurs multifeuilles, prêts pour rapports et analyses</li>
+    <li><strong>GeoJSON</strong> : Format SIG standard, importable dans QGIS, ArcGIS, Leaflet</li>
+    <li><strong>Shapefile</strong> : Format classique SIG, compatible tous les logiciels bureautiques</li>
+    <li><strong>KML</strong> : Visualisation Google Earth, utile pour présentation 3D</li>
+  </ul>
+</div>
+
+<!-- Conformité et sécurité -->
+<div class="alert alert-warning small">
+  <i class="bi bi-shield-check me-1"></i>
+  <strong>Sécurité :</strong> Tous les exports incluent les données d'audit (date, utilisateur, IP).
+  Conformité LADM ISO 19152 et RGPD. Les données personnelles (CIN, coordonnées) ne sont présentes que pour les propriétaires.
+</div>
+{% endblock %}
