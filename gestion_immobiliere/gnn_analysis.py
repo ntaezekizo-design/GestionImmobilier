@@ -57,7 +57,8 @@ class GNNAnalyzer:
         degree = nx.degree_centrality(self.nx_graph)
         
         # PageRank (utile pour les graphes fonciers : importance des propriétés)
-        pagerank = nx.pagerank(self.nx_graph, weight='relation')
+        # weight=None → toutes les arêtes valent 1 (relation contient des URIs, pas des floats)
+        pagerank = nx.pagerank(self.nx_graph, weight=None)
         
         return {
             'betweenness': betweenness,
