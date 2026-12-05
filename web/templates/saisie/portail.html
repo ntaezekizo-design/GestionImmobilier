@@ -139,6 +139,26 @@
   </div>
 
   <div class="col-md-4">
+    <div class="card h-100 border-0 shadow-sm">
+      <div class="card-body text-center py-4">
+        <div class="rounded-circle bg-danger bg-opacity-10 d-inline-flex
+                    align-items-center justify-content-center mb-3"
+             style="width:64px;height:64px">
+          <i class="bi bi-shield-exclamation fs-2 text-danger"></i>
+        </div>
+        <h5 class="card-title">Mutations suspectes</h5>
+        <p class="card-text text-muted small">
+          Tableau de bord IA fraude : détection Isolation Forest + Z-Score + Règles métier.
+          Alertes configurables par seuil risque.
+        </p>
+        <a href="{{ url_for('mutations_suspectes') }}" class="btn btn-danger w-100">
+          <i class="bi bi-eye me-1"></i>Consulter les alertes
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
     <div class="card h-100 border-0 shadow-sm bg-light">
       <div class="card-body text-center py-4">
         <div class="rounded-circle bg-danger bg-opacity-10 d-inline-flex

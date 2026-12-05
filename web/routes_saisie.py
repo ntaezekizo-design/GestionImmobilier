@@ -484,3 +484,54 @@ def register_saisie_routes(app, cache):
             types_acte=types_acte,
             titres=titres_pour_acte,
         )
+
+    # ════════════════════════════════════════════════════════════════════════
+    # MUTATIONS SUSPECTES (Tableau de bord IA fraude)
+    # ════════════════════════════════════════════════════════════════════════
+    @app.route("/saisie/mutations-suspectes")
+    @admin_required
+    def mutations_suspectes():
+        """Tableau de bord mutations suspectes avec détection IA fraude."""
+        from gestion_immobiliere.ia.detecteur_fraude import DetecteurFraude
+        
+        gc = get_graphe()
+        detecteur = DetecteurFraude(gc)
+        
+        # Analyser les mutations
+        alertes = detecteur.analyser()
+        
+        # Paramètres de filtrage (query params)
+        seuil_risque = float(request.args.get("seuil", 0.5))  # Défaut: 0.5
+        
+        # Filtrer par seuil
+        alertes_filtrees = [a for a in alertes if a.score >= seuil_risque]
+        
+        # Transformer pour DataTables
+        rows = []
+        for a in alertes_filtrees:
+            rows.append({
+                "id": a.mutation_id,
+                "date": a.mutation.get("date_mutation", ""),
+                "type": a.mutation.get("type_mutation", ""),
+                "prix": a.mutation.get("prix_mutation", 0),
+                "vendeur": a.mutation.get("vendeur_nom", ""),
+                "acheteur": a.mutation.get("acheteur_nom", ""),
+                "score": round(a.score, 2),
+                "niveau": a.niveau,
+                "raisons": ", ".join(a.raisons) if a.raisons else "",
+            })
+        
+        # Stats
+        stats = {
+            "total_mutations": len(alertes),
+            "mutations_suspectes": len(alertes_filtrees),
+            "score_moyen": round(sum(a.score for a in alertes) / len(alertes) if alertes else 0, 2),
+            "max_score": round(max((a.score for a in alertes), default=0), 2),
+        }
+        
+        return render_template(
+            "saisie/mutations_suspectes.html",
+            mutations_suspectes=rows,
+            stats=stats,
+            seuil_risque=seuil_risque,
+        )

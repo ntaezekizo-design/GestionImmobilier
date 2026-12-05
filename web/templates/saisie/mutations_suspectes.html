@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}Mutations suspectes — Détection IA fraude{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('saisie') }}">Saisie</a></li>
+      <li class="breadcrumb-item active">Mutations suspectes</li>
+    </ol>
+  </nav>
+  <div class="btn-group" role="group">
+    <a href="{{ url_for('saisie') }}" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Retour
+    </a>
+    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalFiltres">
+      <i class="bi bi-funnel me-1"></i>Filtres avancés
+    </button>
+  </div>
+</div>
+
+<!-- Statistiques KPI -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card text-center bg-light border-0">
+      <div class="card-body">
+        <h6 class="card-title text-muted">Mutations analysées</h6>
+        <h3 class="card-text fw-bold text-primary">{{ stats.total_mutations }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center bg-light border-0">
+      <div class="card-body">
+        <h6 class="card-title text-muted">Mutations suspectes</h6>
+        <h3 class="card-text fw-bold text-warning">{{ stats.mutations_suspectes }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center bg-light border-0">
+      <div class="card-body">
+        <h6 class="card-title text-muted">Score moyen</h6>
+        <h3 class="card-text fw-bold" style="color: {% if stats.score_moyen > 0.7 %}#dc3545{% elif stats.score_moyen > 0.5 %}#ffc107{% else %}#28a745{% endif %}">
+          {{ stats.score_moyen }}
+        </h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-center bg-light border-0">
+      <div class="card-body">
+        <h6 class="card-title text-muted">Score max</h6>
+        <h3 class="card-text fw-bold" style="color: {% if stats.max_score > 0.7 %}#dc3545{% elif stats.max_score > 0.5 %}#ffc107{% else %}#28a745{% endif %}">
+          {{ stats.max_score }}
+        </h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tableau DataTables -->
+<div class="section-card">
+  <h5><i class="bi bi-shield-exclamation me-2 text-danger"></i>Mutations suspectes (Seuil risque: {{ seuil_risque }})</h5>
+  <p class="text-muted small mb-3">
+    Détection IA basée sur Isolation Forest + Z-Score + Règles métier (LADM ISO 19152).
+    Score > 0.7 = <span class="badge bg-danger">CRITIQUE</span> |
+    Score > 0.5 = <span class="badge bg-warning text-dark">MOYEN</span> |
+    Score ≤ 0.5 = <span class="badge bg-success">NORMAL</span>
+  </p>
+
+  <table id="tableMutationsSuspectes" class="table table-hover table-striped" style="width: 100%">
+    <thead class="table-dark">
+      <tr>
+        <th>ID Mutation</th>
+        <th>Date</th>
+        <th>Type</th>
+        <th>Prix (Fbu)</th>
+        <th>Vendeur</th>
+        <th>Acheteur</th>
+        <th>Score risque</th>
+        <th>Niveau</th>
+        <th>Raisons</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in mutations_suspectes %}
+      <tr>
+        <td><code>{{ m.id }}</code></td>
+        <td>{{ m.date }}</td>
+        <td><span class="badge bg-info">{{ m.type }}</span></td>
+        <td>{{ "{:,.0f}".format(m.prix) }}</td>
+        <td>{{ m.vendeur }}</td>
+        <td>{{ m.acheteur }}</td>
+        <td>
+          <span class="badge" style="background-color: {% if m.score > 0.7 %}#dc3545{% elif m.score > 0.5 %}#ffc107{% else %}#28a745{% endif %}">
+            {{ m.score }}
+          </span>
+        </td>
+        <td>
+          <span class="badge {% if m.niveau == 'CRITIQUE' %}bg-danger{% elif m.niveau == 'MOYEN' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+            {{ m.niveau }}
+          </span>
+        </td>
+        <td>
+          <small>{{ m.raisons[:50] }}{% if m.raisons|length > 50 %}...{% endif %}</small>
+        </td>
+        <td>
+          <div class="btn-group btn-group-sm">
+            <a href="#" class="btn btn-outline-info" title="Détails" data-bs-toggle="modal" data-bs-target="#modalDetails{{ m.id }}">
+              <i class="bi bi-eye"></i>
+            </a>
+            <a href="#" class="btn btn-outline-warning" title="Marquer comme validée">
+              <i class="bi bi-check-circle"></i>
+            </a>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Modal Filtres avancés -->
+<div class="modal fade" id="modalFiltres" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title"><i class="bi bi-funnel me-2"></i>Filtres avancés</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="formFiltres" class="d-flex flex-column gap-2">
+          <div>
+            <label class="form-label">Seuil risque minimum</label>
+            <input type="range" id="seuilRisque" class="form-range" min="0" max="1" step="0.1" 
+                   value="{{ seuil_risque }}" />
+            <small class="text-muted">Valeur actuelle: <span id="seuilValue">{{ seuil_risque }}</span></small>
+          </div>
+          <div>
+            <label class="form-label">Type de mutation</label>
+            <select class="form-select">
+              <option value="">— Tous —</option>
+              <option>Vente</option>
+              <option>Donation</option>
+              <option>Heritage</option>
+              <option>Echange</option>
+              <option>Partage</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Niveau de risque</label>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="cb_critique" checked />
+              <label class="form-check-label" for="cb_critique">
+                <span class="badge bg-danger">CRITIQUE</span>
+              </label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="cb_moyen" checked />
+              <label class="form-check-label" for="cb_moyen">
+                <span class="badge bg-warning text-dark">MOYEN</span>
+              </label>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-primary" onclick="appliquerFiltres()">Appliquer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts DataTables + personnalisés -->
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+  // Initialiser DataTables
+  $(document).ready(function() {
+    $('#tableMutationsSuspectes').DataTable({
+      "language": {
+        "url": "https://cdn.datatables.net/plug-ins/1.13.7/i18n/fr-FR.json"
+      },
+      "pageLength": 25,
+      "lengthMenu": [[10, 25, 50, 100], [10, 25, 50, 100]],
+      "columnDefs": [
+        { "orderable": false, "targets": 9 }  // Actions non triables
+      ]
+    });
+  });
+
+  // Mise à jour du label seuil risque
+  document.getElementById('seuilRisque').addEventListener('input', function(e) {
+    document.getElementById('seuilValue').textContent = e.target.value;
+  });
+
+  // Appliquer les filtres
+  function appliquerFiltres() {
+    const seuil = document.getElementById('seuilRisque').value;
+    window.location.href = `{{ url_for('mutations_suspectes') }}?seuil=${seuil}`;
+  }
+</script>
+
+<style>
+  .section-card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  #tableMutationsSuspectes {
+    font-size: 0.95rem;
+  }
+
+  .btn-group-sm .btn {
+    padding: 0.25rem 0.5rem;
+  }
+</style>
+{% endblock %}
