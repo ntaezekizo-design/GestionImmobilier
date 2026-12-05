@@ -19,9 +19,11 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT))
 
-from flask import Flask
+from flask import Flask, redirect, url_for, request as flask_request
 from flask_caching import Cache
+from flask_login import current_user
 from gestion_immobiliere.i18n import init_babel
+from gestion_immobiliere.auth import init_auth
 from web.routes import register_routes
 from web.routes_saisie import register_saisie_routes
 from web.routes_graphes import register_graphes_routes
@@ -30,6 +32,7 @@ from web.routes_graphes_nx import register_graphes_nx_routes
 from web.routes_gnn import register_gnn_routes
 from web.routes_i18n import register_i18n_routes
 from web.routes_export import register_export_routes
+from web.routes_auth import register_auth_routes
 
 # ── Application ──────────────────────────────────────────────────────────────
 app = Flask(
@@ -37,7 +40,7 @@ app = Flask(
     template_folder="web/templates",
     static_folder="web/static",
 )
-app.secret_key = "cadastre-ens-eze-2026"
+app.secret_key = "cadastre-ens-eze-2026-sig-bi"
 
 app.config["CACHE_TYPE"]             = "SimpleCache"
 app.config["CACHE_DEFAULT_TIMEOUT"]  = 300
@@ -48,6 +51,11 @@ cache = Cache(app)
 # Initialize Flask-Babel for multi-language support
 babel = init_babel(app)
 
+# Initialize Flask-Login
+init_auth(app)
+
+# ── Enregistrement des routes ─────────────────────────────────────────────────
+register_auth_routes(app)       # /auth/login, /auth/logout, etc.
 register_routes(app, cache)
 register_saisie_routes(app, cache)
 register_graphes_routes(app, cache)
@@ -56,6 +64,21 @@ register_graphes_nx_routes(app, cache)
 register_gnn_routes(app, cache)
 register_i18n_routes(app)
 register_export_routes(app)
+
+# ── Protection globale : toutes les routes sauf auth.* et static ──────────────
+ROUTES_PUBLIQUES = {"auth.login", "auth.logout", "static"}
+
+@app.before_request
+def verifier_authentification():
+    # Laisser passer les routes publiques
+    if flask_request.endpoint in ROUTES_PUBLIQUES:
+        return
+    # Laisser passer les fichiers statiques
+    if flask_request.endpoint and flask_request.endpoint.startswith("static"):
+        return
+    # Rediriger vers login si non connecté
+    if not current_user.is_authenticated:
+        return redirect(url_for("auth.login", next=flask_request.url))
 
 if __name__ == "__main__":
     print("\n╔══════════════════════════════════════════════════╗")

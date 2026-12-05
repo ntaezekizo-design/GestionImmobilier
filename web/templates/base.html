@@ -65,6 +65,58 @@
   
   <!-- Language Selector -->
   {% include "language_selector.html" %}
+
+  <!-- Menu Utilisateur -->
+  {% if current_user.is_authenticated %}
+  <div class="dropdown ms-1">
+    <button class="topbar-btn dropdown-toggle d-flex align-items-center gap-2"
+            type="button" data-bs-toggle="dropdown" aria-expanded="false"
+            style="border:1px solid rgba(255,255,255,.25); border-radius:.5rem; padding:.35rem .75rem;">
+      <div class="bg-white bg-opacity-25 rounded-circle d-flex align-items-center justify-content-center"
+           style="width:28px;height:28px;flex-shrink:0">
+        <i class="bi bi-{% if current_user.is_admin %}shield-fill-check{% else %}person-fill{% endif %}"
+           style="font-size:.85rem"></i>
+      </div>
+      <span class="d-none d-lg-inline" style="font-size:.82rem;max-width:100px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">
+        {{ current_user.nom_complet }}
+      </span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end shadow" style="min-width:200px">
+      <li>
+        <div class="px-3 py-2 border-bottom">
+          <div class="fw-semibold small">{{ current_user.nom_complet }}</div>
+          <div class="text-muted" style="font-size:.75rem">
+            <span class="badge {% if current_user.is_admin %}bg-danger{% else %}bg-primary{% endif %} me-1" style="font-size:.65rem">
+              {{ 'Admin' if current_user.is_admin else 'Utilisateur' }}
+            </span>
+            @{{ current_user.username }}
+          </div>
+        </div>
+      </li>
+      <li>
+        <a class="dropdown-item d-flex align-items-center gap-2 py-2"
+           href="{{ url_for('auth.profil') }}">
+          <i class="bi bi-person-circle text-muted"></i> Mon profil
+        </a>
+      </li>
+      {% if current_user.is_admin %}
+      <li>
+        <a class="dropdown-item d-flex align-items-center gap-2 py-2"
+           href="{{ url_for('auth.utilisateurs') }}">
+          <i class="bi bi-people-fill text-muted"></i> Gérer les utilisateurs
+        </a>
+      </li>
+      {% endif %}
+      <li><hr class="dropdown-divider my-1"></li>
+      <li>
+        <a class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger"
+           href="{{ url_for('auth.logout') }}">
+          <i class="bi bi-box-arrow-right"></i> Se déconnecter
+        </a>
+      </li>
+    </ul>
+  </div>
+  {% endif %}
 </header>
 
 <!-- ═══════════════════════════════════════════════════
@@ -262,6 +314,22 @@
 
   <!-- ── BAS DE SIDEBAR ───────────────────────────── -->
   <div class="sb-div"></div>
+
+  {% if current_user.is_authenticated and current_user.is_admin %}
+  <a href="{{ url_for('auth.utilisateurs') }}"
+     class="sb-item {% if 'auth' in (request.endpoint or '') %}active{% endif %}">
+    <i class="bi bi-people-fill"></i>
+    <span>Utilisateurs</span>
+    <span class="sb-badge" style="background:#dc3545">ADM</span>
+  </a>
+  {% endif %}
+
+  <a href="{{ url_for('auth.profil') }}"
+     class="sb-item {% if request.endpoint == 'auth.profil' %}active{% endif %}">
+    <i class="bi bi-person-circle"></i>
+    <span>{% if current_user.is_authenticated %}{{ current_user.username }}{% else %}Profil{% endif %}</span>
+  </a>
+
   <div class="sb-version">
     v1.1 · LADM ISO 19152<br>
     GeoSPARQL · PROV-O · SHACL<br>

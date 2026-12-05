@@ -1,0 +1,24 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "username": "admin",
+      "email": "admin@sig-cadastral.bi",
+      "password_hash": "scrypt:32768:8:1$0b2fTCZAtNdentvp$a783870aa41d604bec3d0a4282dc3bce0f9dcdf34bd21e6b65c2a1b1b6721e665063a5e129e9b39dd3dd3447a114afd44bfb99b1115aef486a817dc90c65db4a",
+      "role": "admin",
+      "nom_complet": "Administrateur SIG",
+      "actif": true,
+      "date_creation": "2026-12-05"
+    },
+    {
+      "id": "2",
+      "username": "utilisateur",
+      "email": "utilisateur@sig-cadastral.bi",
+      "password_hash": "scrypt:32768:8:1$IRBTqe5aXTO3MY2P$9a9eec38a5e10cbdfade1e92ad41fe81dc972930f7b3bed65e6c693116973e895f53075b6cb0d2ffe05ba69175d9d0f95863b5ff22c6f839b7de68d008405ecd",
+      "role": "user",
+      "nom_complet": "Utilisateur Standard",
+      "actif": true,
+      "date_creation": "2026-12-05"
+    }
+  ]
+}

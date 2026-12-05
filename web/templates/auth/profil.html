@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Mon Profil{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom py-3 d-flex align-items-center gap-2">
+          <i class="bi bi-person-circle fs-4 text-warning"></i>
+          <h5 class="mb-0 fw-semibold">Mon Profil</h5>
+        </div>
+        <div class="card-body p-4">
+
+          <div class="text-center mb-4">
+            <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center
+                        justify-content-center" style="width:80px;height:80px">
+              <i class="bi bi-person-fill fs-1 text-warning"></i>
+            </div>
+            <h4 class="mt-2 mb-0">{{ current_user.nom_complet }}</h4>
+            <span class="badge {% if current_user.is_admin %}bg-danger{% else %}bg-primary{% endif %} mt-1">
+              {% if current_user.is_admin %}
+                <i class="bi bi-shield-fill-check me-1"></i>Administrateur
+              {% else %}
+                <i class="bi bi-person-fill me-1"></i>Utilisateur
+              {% endif %}
+            </span>
+          </div>
+
+          <table class="table table-borderless">
+            <tbody>
+              <tr>
+                <td class="text-muted" style="width:40%">
+                  <i class="bi bi-at me-1"></i>Nom d'utilisateur
+                </td>
+                <td class="fw-semibold">{{ current_user.username }}</td>
+              </tr>
+              <tr>
+                <td class="text-muted"><i class="bi bi-envelope me-1"></i>Email</td>
+                <td>{{ current_user.email }}</td>
+              </tr>
+              <tr>
+                <td class="text-muted"><i class="bi bi-person-badge me-1"></i>Rôle</td>
+                <td>{{ 'Administrateur' if current_user.is_admin else 'Utilisateur standard' }}</td>
+              </tr>
+              <tr>
+                <td class="text-muted"><i class="bi bi-toggle-on me-1"></i>Statut</td>
+                <td>
+                  <span class="badge bg-success">
+                    <i class="bi bi-check-circle me-1"></i>Actif
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          {% if current_user.is_admin %}
+          <hr>
+          <a href="{{ url_for('auth.utilisateurs') }}" class="btn btn-warning w-100">
+            <i class="bi bi-people-fill me-1"></i>Gérer les utilisateurs
+          </a>
+          {% endif %}
+
+          <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger w-100 mt-2">
+            <i class="bi bi-box-arrow-right me-1"></i>Se déconnecter
+          </a>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

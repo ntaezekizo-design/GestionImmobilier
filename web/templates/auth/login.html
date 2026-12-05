@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion — SIG Cadastral Burundi</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --orange: #e8622a;
+      --dark:   #1a1f2e;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--dark) 0%, #2d3748 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    .login-card {
+      background: #fff;
+      border-radius: 1.25rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+      width: 100%;
+      max-width: 440px;
+      overflow: hidden;
+    }
+
+    .login-header {
+      background: var(--orange);
+      padding: 2.2rem 2rem 1.8rem;
+      text-align: center;
+      color: #fff;
+    }
+    .login-header .logo-icon {
+      font-size: 2.8rem;
+      display: block;
+      margin-bottom: .5rem;
+    }
+    .login-header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0;
+    }
+    .login-header p {
+      font-size: .82rem;
+      opacity: .85;
+      margin: .3rem 0 0;
+    }
+
+    .login-body { padding: 2rem 2rem 1.5rem; }
+
+    .form-label { font-weight: 600; font-size: .88rem; color: #374151; }
+
+    .input-group-text {
+      background: #f3f4f6;
+      border-right: 0;
+      color: var(--orange);
+    }
+    .form-control {
+      border-left: 0;
+    }
+    .form-control:focus {
+      box-shadow: 0 0 0 .2rem rgba(232,98,42,.25);
+      border-color: var(--orange);
+    }
+
+    .btn-login {
+      background: var(--orange);
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      padding: .7rem;
+      border-radius: .6rem;
+      transition: background .2s;
+    }
+    .btn-login:hover { background: #c9521e; color: #fff; }
+
+    .credentials-hint {
+      background: #fff8f5;
+      border: 1px solid #fcdec9;
+      border-radius: .6rem;
+      padding: .9rem 1rem;
+      font-size: .8rem;
+      color: #6b7280;
+    }
+    .credentials-hint code {
+      background: #f3f4f6;
+      padding: .1rem .35rem;
+      border-radius: .3rem;
+      font-size: .78rem;
+      color: var(--orange);
+    }
+
+    .login-footer {
+      background: #f9fafb;
+      border-top: 1px solid #e5e7eb;
+      text-align: center;
+      padding: .9rem;
+      font-size: .78rem;
+      color: #9ca3af;
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-card">
+
+  <!-- En-tête -->
+  <div class="login-header">
+    <i class="bi bi-map-fill logo-icon"></i>
+    <h1>SIG Cadastral — Burundi</h1>
+    <p>Système de Gestion Foncière et Cadastrale</p>
+  </div>
+
+  <!-- Corps -->
+  <div class="login-body">
+
+    <!-- Messages flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }} d-flex align-items-center gap-2 py-2 mb-3">
+          <i class="bi bi-{% if cat=='success' %}check-circle-fill
+                          {% elif cat=='danger' %}exclamation-triangle-fill
+                          {% else %}info-circle-fill{% endif %}"></i>
+          <span>{{ msg }}</span>
+        </div>
+      {% endfor %}
+    {% endwith %}
+
+    <h5 class="mb-4 text-center fw-semibold text-secondary">Connexion à votre espace</h5>
+
+    <form method="POST" action="{{ url_for('auth.login') }}">
+
+      <!-- Identifiant -->
+      <div class="mb-3">
+        <label class="form-label">Identifiant ou Email</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+          <input type="text" name="identifiant" class="form-control"
+                 placeholder="admin ou email@exemple.com"
+                 value="{{ request.form.get('identifiant', '') }}"
+                 required autofocus>
+        </div>
+      </div>
+
+      <!-- Mot de passe -->
+      <div class="mb-3">
+        <label class="form-label">Mot de passe</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+          <input type="password" name="password" id="pwdField"
+                 class="form-control" placeholder="••••••••" required>
+          <button type="button" class="btn btn-outline-secondary"
+                  onclick="togglePwd()" title="Afficher/Masquer">
+            <i class="bi bi-eye" id="eyeIcon"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Se souvenir -->
+      <div class="mb-4 form-check">
+        <input type="checkbox" class="form-check-input" id="remember" name="remember">
+        <label class="form-check-label text-secondary" for="remember" style="font-size:.85rem">
+          Se souvenir de moi
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-login w-100">
+        <i class="bi bi-box-arrow-in-right me-1"></i> Se connecter
+      </button>
+    </form>
+
+    <!-- Aide comptes par défaut -->
+    <div class="credentials-hint mt-4">
+      <div class="fw-semibold mb-1 text-muted">
+        <i class="bi bi-info-circle me-1"></i>Comptes par défaut
+      </div>
+      <div class="d-flex justify-content-between">
+        <span><i class="bi bi-shield-fill-check text-warning me-1"></i>Admin :</span>
+        <span><code>admin</code> / <code>admin2026</code></span>
+      </div>
+      <div class="d-flex justify-content-between mt-1">
+        <span><i class="bi bi-person-fill text-primary me-1"></i>Utilisateur :</span>
+        <span><code>utilisateur</code> / <code>user2026</code></span>
+      </div>
+    </div>
+
+  </div><!-- /login-body -->
+
+  <div class="login-footer">
+    ENS EZE — Burundi 2026 &nbsp;·&nbsp; v1.1
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function togglePwd() {
+  const f = document.getElementById('pwdField');
+  const i = document.getElementById('eyeIcon');
+  if (f.type === 'password') {
+    f.type = 'text';
+    i.className = 'bi bi-eye-slash';
+  } else {
+    f.type = 'password';
+    i.className = 'bi bi-eye';
+  }
+}
+</script>
+</body>
+</html>
