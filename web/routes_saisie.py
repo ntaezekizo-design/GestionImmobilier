@@ -8,10 +8,12 @@ puis persistées dans data/cadastre.ttl.
 import uuid
 from datetime import date
 from flask import render_template, request, redirect, url_for, flash
+from flask_login import login_required
 
 from .graphe_singleton import get_graphe
 from rdflib import URIRef, Literal, BNode
 from rdflib.namespace import RDF, XSD
+from gestion_immobiliere.auth import admin_required
 
 from gestion_immobiliere.ontologie.namespaces import (
     CADASTRE, PARCELLE, TITRE, PROPRIO, ACTE, COMMUNE, ACTIVITE, GEO, SF, PROV
@@ -114,6 +116,7 @@ def register_saisie_routes(app, cache):
 
     # ── Portail saisie ───────────────────────────────────────────────────────
     @app.route("/saisie")
+    @admin_required
     def saisie():
         gc    = get_graphe()
         stats = gc.stats()
@@ -123,6 +126,7 @@ def register_saisie_routes(app, cache):
     # PARCELLE
     # ════════════════════════════════════════════════════════════════════════
     @app.route("/saisie/parcelle", methods=["GET", "POST"])
+    @admin_required
     def saisie_parcelle():
         communes    = _lister_communes()
         erreurs     = []
@@ -184,6 +188,7 @@ def register_saisie_routes(app, cache):
     # TITRE FONCIER
     # ════════════════════════════════════════════════════════════════════════
     @app.route("/saisie/titre", methods=["GET", "POST"])
+    @admin_required
     def saisie_titre():
         proprietaires = _lister_proprietaires()
         parcelles_dispo = _lister_parcelles()
@@ -235,6 +240,7 @@ def register_saisie_routes(app, cache):
     # PROPRIÉTAIRE
     # ════════════════════════════════════════════════════════════════════════
     @app.route("/saisie/proprietaire", methods=["GET", "POST"])
+    @admin_required
     def saisie_proprietaire():
         erreurs = []
 
@@ -282,6 +288,7 @@ def register_saisie_routes(app, cache):
     # MUTATION FONCIÈRE
     # ════════════════════════════════════════════════════════════════════════
     @app.route("/saisie/mutation", methods=["GET", "POST"])
+    @admin_required
     def saisie_mutation():
         titres_list   = _lister_titres()
         proprios_list = _lister_proprietaires()
@@ -350,6 +357,7 @@ def register_saisie_routes(app, cache):
     # ACTE NOTARIÉ
     # ════════════════════════════════════════════════════════════════════════
     @app.route("/saisie/acte", methods=["GET", "POST"])
+    @admin_required
     def saisie_acte():
         erreurs = []
 

@@ -5,6 +5,8 @@ Toutes les routes Flask de l'application cadastrale.
 import json
 from pathlib import Path
 from flask import render_template, request, jsonify, redirect, url_for, flash
+from flask_login import login_required
+from gestion_immobiliere.auth import admin_required
 
 from .graphe_singleton import get_graphe, recharger_graphe
 from gestion_immobiliere.sparql.requetes         import MoteurSPARQL
@@ -278,6 +280,7 @@ def register_routes(app, cache):
     # ════════════════════════════════════════════════════════════════════════
 
     @app.route("/validation", methods=["GET", "POST"])
+    @admin_required
     def validation():
         gc = get_graphe()
         rapport = None
@@ -313,6 +316,7 @@ def register_routes(app, cache):
     # ════════════════════════════════════════════════════════════════════════
 
     @app.route("/chevauchements")
+    @admin_required
     @cache.cached(timeout=300)
     def chevauchements():
         gc  = get_graphe()
@@ -360,6 +364,7 @@ def register_routes(app, cache):
     # ════════════════════════════════════════════════════════════════════════
 
     @app.route("/ia")
+    @admin_required
     @cache.cached(timeout=300)
     def ia():
         gc      = get_graphe()
@@ -405,6 +410,7 @@ def register_routes(app, cache):
     # ════════════════════════════════════════════════════════════════════════
 
     @app.route("/indicateurs")
+    @admin_required
     @cache.cached(timeout=300)
     def indicateurs():
         gc   = get_graphe()
@@ -469,6 +475,7 @@ def register_routes(app, cache):
 
     # Recharger le graphe (bouton admin)
     @app.route("/admin/recharger", methods=["POST"])
+    @admin_required
     def admin_recharger():
         cache.clear()
         recharger_graphe()

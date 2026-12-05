@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT))
 
-from flask import Flask, redirect, url_for, request as flask_request
+from flask import Flask, redirect, url_for, request as flask_request, abort, render_template
 from flask_caching import Cache
 from flask_login import current_user
 from gestion_immobiliere.i18n import init_babel
@@ -65,20 +65,56 @@ register_gnn_routes(app, cache)
 register_i18n_routes(app)
 register_export_routes(app)
 
-# ── Protection globale : toutes les routes sauf auth.* et static ──────────────
+# ── Protection globale des routes ────────────────────────────────────────────
+# Routes entièrement publiques (sans connexion)
 ROUTES_PUBLIQUES = {"auth.login", "auth.logout", "static"}
+
+# Routes réservées aux admins
+ROUTES_ADMIN = {
+    # Saisie de données
+    "saisie", "saisie_parcelle", "saisie_titre",
+    "saisie_proprietaire", "saisie_mutation", "saisie_acte",
+    # Validation & analyse sensible
+    "validation", "api_valider",
+    "chevauchements",
+    "ia",
+    "indicateurs",
+    # Recharge du graphe
+    "admin_recharger",
+    # Exports
+    "export.export_pdf_parcelle", "export.export_pdf_all_parcelles",
+    "export.export_excel_parcelles", "export.export_excel_titres",
+    "export.export_excel_proprietaires",
+    "export.export_gis_geojson_parcelles", "export.export_gis_shapefile_parcelles",
+    "export.export_gis_kml_parcelles", "export.list_export_formats",
+}
 
 @app.before_request
 def verifier_authentification():
-    # Laisser passer les routes publiques
-    if flask_request.endpoint in ROUTES_PUBLIQUES:
+    endpoint = flask_request.endpoint
+
+    # 1. Laisser passer les routes publiques et fichiers statiques
+    if not endpoint or endpoint in ROUTES_PUBLIQUES or endpoint.startswith("static"):
         return
-    # Laisser passer les fichiers statiques
-    if flask_request.endpoint and flask_request.endpoint.startswith("static"):
-        return
-    # Rediriger vers login si non connecté
+
+    # 2. Rediriger vers login si non connecté
     if not current_user.is_authenticated:
         return redirect(url_for("auth.login", next=flask_request.url))
+
+    # 3. Bloquer les routes admin pour les non-admins
+    if endpoint in ROUTES_ADMIN and not current_user.is_admin:
+        abort(403)
+
+
+# ── Gestionnaire d'erreurs ────────────────────────────────────────────────────
+@app.errorhandler(403)
+def erreur_403(e):
+    return render_template("403.html"), 403
+
+
+@app.errorhandler(404)
+def erreur_404(e):
+    return render_template("403.html"), 404
 
 if __name__ == "__main__":
     print("\n╔══════════════════════════════════════════════════╗")

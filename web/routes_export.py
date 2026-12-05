@@ -4,6 +4,7 @@ Endpoints for downloading cadastral data in various formats
 """
 
 from flask import Blueprint, request, send_file, jsonify, flash, redirect, url_for
+from flask_login import login_required
 from pathlib import Path
 from datetime import datetime
 import io
@@ -14,6 +15,7 @@ from gestion_immobiliere.sparql.queries import PREFIXES
 from gestion_immobiliere.exports.pdf_exporter import PDFExporter
 from gestion_immobiliere.exports.excel_exporter import ExcelExporter
 from gestion_immobiliere.exports.gis_exporter import GISExporter
+from gestion_immobiliere.auth import admin_required
 
 
 # Create blueprint
@@ -30,6 +32,7 @@ gis_exporter = GISExporter()
 # ════════════════════════════════════════════════════════════════════════════
 
 @export_bp.route('/pdf/parcelle/<parcel_id>', methods=['GET'])
+@admin_required
 def export_pdf_parcelle(parcel_id):
     """Export single parcel as PDF certificate"""
     try:
@@ -81,6 +84,7 @@ def export_pdf_parcelle(parcel_id):
 
 
 @export_bp.route('/pdf/parcelles/all', methods=['GET'])
+@admin_required
 def export_pdf_all_parcelles():
     """Export all parcels as PDF report"""
     try:
@@ -128,6 +132,7 @@ def export_pdf_all_parcelles():
 # ════════════════════════════════════════════════════════════════════════════
 
 @export_bp.route('/excel/parcelles', methods=['GET'])
+@admin_required
 def export_excel_parcelles():
     """Export all parcels as Excel"""
     try:
@@ -177,6 +182,7 @@ def export_excel_parcelles():
 
 
 @export_bp.route('/excel/titres', methods=['GET'])
+@admin_required
 def export_excel_titres():
     """Export all land titles as Excel"""
     try:
@@ -226,6 +232,7 @@ def export_excel_titres():
 
 
 @export_bp.route('/excel/proprietaires', methods=['GET'])
+@admin_required
 def export_excel_proprietaires():
     """Export all property owners as Excel"""
     try:
@@ -287,6 +294,7 @@ def export_excel_proprietaires():
 # ════════════════════════════════════════════════════════════════════════════
 
 @export_bp.route('/gis/geojson/parcelles', methods=['GET'])
+@admin_required
 def export_gis_geojson_parcelles():
     """Export parcels as GeoJSON"""
     try:
@@ -334,6 +342,7 @@ def export_gis_geojson_parcelles():
 
 
 @export_bp.route('/gis/shapefile/parcelles', methods=['GET'])
+@admin_required
 def export_gis_shapefile_parcelles():
     """Export parcels as zipped Shapefile"""
     try:
@@ -384,6 +393,7 @@ def export_gis_shapefile_parcelles():
 
 
 @export_bp.route('/gis/kml/parcelles', methods=['GET'])
+@admin_required
 def export_gis_kml_parcelles():
     """Export parcels as KML for Google Earth"""
     try:

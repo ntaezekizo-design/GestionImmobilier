@@ -51,7 +51,8 @@
     <span id="topTriplets">—</span> {{ _('triplets') }}
   </div>
 
-  <!-- Boutons action -->
+  <!-- Boutons action — visibles uniquement pour l'admin -->
+  {% if current_user.is_authenticated and current_user.is_admin %}
   <form method="POST" action="{{ url_for('admin_recharger') }}" class="m-0">
     <button type="submit" class="topbar-btn" title="{{ _('Actualiser') }}">
       <i class="bi bi-arrow-clockwise"></i>
@@ -62,6 +63,7 @@
     <i class="bi bi-plus-lg"></i>
     <span class="d-none d-xl-inline ms-1">{{ _('Ajouter') }}</span>
   </a>
+  {% endif %}
   
   <!-- Language Selector -->
   {% include "language_selector.html" %}
@@ -155,38 +157,53 @@
     <span>{{ _('Propriétaires') }}</span>
   </a>
 
+  {% if current_user.is_authenticated and current_user.is_admin %}
   <a href="{{ url_for('saisie') }}"
      class="sb-item {% if 'saisie' in (request.endpoint or '') %}active{% endif %}">
     <i class="bi bi-plus-circle"></i>
     <span>{{ _('Saisie de données') }}</span>
+    <span class="sb-badge" style="background:#198754">ADM</span>
   </a>
+  {% endif %}
 
   <!-- ── ANALYSE ──────────────────────────────────── -->
   <div class="sb-label">{{ _('Analyse') }}</div>
 
+  {% if current_user.is_authenticated and current_user.is_admin %}
   <a href="{{ url_for('chevauchements') }}"
      class="sb-item {% if request.endpoint == 'chevauchements' %}active{% endif %}">
     <i class="bi bi-intersect"></i>
     <span>{{ _('Chevauchements') }}</span>
+    <span class="sb-badge" style="background:#fd7e14">ADM</span>
   </a>
 
   <a href="{{ url_for('validation') }}"
      class="sb-item {% if request.endpoint == 'validation' %}active{% endif %}">
     <i class="bi bi-shield-check"></i>
     <span>{{ _('Validation SHACL') }}</span>
+    <span class="sb-badge" style="background:#fd7e14">ADM</span>
   </a>
 
   <a href="{{ url_for('ia') }}"
      class="sb-item {% if request.endpoint == 'ia' %}active{% endif %}">
     <i class="bi bi-cpu"></i>
     <span>{{ _('Détection IA') }}</span>
+    <span class="sb-badge" style="background:#dc3545">ADM</span>
   </a>
 
   <a href="{{ url_for('indicateurs') }}"
      class="sb-item {% if request.endpoint == 'indicateurs' %}active{% endif %}">
     <i class="bi bi-bar-chart-line"></i>
     <span>{{ _('Indicateurs') }}</span>
+    <span class="sb-badge" style="background:#fd7e14">ADM</span>
   </a>
+  {% else %}
+  <div class="sb-item text-muted" style="opacity:.45;cursor:not-allowed" title="Accès réservé à l'administrateur">
+    <i class="bi bi-lock-fill"></i>
+    <span style="font-size:.8rem">{{ _('Analyse avancée') }}</span>
+    <span class="sb-badge" style="background:#6c757d">🔒</span>
+  </div>
+  {% endif %}
 
   <!-- ── GRAPHES DE CONNAISSANCES ─────────────────── -->
   <div class="sb-label">{{ _('Connaissances & IA') }}</div>
