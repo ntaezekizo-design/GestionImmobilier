@@ -145,15 +145,26 @@
           <div class="ls-title">🗺 Fond de carte</div>
           <button class="layer-btn active" id="btn-osm" onclick="switchLayer('osm')">
             <div class="thumb" style="background:linear-gradient(135deg,#b8e0a8,#a8c4e8)"></div>
-            OpenStreetMap
+            Plan (routes + noms)
           </button>
           <button class="layer-btn" id="btn-satellite" onclick="switchLayer('satellite')">
             <div class="thumb" style="background:linear-gradient(135deg,#2d5a1b,#1a3a5c)"></div>
-            Satellite
+            Satellite (photo)
           </button>
           <button class="layer-btn" id="btn-hybrid" onclick="switchLayer('hybrid')">
-            <div class="thumb" style="background:linear-gradient(135deg,#3d7a2b,#2a4a6c)"></div>
-            Hybride
+            <div class="thumb" style="
+              background: linear-gradient(135deg,#2d5a1b,#1a3a5c);
+              border: 1px solid #94a3b8;
+              position:relative;
+              overflow:hidden;
+            ">
+              <div style="
+                position:absolute;inset:0;
+                background:url('https://tile.openstreetmap.org/8/155/114.png') center/cover;
+                opacity:.5;
+              "></div>
+            </div>
+            Hybride (photo + routes)
           </button>
         </div>
       </div>
@@ -241,7 +252,8 @@
   <br>
   <i class="bi bi-satellite me-1"></i>
   <strong>Couche satellite :</strong> Esri World Imagery (utilisation libre à des fins d'analyse).
-  <strong>Couche hybride :</strong> satellite + étiquettes de rues OSM.
+  <strong>Couche hybride :</strong> photo satellite Esri + OpenStreetMap semi-transparent (opacité 60 %) —
+  routes, rivières et noms de lieux visibles sur fond photographique.
 </div>
 {% endblock %}
 
@@ -255,7 +267,7 @@ const parcellesData = {{ parcelles_data | safe }};
 // ── Couches de fond ────────────────────────────────────────────────────────
 const tileOSM = L.tileLayer(
   'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-  { attribution: '© OpenStreetMap contributors', maxZoom: 19 }
+  { attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19 }
 );
 
 const tileSatellite = L.tileLayer(
@@ -266,9 +278,16 @@ const tileSatellite = L.tileLayer(
   }
 );
 
-const tileLabels = L.tileLayer(
-  'https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png',
-  { attribution: '© CARTO', pane: 'shadowPane', maxZoom: 19 }
+// Couche d'annotations OSM transparente (routes, rivières, noms de lieux)
+// Opacité 0.75 pour laisser voir le satellite en dessous
+const tileOsmAnnotations = L.tileLayer(
+  'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19,
+    opacity: 0.60,          // routes + noms bien lisibles mais satellite visible
+    className: 'osm-labels-layer',
+  }
 );
 
 // ── Initialisation de la carte ─────────────────────────────────────────────
@@ -452,7 +471,7 @@ function zoomSurConflit(p1, p2) {
 // ── Switcher de couche ─────────────────────────────────────────────────────
 function switchLayer(type) {
   // Retirer toutes les couches de fond
-  [tileOSM, tileSatellite, tileLabels].forEach(l => { if (map.hasLayer(l)) map.removeLayer(l); });
+  [tileOSM, tileSatellite, tileOsmAnnotations].forEach(l => { if (map.hasLayer(l)) map.removeLayer(l); });
 
   // Mettre à jour les boutons
   ['osm', 'satellite', 'hybrid'].forEach(id => {
@@ -465,13 +484,15 @@ function switchLayer(type) {
   } else if (type === 'satellite') {
     tileSatellite.addTo(map);
   } else if (type === 'hybrid') {
+    // Satellite en fond + OSM semi-transparent par-dessus
+    // → routes, rivières et noms de lieux visibles sur fond photo
     tileSatellite.addTo(map);
-    // Étiquettes par-dessus le satellite
-    tileLabels.addTo(map);
-    // S'assurer que les polygones restent visibles au-dessus
-    layerParcelles.bringToFront();
-    layerChevauche.bringToFront();
+    tileOsmAnnotations.addTo(map);
   }
+
+  // S'assurer que les polygones restent au premier plan
+  layerParcelles.bringToFront();
+  layerChevauche.bringToFront();
 }
 
 // ── Maintenir les polygones au-dessus lors du changement de tuiles ─────────
