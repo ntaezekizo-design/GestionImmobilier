@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIG Cadastral Burundi — Dossier de Présentation Académique 2026</title>
+<style>
+  /* ── Reset & Base ───────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── Mise en page ───────────────────────────── */
+  .page { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
+  /* ── Couverture ─────────────────────────────── */
+  .cover {
+    background: linear-gradient(135deg, #1e3a5f 0%, #0f4c81 40%, #1a6b4a 100%);
+    color: white;
+    border-radius: 16px;
+    padding: 60px 48px;
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute; top: -80px; right: -80px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.06);
+  }
+  .cover-badge {
+    display: inline-block;
+    background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .cover h1 { font-size: 2.4rem; font-weight: 800; line-height: 1.2; margin-bottom: 12px; }
+  .cover h2 { font-size: 1.1rem; font-weight: 400; opacity: .85; margin-bottom: 32px; }
+  .cover-meta { display: flex; gap: 32px; flex-wrap: wrap; }
+  .cover-meta div { font-size: .88rem; opacity: .8; }
+  .cover-meta strong { display: block; font-size: 1rem; opacity: 1; color: #93c5fd; }
+  .cover-flags { font-size: 1.8rem; margin-top: 24px; letter-spacing: 6px; }
+
+  /* ── Sections ───────────────────────────────── */
+  .section { margin-bottom: 48px; }
+  .section-title {
+    font-size: 1.3rem; font-weight: 700; color: #0f4c81;
+    border-bottom: 3px solid #0f4c81;
+    padding-bottom: 8px; margin-bottom: 24px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .ico { font-size: 1.5rem; }
+
+  /* ── Cards ──────────────────────────────────── */
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    margin-bottom: 16px;
+  }
+
+  /* ── Grilles ────────────────────────────────── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  /* ── KPI Cards ──────────────────────────────── */
+  .kpi {
+    background: white; border-radius: 10px; padding: 18px 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    border-left: 4px solid;
+    text-align: center;
+  }
+  .kpi .num { font-size: 2.2rem; font-weight: 800; line-height: 1; }
+  .kpi .lbl { font-size: .78rem; color: #64748b; margin-top: 4px; }
+
+  /* ── Screenshot maquette ────────────────────── */
+  .screen-wrap {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,.18);
+    margin-bottom: 8px;
+  }
+  .screen-bar {
+    background: #1e293b;
+    padding: 8px 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .screen-dot { width: 11px; height: 11px; border-radius: 50%; }
+  .screen-url {
+    background: rgba(255,255,255,.12); border-radius: 20px;
+    padding: 2px 14px; color: rgba(255,255,255,.7);
+    font-size: 11px; margin-left: 8px; flex: 1;
+  }
+  .screen-body {
+    background: white;
+    min-height: 320px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── Sidebar maquette ───────────────────────── */
+  .mock-layout { display: flex; min-height: 320px; }
+  .mock-sidebar {
+    width: 200px; flex-shrink: 0;
+    background: #0f172a;
+    padding: 12px 0;
+    font-size: 11px; color: #94a3b8;
+  }
+  .mock-sidebar .brand {
+    color: white; font-weight: 700; padding: 8px 14px 16px;
+    font-size: 12px; border-bottom: 1px solid rgba(255,255,255,.08);
+    margin-bottom: 8px;
+  }
+  .mock-sidebar .label {
+    padding: 4px 14px; font-size: 10px; text-transform: uppercase;
+    letter-spacing: 1px; color: #475569; margin-top: 10px;
+  }
+  .mock-sidebar .item {
+    padding: 6px 14px; display: flex; align-items: center; gap: 7px;
+    cursor: pointer; border-radius: 0;
+  }
+  .mock-sidebar .item.active {
+    background: rgba(99,102,241,.25); color: #818cf8;
+    border-left: 3px solid #6366f1;
+  }
+  .mock-sidebar .item .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0;
+  }
+  .mock-sidebar .badge {
+    margin-left: auto; background: #6366f1; color: white;
+    font-size: 9px; padding: 1px 5px; border-radius: 8px;
+  }
+  .mock-main { flex: 1; background: #f8fafc; padding: 16px; overflow: hidden; }
+
+  /* ── Dashboard KPI maquette ──────────────────── */
+  .mock-kpi-row { display: flex; gap: 10px; margin-bottom: 14px; }
+  .mock-kpi {
+    flex: 1; background: white; border-radius: 8px; padding: 10px 12px;
+    border-left: 3px solid;
+  }
+  .mock-kpi .n { font-size: 1.3rem; font-weight: 800; }
+  .mock-kpi .l { font-size: 10px; color: #64748b; }
+  .mock-chart {
+    background: white; border-radius: 8px; padding: 12px;
+    height: 110px; overflow: hidden;
+  }
+  .mock-chart-title { font-size: 10px; font-weight: 600; color: #334155; margin-bottom: 8px; }
+  .mock-bars { display: flex; align-items: flex-end; gap: 6px; height: 70px; }
+  .mock-bar { flex: 1; border-radius: 3px 3px 0 0; }
+
+  /* ── Table maquette ─────────────────────────── */
+  .mock-table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  .mock-table th {
+    background: #f1f5f9; padding: 6px 10px; text-align: left;
+    color: #64748b; font-weight: 600; font-size: 9px; text-transform: uppercase;
+  }
+  .mock-table td { padding: 5px 10px; border-bottom: 1px solid #f1f5f9; }
+  .mock-table tr:last-child td { border-bottom: none; }
+  .mock-badge {
+    display: inline-block; padding: 2px 7px; border-radius: 10px;
+    font-size: 9px; font-weight: 600;
+  }
+
+  /* ── Map maquette ───────────────────────────── */
+  .mock-map {
+    background: linear-gradient(145deg, #dbeafe 0%, #bfdbfe 60%, #93c5fd 100%);
+    border-radius: 8px;
+    height: 160px;
+    position: relative;
+    overflow: hidden;
+  }
+  .mock-map-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.3) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.3) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+  .mock-pin {
+    position: absolute;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 6px rgba(0,0,0,.3);
+  }
+
+  /* ── GNN maquette ───────────────────────────── */
+  .mock-node {
+    position: absolute;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700; color: white;
+    box-shadow: 0 2px 6px rgba(0,0,0,.2);
+  }
+  .mock-edge {
+    position: absolute;
+    background: rgba(99,102,241,.3);
+    height: 2px;
+    transform-origin: left center;
+  }
+
+  /* ── Badge normes ───────────────────────────── */
+  .norm-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #eff6ff; border: 1px solid #bfdbfe;
+    color: #1d4ed8; border-radius: 20px;
+    padding: 5px 12px; font-size: .8rem; font-weight: 600;
+    margin: 4px;
+  }
+
+  /* ── Progress ───────────────────────────────── */
+  .progress-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .progress-label { width: 180px; font-size: .82rem; flex-shrink: 0; }
+  .progress-bar { flex: 1; height: 10px; background: #e2e8f0; border-radius: 5px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 5px; }
+  .progress-val { width: 36px; text-align: right; font-size: .82rem; font-weight: 600; }
+
+  /* ── Feature list ───────────────────────────── */
+  .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .feat-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: white; border-radius: 10px; padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.07);
+  }
+  .feat-ico {
+    width: 38px; height: 38px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+  .feat-title { font-weight: 600; font-size: .9rem; }
+  .feat-desc { font-size: .78rem; color: #64748b; margin-top: 2px; }
+
+  /* ── Tech stack ─────────────────────────────── */
+  .tech-pill {
+    display: inline-block; padding: 5px 12px;
+    border-radius: 20px; font-size: .78rem; font-weight: 600;
+    margin: 4px;
+  }
+
+  /* ── Caption ────────────────────────────────── */
+  .caption {
+    font-size: .78rem; color: #64748b; text-align: center;
+    margin-top: 6px; font-style: italic;
+  }
+
+  /* ── Alerte ─────────────────────────────────── */
+  .alert {
+    border-radius: 10px; padding: 14px 18px;
+    margin-bottom: 16px; font-size: .88rem;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .alert-info { background: #eff6ff; border-left: 4px solid #3b82f6; color: #1e40af; }
+  .alert-success { background: #f0fdf4; border-left: 4px solid #22c55e; color: #15803d; }
+  .alert-warning { background: #fff7ed; border-left: 4px solid #f97316; color: #c2410c; }
+
+  /* ── Page break ─────────────────────────────── */
+  @media print {
+    .cover { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { padding: 20px; }
+    .section { page-break-inside: avoid; }
+  }
+
+  /* ── Footer ─────────────────────────────────── */
+  .footer {
+    text-align: center; color: #94a3b8; font-size: .8rem;
+    padding: 32px 0 16px;
+    border-top: 1px solid #e2e8f0; margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ══════════════════════════════════════════════════════
+       COUVERTURE
+  ══════════════════════════════════════════════════════ -->
+  <div class="cover">
+    <div class="cover-badge">🎓 Dossier de Présentation Académique — ENS EZE 2026</div>
+    <h1>SIG Cadastral Burundi</h1>
+    <h2>Système de Gestion Foncière et Cadastrale basé sur les Graphes de Connaissances Sémantiques</h2>
+    <div class="cover-meta">
+      <div><strong>Domaine</strong>Technologies de l'Information Géographique</div>
+      <div><strong>Niveau</strong>Master / Projet de Fin d'Études</div>
+      <div><strong>Année</strong>2026</div>
+      <div><strong>Institution</strong>ENS EZE — Burundi</div>
+      <div><strong>Version</strong>1.1 — Production</div>
+    </div>
+    <div class="cover-flags">🇧🇮 🌍</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       RÉSUMÉ EXÉCUTIF
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title"><span class="ico">📋</span> Résumé du Projet</div>
+
+    <div class="card">
+      <p style="font-size:1rem;line-height:1.75;color:#334155">
+        Le <strong>SIG Cadastral Burundi</strong> est une application web complète de gestion immobilière et cadastrale
+        conçue pour le Burundi. Elle est fondée sur les <strong>graphes de connaissances RDF/OWL</strong>, la norme
+        internationale <strong>ISO 19152 LADM</strong>, et intègre des capacités d'<strong>intelligence artificielle</strong>
+        (Graph Neural Networks). L'application permet la gestion des parcelles, titres fonciers et propriétaires,
+        la détection automatique de fraudes, et l'export multi-format pour l'administration foncière.
+      </p>
+    </div>
+
+    <div class="grid-4" style="margin-top:16px">
+      <div class="kpi" style="border-color:#3b82f6">
+        <div class="num" style="color:#1d4ed8">450+</div>
+        <div class="lbl">Triplets RDF en base</div>
+      </div>
+      <div class="kpi" style="border-color:#22c55e">
+        <div class="num" style="color:#15803d">12</div>
+        <div class="lbl">Modules fonctionnels</div>
+      </div>
+      <div class="kpi" style="border-color:#a855f7">
+        <div class="num" style="color:#7e22ce">6</div>
+        <div class="lbl">Capacités GNN IA</div>
+      </div>
+      <div class="kpi" style="border-color:#f97316">
+        <div class="num" style="color:#c2410c">6</div>
+        <div class="lbl">Formats d'export</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       ÉCRAN 1 : TABLEAU DE BORD
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title"><span class="ico">📊</span> Écran 1 — Tableau de bord principal</div>
+
+    <div class="screen-wrap">
+      <div class="screen-bar">
+        <div class="screen-dot" style="background:#ff5f57"></div>
+        <div class="screen-dot" style="background:#febc2e"></div>
+        <div class="screen-dot" style="background:#28c840"></div>
+        <div class="screen-url">http://127.0.0.1:5000/dashboard</div>
+      </div>
+      <div class="screen-body">
+        <div class="mock-layout">
+          <!-- Sidebar -->
+          <div class="mock-sidebar">
+            <div class="brand">🗺️ SIG Cadastral</div>
+            <div class="label">Données</div>
+            <div class="item"><div class="dot"></div>Parcelles</div>
+            <div class="item"><div class="dot"></div>Titres fonciers</div>
+            <div class="item"><div class="dot"></div>Propriétaires</div>
+            <div class="label">Analyse</div>
+            <div class="item"><div class="dot"></div>Chevauchements</div>
+            <div class="item"><div class="dot"></div>Détection IA</div>
+            <div class="label">Connaissances</div>
+            <div class="item"><div class="dot"></div>Portail RDF/OWL</div>
+            <div class="item active"><div class="dot"></div>Analyse GNN<div class="badge">AI</div></div>
+            <div class="label">Visualisations</div>
+            <div class="item"><div class="dot"></div>Carte interactive</div>
+          </div>
+          <!-- Contenu -->
+          <div class="mock-main">
+            <div style="font-size:11px;color:#64748b;margin-bottom:10px;font-weight:600">📊 TABLEAU DE BORD — Indicateurs Cadastraux</div>
+            <div class="mock-kpi-row">
+              <div class="mock-kpi" style="border-color:#3b82f6"><div class="n" style="color:#1d4ed8">47</div><div class="l">Parcelles</div></div>
+              <div class="mock-kpi" style="border-color:#22c55e"><div class="n" style="color:#15803d">31</div><div class="l">Titres fonciers</div></div>
+              <div class="mock-kpi" style="border-color:#a855f7"><div class="n" style="color:#7e22ce">28</div><div class="l">Propriétaires</div></div>
+              <div class="mock-kpi" style="border-color:#f97316"><div class="n" style="color:#c2410c">12</div><div class="l">Mutations</div></div>
+            </div>
+            <div class="grid-2" style="gap:8px">
+              <div class="mock-chart">
+                <div class="mock-chart-title">Taux de titrement par commune</div>
+                <div class="mock-bars">
+                  <div class="mock-bar" style="height:85%;background:#3b82f6b0"></div>
+                  <div class="mock-bar" style="height:62%;background:#3b82f6b0"></div>
+                  <div class="mock-bar" style="height:94%;background:#22c55eb0"></div>
+                  <div class="mock-bar" style="height:48%;background:#3b82f6b0"></div>
+                  <div class="mock-bar" style="height:71%;background:#3b82f6b0"></div>
+                  <div class="mock-bar" style="height:38%;background:#ef4444b0"></div>
+                  <div class="mock-bar" style="height:55%;background:#3b82f6b0"></div>
+                </div>
+              </div>
+              <div class="mock-chart">
+                <div class="mock-chart-title">Alertes RGPD & Risques</div>
+                <div style="display:flex;flex-direction:column;gap:5px;margin-top:4px">
+                  <div style="font-size:9px;padding:4px 7px;background:#fef2f2;border-left:3px solid #ef4444;border-radius:3px">
+                    ⚠ 3 parcelles sans titre — Bujumbura Nord
+                  </div>
+                  <div style="font-size:9px;padding:4px 7px;background:#fff7ed;border-left:3px solid #f97316;border-radius:3px">
+                    ⚠ Score fraude élevé — Mutation M-7F2A
+                  </div>
+                  <div style="font-size:9px;padding:4px 7px;background:#fefce8;border-left:3px solid #eab308;border-radius:3px">
+                    ℹ 2 chevauchements détectés — Rohero
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">Dashboard : KPI temps réel + graphiques Chart.js + alertes RGPD. URL : /dashboard</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       ÉCRAN 2 : LISTE PARCELLES
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title"><span class="ico">🗺️</span> Écran 2 — Registre des Parcelles</div>
+
+    <div class="screen-wrap">
+      <div class="screen-bar">
+        <div class="screen-dot" style="background:#ff5f57"></div>
+        <div class="screen-dot" style="background:#febc2e"></div>
+        <div class="screen-dot" style="background:#28c840"></div>
+        <div class="screen-url">http://127.0.0.1:5000/parcelles</div>
+      </div>
+      <div class="screen-body" style="padding:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div style="font-weight:700;font-size:13px">📐 Parcelles cadastrales — LADM LA_SpatialUnit</div>
+          <div style="display:flex;gap:6px">
+            <span style="font-size:9px;padding:3px 8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;border-radius:12px">Liste</span>
+            <span style="font-size:9px;padding:3px 8px;background:#f1f5f9;border:1px solid #e2e8f0;color:#64748b;border-radius:12px">Carte</span>
+          </div>
+        </div>
+        <!-- KPI row -->
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <div style="flex:1;background:white;border-radius:7px;padding:7px 10px;border-left:3px solid #3b82f6;text-align:center;font-size:10px">
+            <div style="font-weight:700;font-size:1rem;color:#1d4ed8">47</div><div style="color:#64748b">Total</div>
+          </div>
+          <div style="flex:1;background:white;border-radius:7px;padding:7px 10px;border-left:3px solid #22c55e;text-align:center;font-size:10px">
+            <div style="font-weight:700;font-size:1rem;color:#15803d">31</div><div style="color:#64748b">Titrées</div>
+          </div>
+          <div style="flex:1;background:white;border-radius:7px;padding:7px 10px;border-left:3px solid #ef4444;text-align:center;font-size:10px">
+            <div style="font-weight:700;font-size:1rem;color:#b91c1c">16</div><div style="color:#64748b">Non titrées</div>
+          </div>
+          <div style="flex:1;background:white;border-radius:7px;padding:7px 10px;border-left:3px solid #a855f7;text-align:center;font-size:10px">
+            <div style="font-weight:700;font-size:1rem;color:#7e22ce">66%</div><div style="color:#64748b">Taux titrement</div>
+          </div>
+        </div>
+        <!-- DataTable -->
+        <div style="background:white;border-radius:8px;overflow:hidden">
+          <table class="mock-table" style="width:100%">
+            <thead>
+              <tr>
+                <th>ID</th><th>Numéro parcelle</th><th>Commune</th><th>Usage</th>
+                <th>Superficie (m²)</th><th>Statut</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>P-A1B2</td><td style="font-weight:600">BJ-001-0023</td>
+                <td>Bujumbura</td><td><span class="mock-badge" style="background:#eff6ff;color:#1d4ed8">Résidentiel</span></td>
+                <td>2 500</td>
+                <td><span class="mock-badge" style="background:#f0fdf4;color:#15803d">Titré</span></td>
+                <td style="color:#3b82f6;font-size:9px">◉ Voir · ✏ Exporter</td>
+              </tr>
+              <tr>
+                <td>P-C3D4</td><td style="font-weight:600">MK-003-0011</td>
+                <td>Makamba</td><td><span class="mock-badge" style="background:#fef9c3;color:#a16207">Agricole</span></td>
+                <td>8 200</td>
+                <td><span class="mock-badge" style="background:#fef2f2;color:#b91c1c">Non titré</span></td>
+                <td style="color:#3b82f6;font-size:9px">◉ Voir · ✏ Exporter</td>
+              </tr>
+              <tr>
+                <td>P-E5F6</td><td style="font-weight:600">NG-007-0045</td>
+                <td>Ngozi</td><td><span class="mock-badge" style="background:#f0fdf4;color:#15803d">Commercial</span></td>
+                <td>1 100</td>
+                <td><span class="mock-badge" style="background:#f0fdf4;color:#15803d">Titré</span></td>
+                <td style="color:#3b82f6;font-size:9px">◉ Voir · ✏ Exporter</td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="padding:8px 10px;font-size:9px;color:#94a3b8;background:#f8fafc;display:flex;justify-content:space-between">
+            <span>Affichage 1–25 sur 47 · Tri colonne · Filtres</span>
+            <span>Export : Excel · PDF · GeoJSON · KML</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">Registre des parcelles avec DataTables : pagination, tri multi-colonnes, filtres, exports. URL : /parcelles</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       ÉCRAN 3 : CARTE INTERACTIVE
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title"><span class="ico">🗺️</span> Écran 3 — Carte Interactive (Leaflet)</div>
+
+    <div class="screen-wrap">
+      <div class="screen-bar">
+        <div class="screen-dot" style="background:#ff5f57"></div>
+        <div class="screen-dot" style="background:#febc2e"></div>
+        <div class="screen-dot" style="background:#28c840"></div>
+        <div class="screen-url">http://127.0.0.1:5000/parcelles/carte</div>
+      </div>
+      <div class="screen-body" style="padding:14px">
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+          <select style="font-size:9px;padding:4px 8px;border:1px solid #e2e8f0;border-radius:6px;background:white">
+            <option>— Toutes les communes —</option>
+            <option>Bujumbura</option><option>Makamba</option>
+          </select>
+          <select style="font-size:9px;padding:4px 8px;border:1px solid #e2e8f0;border-radius:6px;background:white">
+            <option>— Tous les usages —</option>
+            <option>Résidentiel</option><option>Agricole</option>
+          </select>
+          <span style="font-size:9px;padding:3px 8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;border-radius:12px">Clustering ✓</span>
+        </div>
+        <div class="mock-map">
+          <div class="mock-map-grid"></div>
+          <!-- Pins simulés -->
+          <div class="mock-pin" style="background:#3b82f6;top:35%;left:40%"></div>
+          <div class="mock-pin" style="background:#22c55e;top:55%;left:55%"></div>
+          <div class="mock-pin" style="background:#3b82f6;top:28%;left:62%"></div>
+          <div class="mock-pin" style="background:#ef4444;top:60%;left:35%"></div>
+          <div class="mock-pin" style="background:#f97316;top:42%;left:72%"></div>
+          <!-- Cluster -->
+          <div style="position:absolute;top:45%;left:30%;width:28px;height:28px;border-radius:50%;background:#1d4ed8cc;color:white;font-size:9px;display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 0 0 6px #3b82f640">7</div>
+          <!-- Légende -->
+          <div style="position:absolute;bottom:8px;left:8px;background:white;border-radius:6px;padding:6px 10px;font-size:9px;box-shadow:0 1px 4px rgba(0,0,0,.2)">
+            <div>🔵 Résidentiel &nbsp; 🟢 Commercial</div>
+            <div>🟡 Agricole &nbsp; 🔴 Industriel</div>
+          </div>
+        </div>
+        <div style="font-size:9px;color:#64748b;margin-top:6px;text-align:center">
+          47 parcelles géoréférencées · OpenStreetMap · Clustering MarkerCluster
+        </div>
+      </div>
+    </div>
+    <p class="caption">Carte Leaflet + clustering automatique + filtres par commune/usage. Popups avec détails parcelle. URL : /parcelles/carte</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       ÉCRAN 4 : SAISIE DE DONNÉES
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title"><span class="ico">✏️</span> Écran 4 — Saisie & Validation des Données</div>
+
+    <div class="grid-2">
+      <!-- Portail saisie -->
+      <div>
+        <div class="screen-wrap">
+          <div class="screen-bar">
+            <div class="screen-dot" style="background:#ff5f57"></div>
+            <div class="screen-dot" style="background:#febc2e"></div>
+            <div class="screen-dot" style="background:#28c840"></div>
+            <div class="screen-url">/saisie</div>
+          </div>
+          <div class="screen-body" style="padding:12px">
+            <div style="font-size:11px;font-weight:700;margin-bottom:10px">✏️ Portail de saisie</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+              <div style="background:#eff6ff;border-radius:7px;padding:9px;text-align:center;font-size:9px">
+                <div style="font-size:1.1rem;margin-bottom:3px">📐</div><div style="font-weight:600">Nouvelle parcelle</div>
+                <div style="color:#64748b">LADM LA_SpatialUnit</div>
+              </div>
+              <div style="background:#f0fdf4;border-radius:7px;padding:9px;text-align:center;font-size:9px">
+                <div style="font-size:1.1rem;margin-bottom:3px">📄</div><div style="font-weight:600">Nouveau titre</div>
+                <div style="color:#64748b">LADM LA_BAUnit</div>
+              </div>
+              <div style="background:#fdf4ff;border-radius:7px;padding:9px;text-align:center;font-size:9px">
+                <div style="font-size:1.1rem;margin-bottom:3px">👤</div><div style="font-weight:600">Propriétaire</div>
+                <div style="color:#64748b">LADM LA_Party</div>
+              </div>
+              <div style="background:#fef2f2;border-radius:7px;padding:9px;text-align:center;font-size:9px">
+                <div style="font-size:1.1rem;margin-bottom:3px">🚨</div><div style="font-weight:600">Mutations suspectes</div>
+                <div style="color:#64748b">Alerte IA</div>
+              </div>
+            </div>
+            <div style="margin-top:8px;font-size:9px;color:#64748b;text-align:center">
+              💾 450+ triplets RDF en base · Persistance automatique
+            </div>
+          </div>
+        </div>
+        <p class="caption">Portail de saisie avec 6 formulaires. Chaque entrée génère des triplets RDF. URL : /saisie</p>
+      </div>
+
+      <!-- Formulaire parcelle -->
+      <div>
+        <div class="screen-wrap">
+          <div class="screen-bar">
+            <div class="screen-dot" style="background:#ff5f57"></div>
+            <div class="screen-dot" style="background:#febc2e"></div>
+            <div class="screen-dot" style="background:#28c840"></div>
+            <div class="screen-url">/saisie/parcelle</div>
+          </div>
+          <div class="screen-body" style="padding:12px">
+            <div style="font-size:11px;font-weight:700;margin-bottom:8px">📐 Enregistrement d'une parcelle</div>
+            <div style="font-size:9px;background:#eff6ff;border-left:3px solid #3b82f6;padding:5px 8px;border-radius:4px;margin-bottom:8px">
+              ✅ Validation SHACL en temps réel — données conformes LADM ISO 19152
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:9px">
+              <div>
+                <div style="color:#64748b;margin-bottom:2px">Numéro parcelle *</div>
+                <div style="border:1px solid #e2e8f0;border-radius:5px;padding:4px 7px;background:white">BJ-001-0048</div>
+              </div>
+              <div>
+                <div style="color:#64748b;margin-bottom:2px">Usage *</div>
+                <div style="border:1px solid #e2e8f0;border-radius:5px;padding:4px 7px;background:white;color:#94a3b8">Résidentiel ▾</div>
+              </div>
+              <div>
+                <div style="color:#64748b;margin-bottom:2px">Superficie (m²) *</div>
+                <div style="border:1px solid #e2e8f0;border-radius:5px;padding:4px 7px;background:white">2 500</div>
+              </div>
+              <div>
+                <div style="color:#64748b;margin-bottom:2px">Commune *</div>
+                <div style="border:1px solid #e2e8f0;border-radius:5px;padding:4px 7px;background:white;color:#94a3b8">Bujumbura ▾</div>
+              </div>
+            </div>
+            <div style="margin-top:7px;font-size:9px">
+              <div style="color:#64748b;margin-bottom:2px">Géométrie WKT (optionnel)</div>
+              <div style="border:1px solid #e2e8f0;border-radius:5px;padding:4px 7px;background:white;color:#94a3b8;font-family:monospace">POLYGON ((29.8 -3.4, ...)) 🗺</div>
+            </div>
+            <div style="margin-top:8px;display:flex;gap:5px">
+              <div style="background:#3b82f6;color:white;border-radius:5px;padding:4px 10px;font-size:9px;font-weight:600">✔ Valider (SHACL)</div>
+              <div style="background:#22c55e;color:white;border-radius:5px;padding:4px 10px;font-size:9px;font-weight:600">💾 Enregistrer</div>
+            </div>
+          </div>
+        </div>
+        <p class="caption">Formulaire avec validation SHACL en temps réel via API /api/valider-saisie. URL : /saisie/parcelle</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       ÉCRAN 5 : ANALYSE GNN
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title"><span class="ico">🧠</span> Écran 5 — Analyse GNN (Graph Neural Networks)</div>
+
+    <div class="grid-2">
+      <!-- Portail GNN -->
+      <div>
+        <div class="screen-wrap">
+          <div class="screen-bar">
+            <div class="screen-dot" style="background:#ff5f57"></div>
+            <div class="screen-dot" style="background:#febc2e"></div>
+            <div class="screen-dot" style="background:#28c840"></div>
+            <div class="screen-url">/gnn</div>
+          </div>
+          <div class="screen-body" style="padding:12px">
+            <div style="font-size:11px;font-weight:700;margin-bottom:8px">🧠 Analyse GNN — Portail</div>
+            <div style="display:flex;gap:7px;margin-bottom:9px">
+              <div style="flex:1;background:#eff6ff;border-radius:7px;padding:7px;text-align:center;font-size:9px;border-left:3px solid #3b82f6">
+                <div style="font-weight:800;font-size:.9rem;color:#1d4ed8">234</div><div style="color:#64748b">Nœuds RDF</div>
+              </div>
+              <div style="flex:1;background:#f0fdf4;border-radius:7px;padding:7px;text-align:center;font-size:9px;border-left:3px solid #22c55e">
+                <div style="font-weight:800;font-size:.9rem;color:#15803d">451</div><div style="color:#64748b">Arêtes</div>
+              </div>
+              <div style="flex:1;background:#fef9c3;border-radius:7px;padding:7px;text-align:center;font-size:9px;border-left:3px solid #eab308">
+                <div style="font-weight:800;font-size:.9rem;color:#a16207">0.0082</div><div style="color:#64748b">Densité</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:7px;padding:7px;font-size:9px">
+                <div style="font-weight:600">📊 Analyse complète</div>
+                <div style="color:#64748b">Toutes métriques</div>
+              </div>
+              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:7px;padding:7px;font-size:9px">
+                <div style="font-weight:600">📐 Centralité</div>
+                <div style="color:#64748b">PageRank · Betweenness</div>
+              </div>
+              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:7px;padding:7px;font-size:9px">
+                <div style="font-weight:600">🔵 Communautés</div>
+                <div style="color:#64748b">Louvain · Clustering</div>
+              </div>
+              <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:7px;padding:7px;font-size:9px">
+                <div style="font-weight:600">🚨 Fraudes rapides</div>
+                <div style="color:#9a3412">Nœuds suspects</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="caption">Portail GNN : KPI en direct, 4 analyses disponibles avec résultats inline. URL : /gnn</p>
+      </div>
+
+      <!-- Centralité -->
+      <div>
+        <div class="screen-wrap">
+          <div class="screen-bar">
+            <div class="screen-dot" style="background:#ff5f57"></div>
+            <div class="screen-dot" style="background:#febc2e"></div>
+            <div class="screen-dot" style="background:#28c840"></div>
+            <div class="screen-url">/gnn/centralite</div>
+          </div>
+          <div class="screen-body" style="padding:12px">
+            <div style="font-size:11px;font-weight:700;margin-bottom:8px">📐 Centralité des nœuds</div>
+            <div style="display:flex;gap:5px;margin-bottom:9px;flex-wrap:wrap">
+              <span style="font-size:9px;padding:3px 8px;background:#3b82f6;color:white;border-radius:10px">PageRank</span>
+              <span style="font-size:9px;padding:3px 8px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px">Betweenness</span>
+              <span style="font-size:9px;padding:3px 8px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px">Closeness</span>
+              <span style="font-size:9px;padding:3px 8px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px">Degree</span>
+            </div>
+            <table class="mock-table" style="width:100%">
+              <thead>
+                <tr><th>#</th><th>Nœud</th><th>Score</th><th>Barre</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td style="font-size:9px">cadastre:commune_bj</td><td>0.00847</td>
+                  <td><div style="height:5px;border-radius:3px;background:#3b82f6;width:95%"></div></td></tr>
+                <tr><td>2</td><td style="font-size:9px">cadastre:proprio_A1B2</td><td>0.00631</td>
+                  <td><div style="height:5px;border-radius:3px;background:#3b82f6;width:71%"></div></td></tr>
+                <tr><td>3</td><td style="font-size:9px">cadastre:titre_T001</td><td>0.00512</td>
+                  <td><div style="height:5px;border-radius:3px;background:#3b82f6;width:58%"></div></td></tr>
+                <tr><td>4</td><td style="font-size:9px">prov:Activity_M7F2</td><td>0.00488</td>
+                  <td><div style="height:5px;border-radius:3px;background:#3b82f6;width:55%"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="caption">Analyse de centralité avec 4 métriques : PageRank, Betweenness, Closeness, Degree. URL : /gnn/centralite</p>
+      </div>
+    </div>
+
+    <!-- Communautés & Anomalies -->
+    <div class="screen-wrap" style="margin-top:16px">
+      <div class="screen-bar">
+        <div class="screen-dot" style="background:#ff5f57"></div>
+        <div class="screen-dot" style="background:#febc2e"></div>
+        <div class="screen-dot" style="background:#28c840"></div>
+        <div class="screen-url">http://127.0.0.1:5000/gnn/communautes</div>
+      </div>
+      <div class="screen-body" style="padding:14px">
+        <div style="font-size:11px;font-weight:700;margin-bottom:10px">🔵 Communautés & Anomalies — Algorithme Louvain</div>
+        <div class="grid-2" style="gap:12px">
+          <!-- Communautés -->
+          <div>
+            <div style="font-size:10px;font-weight:600;margin-bottom:6px;color:#7e22ce">Distribution des communautés (8 détectées)</div>
+            <table class="mock-table" style="width:100%">
+              <thead><tr><th>#</th><th>Communauté</th><th>Membres</th><th>Taille</th></tr></thead>
+              <tbody>
+                <tr><td>1</td>
+                  <td><span class="mock-badge" style="background:#f3e8ff;color:#7e22ce">C-0</span></td>
+                  <td>87</td>
+                  <td><div style="height:5px;border-radius:3px;background:#a855f7;width:95%"></div></td></tr>
+                <tr><td>2</td>
+                  <td><span class="mock-badge" style="background:#dbeafe;color:#1d4ed8">C-1</span></td>
+                  <td>62</td>
+                  <td><div style="height:5px;border-radius:3px;background:#3b82f6;width:68%"></div></td></tr>
+                <tr><td>3</td>
+                  <td><span class="mock-badge" style="background:#dcfce7;color:#15803d">C-2</span></td>
+                  <td>41</td>
+                  <td><div style="height:5px;border-radius:3px;background:#22c55e;width:45%"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Anomalies -->
+          <div>
+            <div style="font-size:10px;font-weight:600;margin-bottom:6px;color:#c2410c">⚠ Anomalies détectées</div>
+            <div style="display:flex;gap:8px;margin-bottom:7px">
+              <div style="text-align:center;padding:6px 10px;background:#fef2f2;border-radius:7px;font-size:9px;flex:1">
+                <div style="font-weight:800;font-size:1rem;color:#ef4444">3</div>
+                <div style="color:#64748b">Nœuds isolés</div>
+              </div>
+              <div style="text-align:center;padding:6px 10px;background:#fff7ed;border-radius:7px;font-size:9px;flex:1">
+                <div style="font-weight:800;font-size:1rem;color:#f97316">2</div>
+                <div style="color:#64748b">Suspects (z>2σ)</div>
+              </div>
+              <div style="text-align:center;padding:6px 10px;background:#fefce8;border-radius:7px;font-size:9px;flex:1">
+                <div style="font-weight:800;font-size:1rem;color:#a16207">1</div>
+                <div style="color:#64748b">Cycles</div>
+              </div>
+            </div>
+            <div style="font-size:9px;padding:6px 8px;background:#fff7ed;border-left:3px solid #f97316;border-radius:4px">
+              <strong>Nœud suspect :</strong> proprio_X7F2 (degré 14, z=3.2)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">Communautés (Louvain) + anomalies : nœuds isolés, hubs suspects (z-score), cycles de propriété. URL : /gnn/communautes</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       ÉCRAN 6 : DÉTECTION FRAUDE IA
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title"><span class="ico">🚨</span> Écran 6 — Détection de Fraude par IA</div>
+
+    <div class="screen-wrap">
+      <div class="screen-bar">
+        <div class="screen-dot" style="background:#ff5f57"></div>
+        <div class="screen-dot" style="background:#febc2e"></div>
+        <div class="screen-dot" style="background:#28c840"></div>
+        <div class="screen-url">http://127.0.0.1:5000/saisie/mutations-suspectes</div>
+      </div>
+      <div class="screen-body" style="padding:14px">
+        <div style="font-size:11px;font-weight:700;margin-bottom:10px">🚨 Mutations suspectes — Détection IA (Isolation Forest + Z-Score)</div>
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <div style="flex:1;background:#eff6ff;border-radius:7px;padding:8px;text-align:center;font-size:9px;border-top:3px solid #3b82f6">
+            <div style="font-weight:800;font-size:1rem;color:#1d4ed8">12</div><div>Mutations analysées</div>
+          </div>
+          <div style="flex:1;background:#fff7ed;border-radius:7px;padding:8px;text-align:center;font-size:9px;border-top:3px solid #f97316">
+            <div style="font-weight:800;font-size:1rem;color:#c2410c">3</div><div>Suspectes (seuil 0.5)</div>
+          </div>
+          <div style="flex:1;background:#fef2f2;border-radius:7px;padding:8px;text-align:center;font-size:9px;border-top:3px solid #ef4444">
+            <div style="font-weight:800;font-size:1rem;color:#b91c1c">0.84</div><div>Score max</div>
+          </div>
+          <div style="flex:1;background:#f0fdf4;border-radius:7px;padding:8px;text-align:center;font-size:9px;border-top:3px solid #22c55e">
+            <div style="font-weight:800;font-size:1rem;color:#15803d">0.42</div><div>Score moyen</div>
+          </div>
+        </div>
+        <table class="mock-table" style="width:100%">
+          <thead>
+            <tr><th>ID</th><th>Date</th><th>Type</th><th>Prix (Fbu)</th><th>Vendeur</th><th>Score</th><th>Niveau</th><th>Raisons</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-family:monospace;font-size:9px">M-7F2A</td>
+              <td>2026-11-03</td>
+              <td><span class="mock-badge" style="background:#dbeafe;color:#1d4ed8">Vente</span></td>
+              <td>150 000 000</td>
+              <td>Nkurunziza</td>
+              <td><span class="mock-badge" style="background:#fef2f2;color:#b91c1c">0.84</span></td>
+              <td><span class="mock-badge" style="background:#fef2f2;color:#b91c1c">CRITIQUE</span></td>
+              <td style="font-size:9px;color:#64748b">Prix élevé, acheteur nouveau</td>
+            </tr>
+            <tr>
+              <td style="font-family:monospace;font-size:9px">M-3B8C</td>
+              <td>2026-10-18</td>
+              <td><span class="mock-badge" style="background:#dbeafe;color:#1d4ed8">Donation</span></td>
+              <td>0</td>
+              <td>Ndayishimiye</td>
+              <td><span class="mock-badge" style="background:#fefce8;color:#a16207">0.61</span></td>
+              <td><span class="mock-badge" style="background:#fef9c3;color:#a16207">MOYEN</span></td>
+              <td style="font-size:9px;color:#64748b">Prix nul, délai court</td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="margin-top:8px;font-size:9px;color:#64748b;display:flex;gap:12px">
+          <span>Seuil risque: <select style="font-size:9px;border:1px solid #e2e8f0;border-radius:5px;padding:1px 5px"><option>0.5</option></select></span>
+          <span>Algorithmes : Isolation Forest + Z-Score + Règles métier</span>
+        </div>
+      </div>
+    </div>
+    <p class="caption">Tableau mutations suspectes avec IA : score risque 0.0–1.0, niveaux CRITIQUE/MOYEN/NORMAL, filtres. URL : /saisie/mutations-suspectes</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       ÉCRAN 7 : EXPLORATEUR SPARQL
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title"><span class="ico">🔍</span> Écran 7 — Explorateur SPARQL</div>
+
+    <div class="screen-wrap">
+      <div class="screen-bar">
+        <div class="screen-dot" style="background:#ff5f57"></div>
+        <div class="screen-dot" style="background:#febc2e"></div>
+        <div class="screen-dot" style="background:#28c840"></div>
+        <div class="screen-url">http://127.0.0.1:5000/sparql</div>
+      </div>
+      <div class="screen-body" style="padding:14px;display:flex;gap:12px">
+        <!-- Panel gauche -->
+        <div style="width:200px;flex-shrink:0">
+          <div style="font-size:10px;font-weight:600;margin-bottom:7px;color:#334155">📂 Requêtes prédéfinies</div>
+          <div style="font-size:9px;display:flex;flex-direction:column;gap:4px">
+            <div style="padding:5px 8px;background:#eff6ff;border-left:3px solid #3b82f6;border-radius:4px;cursor:pointer">Toutes les parcelles</div>
+            <div style="padding:5px 8px;background:#f1f5f9;border-radius:4px;cursor:pointer">Mutations récentes</div>
+            <div style="padding:5px 8px;background:#f1f5f9;border-radius:4px;cursor:pointer">Chevauchements géom.</div>
+            <div style="padding:5px 8px;background:#f1f5f9;border-radius:4px;cursor:pointer">Historique propriétaire</div>
+            <div style="padding:5px 8px;background:#f1f5f9;border-radius:4px;cursor:pointer">Score fraude > 0.7</div>
+            <div style="padding:5px 8px;background:#f1f5f9;border-radius:4px;cursor:pointer">Communes actives</div>
+          </div>
+        </div>
+        <!-- Panel principal -->
+        <div style="flex:1">
+          <div style="background:#1e293b;border-radius:8px;padding:10px;font-family:monospace;font-size:9px;color:#94a3b8;margin-bottom:8px;line-height:1.6">
+            <span style="color:#818cf8">PREFIX</span> <span style="color:#22c55e">cadastre:</span> &lt;http://cadastre.burundi.rdf/&gt;<br>
+            <span style="color:#818cf8">SELECT</span> <span style="color:#fbbf24">?parcelle ?commune ?superficie</span><br>
+            <span style="color:#818cf8">WHERE</span> {<br>
+            &nbsp;&nbsp;?parcelle <span style="color:#22c55e">rdf:type</span> cadastre:Parcelle ;<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#22c55e">cadastre:superficie</span> ?superficie ;<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#22c55e">cadastre:estSitueDans</span> ?c .<br>
+            &nbsp;&nbsp;?c <span style="color:#22c55e">cadastre:nomCommune</span> ?commune .<br>
+            } <span style="color:#818cf8">ORDER BY</span> ?commune
+          </div>
+          <table class="mock-table" style="width:100%;font-size:9px">
+            <thead><tr><th>parcelle</th><th>commune</th><th>superficie</th></tr></thead>
+            <tbody>
+              <tr><td style="font-family:monospace">cadastre:parcelle/P-A1B2</td><td>Bujumbura</td><td>2 500.0</td></tr>
+              <tr><td style="font-family:monospace">cadastre:parcelle/P-C3D4</td><td>Makamba</td><td>8 200.0</td></tr>
+              <tr><td style="font-family:monospace">cadastre:parcelle/P-E5F6</td><td>Ngozi</td><td>1 100.0</td></tr>
+            </tbody>
+          </table>
+          <div style="font-size:9px;color:#64748b;margin-top:5px">47 résultats en 0.08s · Export CSV/JSON disponible</div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">Explorateur SPARQL interactif : 12+ requêtes prédéfinies + éditeur libre. Résultats en temps réel. URL : /sparql</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       FONCTIONNALITÉS
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title"><span class="ico">⚙️</span> Fonctionnalités complètes</div>
+
+    <div class="feat-grid">
+      <div class="feat-item">
+        <div class="feat-ico" style="background:#eff6ff">🗺️</div>
+        <div>
+          <div class="feat-title">Gestion cadastrale</div>
+          <div class="feat-desc">CRUD parcelles, titres, propriétaires, mutations et actes notariés. Formulaires avec validation SHACL temps réel.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-ico" style="background:#fdf4ff">🔍</div>
+        <div>
+          <div class="feat-title">Requêtes SPARQL</div>
+          <div class="feat-desc">Explorateur SPARQL avec 12 requêtes prédéfinies + éditeur libre. Résultats en temps réel sur le graphe RDF.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-ico" style="background:#f0fdf4">🧠</div>
+        <div>
+          <div class="feat-title">Intelligence Artificielle GNN</div>
+          <div class="feat-desc">6 capacités : centralité PageRank, communautés Louvain, prédiction liens, classification, anomalies, embeddings Node2Vec.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-ico" style="background:#fef2f2">🚨</div>
+        <div>
+          <div class="feat-title">Détection de fraude</div>
+          <div class="feat-desc">Isolation Forest + Z-Score + règles métier. Alertes automatiques sur mutations à haut risque. Score 0.0–1.0.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-ico" style="background:#fff7ed">📐</div>
+        <div>
+          <div class="feat-title">Validation SHACL</div>
+          <div class="feat-desc">Contraintes W3C SHACL sur toutes les entités. API /api/valider-saisie pour validation avant persistance.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-ico" style="background:#f0f9ff">🗺️</div>
+        <div>
+          <div class="feat-title">Carte Leaflet interactive</div>
+          <div class="feat-desc">Parcelles géoréférencées (WKT → Leaflet) avec clustering MarkerCluster, filtres commune/usage, popups.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-ico" style="background:#fefce8">📥</div>
+        <div>
+          <div class="feat-title">Exports multi-formats</div>
+          <div class="feat-desc">PDF certificats, Excel multi-feuilles, GeoJSON, Shapefile (ZIP), KML Google Earth. Export CSV audit avec PROV-O.</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-ico" style="background:#fdf4ff">📊</div>
+        <div>
+          <div class="feat-title">Visualisations</div>
+          <div class="feat-desc">Dashboard Chart.js, 9 graphes statistiques NetworkX, graphe RDF interactif, éditeur de graphes.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       NORMES & CONFORMITÉ
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title"><span class="ico">✅</span> Conformité aux Normes Internationales</div>
+
+    <div class="card">
+      <div class="grid-2" style="gap:20px">
+        <div>
+          <div style="font-weight:600;font-size:.9rem;margin-bottom:10px;color:#334155">Standards W3C (Web Sémantique)</div>
+          <div>
+            <span class="norm-badge">🔵 RDF 1.1</span>
+            <span class="norm-badge">🔵 OWL 2</span>
+            <span class="norm-badge">🔵 SPARQL 1.1</span>
+            <span class="norm-badge">🔵 SHACL</span>
+            <span class="norm-badge">🔵 PROV-O</span>
+            <span class="norm-badge">🔵 JSON-LD</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:.9rem;margin-bottom:10px;color:#334155">Standards Géospatiaux</div>
+          <div>
+            <span class="norm-badge" style="background:#f0fdf4;border-color:#bbf7d0;color:#15803d">🟢 ISO 19152 LADM</span>
+            <span class="norm-badge" style="background:#f0fdf4;border-color:#bbf7d0;color:#15803d">🟢 GeoSPARQL</span>
+            <span class="norm-badge" style="background:#f0fdf4;border-color:#bbf7d0;color:#15803d">🟢 GeoJSON RFC 7946</span>
+            <span class="norm-badge" style="background:#f0fdf4;border-color:#bbf7d0;color:#15803d">🟢 WKT ISO 19125</span>
+            <span class="norm-badge" style="background:#f0fdf4;border-color:#bbf7d0;color:#15803d">🟢 Shapefile ESRI</span>
+          </div>
+        </div>
+      </div>
+      <hr style="margin:16px 0;border-color:#f1f5f9">
+      <div style="font-weight:600;font-size:.9rem;margin-bottom:12px;color:#334155">Score de maturité par composant</div>
+      <div class="progress-row">
+        <div class="progress-label">Graphes de connaissances</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:90%;background:#22c55e"></div></div>
+        <div class="progress-val" style="color:#15803d">9/10</div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-label">Analyse IA / GNN</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:80%;background:#22c55e"></div></div>
+        <div class="progress-val" style="color:#15803d">8/10</div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-label">Validation SHACL</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:80%;background:#22c55e"></div></div>
+        <div class="progress-val" style="color:#15803d">8/10</div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-label">Gestion des données</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:80%;background:#22c55e"></div></div>
+        <div class="progress-val" style="color:#15803d">8/10</div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-label">Interface utilisateur</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:75%;background:#3b82f6"></div></div>
+        <div class="progress-val" style="color:#1d4ed8">7.5/10</div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-label">Exports multi-formats</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:85%;background:#22c55e"></div></div>
+        <div class="progress-val" style="color:#15803d">8.5/10</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       ARCHITECTURE TECHNIQUE
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title"><span class="ico">🏗️</span> Architecture Technique</div>
+
+    <div class="grid-3">
+      <div class="card">
+        <div style="font-weight:700;font-size:.9rem;margin-bottom:10px;color:#1d4ed8">🌐 Frontend</div>
+        <div>
+          <span class="tech-pill" style="background:#eff6ff;color:#1d4ed8">HTML5 / CSS3</span>
+          <span class="tech-pill" style="background:#eff6ff;color:#1d4ed8">Bootstrap 5</span>
+          <span class="tech-pill" style="background:#eff6ff;color:#1d4ed8">Chart.js</span>
+          <span class="tech-pill" style="background:#eff6ff;color:#1d4ed8">Leaflet.js</span>
+          <span class="tech-pill" style="background:#eff6ff;color:#1d4ed8">DataTables</span>
+          <span class="tech-pill" style="background:#eff6ff;color:#1d4ed8">Bootstrap Icons</span>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:700;font-size:.9rem;margin-bottom:10px;color:#15803d">⚙️ Backend</div>
+        <div>
+          <span class="tech-pill" style="background:#f0fdf4;color:#15803d">Python 3.14</span>
+          <span class="tech-pill" style="background:#f0fdf4;color:#15803d">Flask 3.1</span>
+          <span class="tech-pill" style="background:#f0fdf4;color:#15803d">RDFlib 6</span>
+          <span class="tech-pill" style="background:#f0fdf4;color:#15803d">NetworkX 3</span>
+          <span class="tech-pill" style="background:#f0fdf4;color:#15803d">Flask-Login</span>
+          <span class="tech-pill" style="background:#f0fdf4;color:#15803d">Flask-Caching</span>
+          <span class="tech-pill" style="background:#f0fdf4;color:#15803d">Flask-Babel</span>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:700;font-size:.9rem;margin-bottom:10px;color:#7e22ce">📦 Données & IA</div>
+        <div>
+          <span class="tech-pill" style="background:#fdf4ff;color:#7e22ce">RDF Turtle</span>
+          <span class="tech-pill" style="background:#fdf4ff;color:#7e22ce">PyShacl</span>
+          <span class="tech-pill" style="background:#fdf4ff;color:#7e22ce">Scikit-learn</span>
+          <span class="tech-pill" style="background:#fdf4ff;color:#7e22ce">NumPy</span>
+          <span class="tech-pill" style="background:#fdf4ff;color:#7e22ce">GeoPandas</span>
+          <span class="tech-pill" style="background:#fdf4ff;color:#7e22ce">Shapely</span>
+          <span class="tech-pill" style="background:#fdf4ff;color:#7e22ce">ReportLab</span>
+          <span class="tech-pill" style="background:#fdf4ff;color:#7e22ce">OpenPyXL</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:0">
+      <div style="font-weight:700;font-size:.9rem;margin-bottom:12px;color:#334155">📂 Structure du projet</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;font-size:.8rem">
+        <div>
+          <div style="font-weight:600;color:#0f4c81;margin-bottom:5px">gestion_immobiliere/</div>
+          <div style="color:#64748b;line-height:1.9">
+            donnees/ (graphe RDF)<br>
+            ontologie/ (LADM OWL)<br>
+            sparql/ (requêtes)<br>
+            validation/ (SHACL)<br>
+            ia/ (détection fraude)<br>
+            gnn_analysis.py (GNN)<br>
+            alertes/ (webhooks)<br>
+            indicateurs/
+          </div>
+        </div>
+        <div>
+          <div style="font-weight:600;color:#0f4c81;margin-bottom:5px">web/</div>
+          <div style="color:#64748b;line-height:1.9">
+            routes.py<br>
+            routes_saisie.py<br>
+            routes_gnn.py<br>
+            routes_export.py<br>
+            routes_graphes.py<br>
+            routes_auth.py<br>
+            static/ (CSS/JS)<br>
+            templates/
+          </div>
+        </div>
+        <div>
+          <div style="font-weight:600;color:#0f4c81;margin-bottom:5px">data/ & docs/</div>
+          <div style="color:#64748b;line-height:1.9">
+            cadastre.ttl (ABox)<br>
+            ontologie.ttl (TBox)<br>
+            shapes.ttl (SHACL)<br>
+            cadastre.jsonld<br>
+            docs/gnn/ (guides)<br>
+            app.py (entrée)<br>
+            requirements.txt
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       GUIDE DE LANCEMENT
+  ══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-title"><span class="ico">🚀</span> Démarrage de l'Application</div>
+
+    <div class="card">
+      <div class="grid-2" style="gap:20px">
+        <div>
+          <div style="font-weight:600;margin-bottom:8px">Prérequis</div>
+          <div style="font-size:.85rem;color:#334155;line-height:2">
+            • Python 3.10+ installé<br>
+            • pip install -r requirements.txt<br>
+            • Données : <code>data/cadastre.ttl</code>
+          </div>
+          <div style="margin-top:12px">
+            <div style="font-weight:600;margin-bottom:8px">Lancement</div>
+            <div style="background:#1e293b;border-radius:8px;padding:12px;font-family:monospace;font-size:.82rem;color:#94a3b8;line-height:1.9">
+              <span style="color:#64748b"># Depuis le dossier GestionImmobiliere</span><br>
+              <span style="color:#22c55e">$</span> python app.py<br>
+              <br>
+              <span style="color:#64748b"># Accéder dans le navigateur</span><br>
+              <span style="color:#fbbf24">http://127.0.0.1:5000/dashboard</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="font-weight:600;margin-bottom:8px">Accès et navigation</div>
+          <table class="mock-table" style="width:100%">
+            <thead><tr><th>Section</th><th>URL</th></tr></thead>
+            <tbody>
+              <tr><td>Dashboard</td><td style="font-family:monospace">/dashboard</td></tr>
+              <tr><td>Parcelles (liste)</td><td style="font-family:monospace">/parcelles</td></tr>
+              <tr><td>Parcelles (carte)</td><td style="font-family:monospace">/parcelles/carte</td></tr>
+              <tr><td>Saisie de données</td><td style="font-family:monospace">/saisie</td></tr>
+              <tr><td>Mutations suspectes</td><td style="font-family:monospace">/saisie/mutations-suspectes</td></tr>
+              <tr><td>Explorateur SPARQL</td><td style="font-family:monospace">/sparql</td></tr>
+              <tr><td>GNN Portail</td><td style="font-family:monospace">/gnn</td></tr>
+              <tr><td>GNN Centralité</td><td style="font-family:monospace">/gnn/centralite</td></tr>
+              <tr><td>GNN Communautés</td><td style="font-family:monospace">/gnn/communautes</td></tr>
+              <tr><td>Centre exports</td><td style="font-family:monospace">/admin/exports</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════════════ -->
+  <div class="footer">
+    <div style="font-size:1.1rem;margin-bottom:6px">🗺️ SIG Cadastral Burundi v1.1</div>
+    <div>École Normale Supérieure EZE — Burundi · Décembre 2026</div>
+    <div style="margin-top:6px">
+      Standards : W3C (RDF/OWL/SPARQL/SHACL/PROV-O) · ISO 19152 LADM · OGC GeoSPARQL · INSPIRE
+    </div>
+    <div style="margin-top:8px;font-size:.75rem">Document de présentation académique — Confidentiel usage interne</div>
+  </div>
+
+</div>
+</body>
+</html>
