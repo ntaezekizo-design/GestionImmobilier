@@ -60,8 +60,27 @@ def init_babel(app):
 
     @app.context_processor
     def inject_locale():
-        """Inject get_locale into every Jinja2 template context."""
-        return dict(get_locale=get_locale)
+        """Inject get_locale and url_lang into every Jinja2 template context."""
+        from flask import request as _req
+        from urllib.parse import urlparse, urlencode, parse_qs, urlunparse
+
+        def url_lang(lang_code):
+            """Retourne l'URL courante avec le paramètre lang remplacé/ajouté.
+            Fonctionne pour toutes les routes, y compris celles avec des params (ex: /graphes/nx/<nom>).
+            """
+            parsed = urlparse(_req.url)
+            params = parse_qs(parsed.query, keep_blank_values=True)
+            params['lang'] = [lang_code]
+            # Aplatir le dict (parse_qs retourne des listes)
+            flat = {k: v[0] for k, v in params.items()}
+            new_query = urlencode(flat)
+            new_url = urlunparse((
+                parsed.scheme, parsed.netloc, parsed.path,
+                parsed.params, new_query, ''
+            ))
+            return new_url
+
+        return dict(get_locale=get_locale, url_lang=url_lang)
 
     return babel
 

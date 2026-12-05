@@ -12,7 +12,7 @@
   <ul class="dropdown-menu dropdown-menu-end">
     <!-- FRANÇAIS -->
     <li>
-      <a class="dropdown-item {% if get_locale() == 'fr' %}active{% endif %}" href="{{ url_for(request.endpoint, _external=True) }}?lang=fr" title="Français">
+      <a class="dropdown-item {% if get_locale() == 'fr' %}active{% endif %}" href="{{ url_lang('fr') }}" title="Français">
         <span class="me-2">🇫🇷</span>
         <strong>Français</strong>
         {% if get_locale() == 'fr' %}<i class="bi bi-check-lg ms-2"></i>{% endif %}
@@ -21,7 +21,7 @@
     
     <!-- KIRUNDI -->
     <li>
-      <a class="dropdown-item {% if get_locale() == 'rn' %}active{% endif %}" href="{{ url_for(request.endpoint, _external=True) }}?lang=rn" title="Ikinyarwanda">
+      <a class="dropdown-item {% if get_locale() == 'rn' %}active{% endif %}" href="{{ url_lang('rn') }}" title="Ikinyarwanda">
         <span class="me-2">🇧🇮</span>
         <strong>Ikinyarwanda</strong>
         {% if get_locale() == 'rn' %}<i class="bi bi-check-lg ms-2"></i>{% endif %}
@@ -30,7 +30,7 @@
     
     <!-- ENGLISH -->
     <li>
-      <a class="dropdown-item {% if get_locale() == 'en' %}active{% endif %}" href="{{ url_for(request.endpoint, _external=True) }}?lang=en" title="English">
+      <a class="dropdown-item {% if get_locale() == 'en' %}active{% endif %}" href="{{ url_lang('en') }}" title="English">
         <span class="me-2">🇬🇧</span>
         <strong>English</strong>
         {% if get_locale() == 'en' %}<i class="bi bi-check-lg ms-2"></i>{% endif %}
