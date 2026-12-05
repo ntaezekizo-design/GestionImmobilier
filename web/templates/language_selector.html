@@ -3,7 +3,6 @@
 
 <div class="language-selector dropdown" id="langSelector">
   <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Changer la langue / Guhindura Ururimi / Change Language">
-    <!-- Current Language Icon + Code -->
     <span id="currentLangFlag" class="me-2">🇫🇷</span>
     <span id="currentLangCode">FR</span>
     <i class="bi bi-chevron-down ms-1"></i>
@@ -12,7 +11,8 @@
   <ul class="dropdown-menu dropdown-menu-end">
     <!-- FRANÇAIS -->
     <li>
-      <a class="dropdown-item {% if get_locale() == 'fr' %}active{% endif %}" href="{{ url_lang('fr') }}" title="Français">
+      <a class="dropdown-item {% if get_locale() == 'fr' %}active{% endif %}"
+         href="#" onclick="switchLang('fr'); return false;" title="Français">
         <span class="me-2">🇫🇷</span>
         <strong>Français</strong>
         {% if get_locale() == 'fr' %}<i class="bi bi-check-lg ms-2"></i>{% endif %}
@@ -21,7 +21,8 @@
     
     <!-- KIRUNDI -->
     <li>
-      <a class="dropdown-item {% if get_locale() == 'rn' %}active{% endif %}" href="{{ url_lang('rn') }}" title="Ikinyarwanda">
+      <a class="dropdown-item {% if get_locale() == 'rn' %}active{% endif %}"
+         href="#" onclick="switchLang('rn'); return false;" title="Ikinyarwanda">
         <span class="me-2">🇧🇮</span>
         <strong>Ikinyarwanda</strong>
         {% if get_locale() == 'rn' %}<i class="bi bi-check-lg ms-2"></i>{% endif %}
@@ -30,7 +31,8 @@
     
     <!-- ENGLISH -->
     <li>
-      <a class="dropdown-item {% if get_locale() == 'en' %}active{% endif %}" href="{{ url_lang('en') }}" title="English">
+      <a class="dropdown-item {% if get_locale() == 'en' %}active{% endif %}"
+         href="#" onclick="switchLang('en'); return false;" title="English">
         <span class="me-2">🇬🇧</span>
         <strong>English</strong>
         {% if get_locale() == 'en' %}<i class="bi bi-check-lg ms-2"></i>{% endif %}
@@ -40,41 +42,38 @@
 </div>
 
 <script>
-  // Update language selector display on page load
+  function switchLang(lang) {
+    // Manipuler l'URL côté JS — aucune dépendance serveur, fonctionne partout
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', lang);
+    window.location.href = url.toString();
+  }
+
   function updateLanguageSelectorDisplay() {
     const urlParams = new URLSearchParams(window.location.search);
     const lang = urlParams.get('lang') || localStorage.getItem('language') || 'fr';
     
     const langMap = {
-      'fr': { flag: '🇫🇷', code: 'FR', name: 'Français' },
-      'rn': { flag: '🇧🇮', code: 'RN', name: 'Ikinyarwanda' },
-      'en': { flag: '🇬🇧', code: 'EN', name: 'English' }
+      'fr': { flag: '🇫🇷', code: 'FR' },
+      'rn': { flag: '🇧🇮', code: 'RN' },
+      'en': { flag: '🇬🇧', code: 'EN' }
     };
     
-    const langInfo = langMap[lang] || langMap['fr'];
-    document.getElementById('currentLangFlag').textContent = langInfo.flag;
-    document.getElementById('currentLangCode').textContent = langInfo.code;
-    
-    // Store language preference
+    const info = langMap[lang] || langMap['fr'];
+    const flagEl = document.getElementById('currentLangFlag');
+    const codeEl = document.getElementById('currentLangCode');
+    if (flagEl) flagEl.textContent = info.flag;
+    if (codeEl) codeEl.textContent = info.code;
     localStorage.setItem('language', lang);
   }
   
-  // Initialize on page load
   document.addEventListener('DOMContentLoaded', updateLanguageSelectorDisplay);
 </script>
 
 <style>
-  .language-selector {
-    margin: 0 10px;
-  }
-  
+  .language-selector { margin: 0 10px; }
   .language-selector .dropdown-item.active {
-    background-color: #f8b90e;
-    color: #000;
-    font-weight: bold;
+    background-color: #f8b90e; color: #000; font-weight: bold;
   }
-  
-  .language-selector .dropdown-item:hover {
-    background-color: #fff3cd;
-  }
+  .language-selector .dropdown-item:hover { background-color: #fff3cd; }
 </style>

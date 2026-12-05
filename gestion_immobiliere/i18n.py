@@ -58,34 +58,10 @@ def init_babel(app):
         logger.warning("flask_babel not installed — multi-language disabled, using French only.")
         babel = None
 
-    # ── Helpers Jinja2 globaux (disponibles même avec le cache Flask-Caching) ──
-    from urllib.parse import urlparse, urlencode, parse_qs, urlunparse
-
-    def _url_lang(lang_code):
-        """Retourne l'URL courante avec ?lang= mis à jour.
-        Enregistré comme global Jinja2 pour être disponible même dans les
-        réponses servies par Flask-Caching (où les context_processors ne tournent pas).
-        """
-        from flask import request as _req
-        try:
-            parsed = urlparse(_req.url)
-            params = parse_qs(parsed.query, keep_blank_values=True)
-            params['lang'] = [lang_code]
-            flat = {k: v[0] for k, v in params.items()}
-            return urlunparse((
-                parsed.scheme, parsed.netloc, parsed.path,
-                parsed.params, urlencode(flat), ''
-            ))
-        except Exception:
-            return f'?lang={lang_code}'
-
-    # Enregistrement comme global Jinja2 — persiste indépendamment des context processors
-    app.jinja_env.globals['url_lang'] = _url_lang
-
-    # Context processor pour get_locale (non caché, appelé à chaque requête)
+    # Context processor pour get_locale uniquement
     @app.context_processor
     def inject_locale():
-        return dict(get_locale=get_locale, url_lang=_url_lang)
+        return dict(get_locale=get_locale)
 
     return babel
 
