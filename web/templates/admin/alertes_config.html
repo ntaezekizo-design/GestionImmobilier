@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Configuration des alertes{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-bell me-2"></i>Configuration des alertes</h1>
+  <p>Configurez les seuils d'alerte et les canaux de notification (email, webhooks)</p>
+</div>
+
+{% if config_msg %}
+<div class="alert alert-{{ 'success' if config_saved else 'warning' }} alert-dismissible fade show">
+  {{ config_msg }}
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <!-- Colonne gauche: Seuils d'alerte -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-primary bg-opacity-10 border-bottom">
+        <h5 class="card-title mb-0">
+          <i class="bi bi-sliders me-2"></i>Seuils d'alerte automatiques
+        </h5>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <!-- Seuil prix mutation -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold">
+              Seuil prix mutation <span class="text-danger">*</span>
+            </label>
+            <div class="input-group">
+              <input type="number" name="seuil_prix" class="form-control" 
+                     value="100000000" min="0" step="1000000" required />
+              <span class="input-group-text">Fbu</span>
+            </div>
+            <small class="text-muted d-block mt-2">
+              <i class="bi bi-info-circle me-1"></i>
+              Toute mutation dépassant ce prix déclenchera une alerte.
+              Par défaut : 100 millions Fbu.
+            </small>
+          </div>
+
+          <!-- Seuil IA fraude -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold">
+              Seuil score IA fraude <span class="text-danger">*</span>
+            </label>
+            <div class="input-group">
+              <input type="number" name="seuil_ia" class="form-control" 
+                     value="0.8" min="0" max="1" step="0.1" required />
+              <span class="input-group-text">(0.0–1.0)</span>
+            </div>
+            <small class="text-muted d-block mt-2">
+              <i class="bi bi-info-circle me-1"></i>
+              Score IA > ce seuil = alerte. Par défaut : 0.8 (haut risque).
+              <br />
+              Échelle: 0.0–0.5 = Normal | 0.5–0.8 = Moyen | 0.8–1.0 = Critique
+            </small>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-save me-1"></i>Sauvegarder les seuils
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Colonne droite: Canaux de notification -->
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm mb-3">
+      <div class="card-header bg-success bg-opacity-10 border-bottom">
+        <h5 class="card-title mb-0">
+          <i class="bi bi-mailbox me-2"></i>Canaux de notification
+        </h5>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <!-- Notifications par email -->
+          <div class="mb-4">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" name="email_enabled" id="emailEnabled" />
+              <label class="form-check-label" for="emailEnabled">
+                <strong>Notifications par email</strong>
+              </label>
+            </div>
+            <div class="mt-2 p-3 bg-light rounded" style="display: none;" id="emailConfig">
+              <small class="text-muted d-block mb-2">
+                <i class="bi bi-info-circle me-1"></i>
+                Les alertes seront envoyées aux adresses configurées en fichier.
+                (Variables d'environnement: SMTP_SERVER, SMTP_PORT, SENDER, PASSWORD)
+              </small>
+              <div class="alert alert-info small mb-0">
+                À implémenter: Configurer via fichier <code>.env</code> ou variables d'environnement.
+              </div>
+            </div>
+          </div>
+
+          <!-- Webhooks -->
+          <div class="mb-4">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" name="webhook_enabled" id="webhookEnabled" />
+              <label class="form-check-label" for="webhookEnabled">
+                <strong>Webhooks (HTTP POST)</strong>
+              </label>
+            </div>
+            <div class="mt-2 p-3 bg-light rounded" style="display: none;" id="webhookConfig">
+              <label class="form-label">URL de webhook</label>
+              <input type="url" name="webhook_url" class="form-control" 
+                     placeholder="https://votre-service.com/alertes" />
+              <small class="text-muted d-block mt-2">
+                <i class="bi bi-info-circle me-1"></i>
+                Les alertes seront POSTées en JSON à cet endpoint.
+              </small>
+            </div>
+          </div>
+
+          <!-- Logs -->
+          <div class="mb-4">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" checked disabled />
+              <label class="form-check-label">
+                <strong>Journalisation (logs)</strong>
+              </label>
+            </div>
+            <div class="p-3 bg-light rounded">
+              <small class="text-muted d-block">
+                <i class="bi bi-info-circle me-1"></i>
+                <strong>Toujours activée.</strong> Les alertes sont enregistrées dans les logs applicatifs.
+              </small>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-success w-100">
+            <i class="bi bi-save me-1"></i>Sauvegarder les canaux
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Exemple d'alerte -->
+    <div class="card border-0 shadow-sm bg-warning bg-opacity-10">
+      <div class="card-header bg-warning bg-opacity-25 border-bottom">
+        <h6 class="card-title mb-0">
+          <i class="bi bi-bell me-2"></i>Exemple d'alerte
+        </h6>
+      </div>
+      <div class="card-body small font-monospace" style="font-size: 0.75rem;">
+        <pre>ALERTE FRAUDE — Mutation suspecte détectée
+ID: M-ABC12345
+Prix: 150,000,000 Fbu (> 100M)
+Score IA: 0.85 (> 0.8) → CRITIQUE
+Raisons: Prix élevé, Acheteur nouveau, Délai court</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts pour afficher/masquer sections -->
+<script>
+  document.getElementById("emailEnabled").addEventListener("change", function() {
+    document.getElementById("emailConfig").style.display = this.checked ? "block" : "none";
+  });
+  
+  document.getElementById("webhookEnabled").addEventListener("change", function() {
+    document.getElementById("webhookConfig").style.display = this.checked ? "block" : "none";
+  });
+</script>
+{% endblock %}

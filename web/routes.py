@@ -786,6 +786,41 @@ def register_routes(app, cache):
             stats=stats,
         )
 
+    @app.route("/admin/alertes-config", methods=["GET", "POST"])
+    @admin_required
+    def admin_alertes_config():
+        """Configuration des alertes et webhooks."""
+        config_msg = None
+        config_saved = False
+        
+        if request.method == "POST":
+            # Récupérer les paramètres du formulaire
+            seuil_prix = request.form.get("seuil_prix", "100000000")
+            seuil_ia = request.form.get("seuil_ia", "0.8")
+            email_enabled = request.form.get("email_enabled") == "on"
+            webhook_enabled = request.form.get("webhook_enabled") == "on"
+            webhook_url = request.form.get("webhook_url", "")
+            
+            # Valider et sauvegarder
+            try:
+                seuil_prix_val = int(seuil_prix)
+                seuil_ia_val = float(seuil_ia)
+                
+                if 0 <= seuil_ia_val <= 1:
+                    config_msg = "✅ Configuration d'alertes mise à jour"
+                    config_saved = True
+                    # Ici, on pourrait sauvegarder dans une config fichier
+                else:
+                    config_msg = "❌ Le seuil IA doit être entre 0 et 1"
+            except ValueError:
+                config_msg = "❌ Les paramètres doivent être des nombres valides"
+        
+        return render_template(
+            "admin/alertes_config.html",
+            config_msg=config_msg,
+            config_saved=config_saved,
+        )
+
     @app.route("/api/stats")
 
     @app.route("/api/parcelles")

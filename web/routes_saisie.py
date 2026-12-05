@@ -14,6 +14,7 @@ from .graphe_singleton import get_graphe
 from rdflib import URIRef, Literal, BNode
 from rdflib.namespace import RDF, XSD
 from gestion_immobiliere.auth import admin_required
+from gestion_immobiliere.alertes import AlerteManager
 
 from gestion_immobiliere.ontologie.namespaces import (
     CADASTRE, PARCELLE, TITRE, PROPRIO, ACTE, COMMUNE, ACTIVITE, GEO, SF, PROV
@@ -151,6 +152,28 @@ def _verifier_entite_existe(namespace_uri, entity_type):
         return len(query_result) > 0
     except Exception:
         return False
+
+
+def _get_nom_proprio(proprio_id: str) -> str:
+    """Récupère le nom d'un propriétaire par son ID"""
+    try:
+        gc = get_graphe()
+        g = gc.g
+        from gestion_immobiliere.sparql.queries import PREFIXES
+        from gestion_immobiliere.sparql.requetes import MoteurSPARQL
+        
+        moteur = MoteurSPARQL(gc)
+        q = PREFIXES + f"""
+        SELECT ?nom WHERE {{
+            proprio:{proprio_id} cadastre:nomProprietaire ?nom .
+        }}
+        """
+        results = moteur.executer_brut(q)
+        if results:
+            return str(results[0].get("nom", "N/A"))
+        return proprio_id
+    except Exception:
+        return proprio_id
 
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -423,6 +446,33 @@ def register_saisie_routes(app, cache):
                        Literal("0.0", datatype=XSD.decimal)))
                 _sauvegarder()
                 cache.clear()
+                
+                # Vérifier et envoyer des alertes si nécessaire
+                from gestion_immobiliere.ia.detecteur_fraude import DetecteurFraude
+                detecteur = DetecteurFraude(gc)
+                alertes = detecteur.analyser()
+                
+                # Chercher la nouvelle mutation dans les alertes
+                mutation_data = {
+                    "id": mid,
+                    "date": date_m,
+                    "type": type_m,
+                    "prix": prix_val,
+                    "vendeur": _get_nom_proprio(vendeur),
+                    "acheteur": _get_nom_proprio(acheteur),
+                }
+                
+                for alerte in alertes:
+                    if alerte.mutation_id == str(uri):
+                        # Initialiser le manager d'alertes
+                        manager = AlerteManager()
+                        manager.verifier_et_alerter(
+                            mutation_data,
+                            alerte.score,
+                            alerte.raisons
+                        )
+                        break
+                
                 flash(f"Mutation {type_m} du {date_m} (ID : {mid}) enregistrée.", "success")
                 return redirect(url_for("ia"))
 
