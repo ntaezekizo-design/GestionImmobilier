@@ -20,6 +20,55 @@ from gestion_immobiliere.ontologie.namespaces    import CADASTRE, PARCELLE, TITR
 from rdflib.namespace import RDF
 
 
+def _extraire_coords_wkt(wkt_string: str) -> list:
+    """Extrait les coordonnées [lat, lon] d'une géométrie WKT.
+    Retourne le centroïde ou le premier point disponible.
+    
+    Formats supportés:
+    - POLYGON ((lon1 lat1, lon2 lat2, ...))
+    - POINT (lon lat)
+    - LINESTRING (lon1 lat1, lon2 lat2, ...)
+    """
+    try:
+        wkt = wkt_string.strip().upper()
+        
+        if wkt.startswith("POINT"):
+            # POINT (lon lat)
+            coords_str = wkt.replace("POINT(", "").replace(")", "").strip()
+            parts = coords_str.split()
+            if len(parts) >= 2:
+                return [float(parts[1]), float(parts[0])]  # [lat, lon]
+        
+        elif wkt.startswith("POLYGON"):
+            # POLYGON ((lon1 lat1, lon2 lat2, ...))
+            # Extraire le premier ring
+            start = wkt.find("((") + 2
+            end = wkt.find("))")
+            if start > 1 and end > start:
+                coords_str = wkt[start:end]
+                points = coords_str.split(",")
+                if points:
+                    first = points[0].strip().split()
+                    if len(first) >= 2:
+                        return [float(first[1]), float(first[0])]  # [lat, lon]
+        
+        elif wkt.startswith("LINESTRING"):
+            # LINESTRING (lon1 lat1, lon2 lat2, ...)
+            coords_str = wkt.replace("LINESTRING(", "").replace(")", "").strip()
+            points = coords_str.split(",")
+            if points:
+                first = points[0].strip().split()
+                if len(first) >= 2:
+                    return [float(first[1]), float(first[0])]  # [lat, lon]
+        
+        # Fallback: Burundi centroid
+        return [-3.3, 29.9]
+    
+    except Exception as e:
+        print(f"Erreur extraction WKT: {e}")
+        return [-3.3, 29.9]  # Centroid Burundi
+
+
 def register_routes(app, cache):
 
     # ════════════════════════════════════════════════════════════════════════
@@ -124,9 +173,79 @@ def register_routes(app, cache):
         return render_template("parcelle_detail.html",
                                pid=pid, info=info, historique=hist)
 
-    # ════════════════════════════════════════════════════════════════════════
-    # TITRES FONCIERS
-    # ════════════════════════════════════════════════════════════════════════
+    @app.route("/parcelles/carte")
+    def parcelles_carte():
+        """Carte interactive Leaflet avec parcelles géoréférencées + clustering."""
+        gc     = get_graphe()
+        moteur = MoteurSPARQL(gc)
+        from gestion_immobiliere.sparql.queries import PREFIXES
+        
+        # Récupérer toutes les parcelles avec géométrie
+        rows = moteur.executer_brut(PREFIXES + """
+            SELECT ?p ?numero ?usage ?superficie ?commune ?nomCommune ?wkt ?titre ?numTitre ?valeur
+            WHERE {
+                ?p rdf:type              cadastre:Parcelle ;
+                   cadastre:numeroParcelle ?numero ;
+                   cadastre:usageParcelle  ?usage ;
+                   cadastre:superficie     ?superficie ;
+                   cadastre:estSitueDans   ?commune ;
+                   geo:hasGeometry         ?geom .
+                ?geom geo:asWKT ?wkt .
+                ?commune cadastre:nomCommune ?nomCommune .
+                OPTIONAL {
+                    ?p   cadastre:aPourTitre  ?titre .
+                    ?titre cadastre:numeroTitre ?numTitre ;
+                           cadastre:valeurEstimee ?valeur .
+                }
+            }
+        """)
+        
+        # Transformer pour GeoJSON + Leaflet
+        features = []
+        communes_uniques = set()
+        usages_uniques = set()
+        
+        for r in rows:
+            try:
+                wkt = str(r.get("wkt", ""))
+                numero = str(r.get("numero", ""))
+                usage = str(r.get("usage", ""))
+                commune = str(r.get("nomCommune", ""))
+                superficie = float(r.get("superficie", 0))
+                titre = str(r.get("numTitre", "")) if r.get("numTitre") else "Sans titre"
+                valeur = r.get("valeur", 0)
+                
+                communes_uniques.add(commune)
+                usages_uniques.add(usage)
+                
+                # Convertir WKT vers coordonnées pour Leaflet
+                # Format simplifié: extraire centroïde ou bbox du WKT
+                coords = _extraire_coords_wkt(wkt)
+                
+                if coords:
+                    feature = {
+                        "id": r.get("p", "").rsplit("/", 1)[-1],
+                        "numero": numero,
+                        "usage": usage,
+                        "commune": commune,
+                        "superficie": superficie,
+                        "titre": titre,
+                        "valeur": valeur if valeur else 0,
+                        "coords": coords,  # [lat, lon]
+                        "wkt": wkt,
+                    }
+                    features.append(feature)
+            except Exception as e:
+                print(f"Erreur parsing WKT: {e}")
+                continue
+        
+        return render_template(
+            "parcelles_carte.html",
+            features=json.dumps(features, ensure_ascii=False),
+            communes=sorted(communes_uniques),
+            usages=sorted(usages_uniques),
+            nb_parcelles=len(features),
+        )
 
     @app.route("/titres")
     def titres():

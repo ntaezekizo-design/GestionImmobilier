@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}Carte des parcelles{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('parcelles') }}">Parcelles</a></li>
+      <li class="breadcrumb-item active">Carte interactive</li>
+    </ol>
+  </nav>
+  <div class="btn-group" role="group">
+    <a href="{{ url_for('parcelles') }}" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-list me-1"></i>Liste
+    </a>
+    <a href="{{ url_for('parcelles_carte') }}" class="btn btn-sm btn-primary active">
+      <i class="bi bi-map me-1"></i>Carte
+    </a>
+  </div>
+</div>
+
+<!-- Statistiques -->
+<div class="alert alert-info d-flex align-items-center mb-3">
+  <i class="bi bi-info-circle me-2"></i>
+  <strong>{{ nb_parcelles }}</strong> parcelle(s) géoréférencée(s) affichée(s) sur la carte du Burundi.
+  Utilisez les filtres pour affiner la sélection.
+</div>
+
+<!-- Filtres -->
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <label class="form-label fw-semibold">Filtre par commune</label>
+    <select id="filterCommune" class="form-select">
+      <option value="">— Toutes les communes —</option>
+      {% for c in communes %}
+      <option value="{{ c }}">{{ c }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label fw-semibold">Filtre par usage</label>
+    <select id="filterUsage" class="form-select">
+      <option value="">— Tous les usages —</option>
+      {% for u in usages %}
+      <option value="{{ u }}">{{ u }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label fw-semibold">Clustering</label>
+    <div class="btn-group w-100" role="group">
+      <input type="radio" class="btn-check" name="clustering" id="clusteringOn" value="on" checked />
+      <label class="btn btn-outline-secondary" for="clusteringOn">
+        <i class="bi bi-diagram-3 me-1"></i>Activé
+      </label>
+      <input type="radio" class="btn-check" name="clustering" id="clusteringOff" value="off" />
+      <label class="btn btn-outline-secondary" for="clusteringOff">
+        <i class="bi bi-diagram-2 me-1"></i>Désactivé
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- Carte Leaflet -->
+<div id="map" style="width: 100%; height: 600px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);"></div>
+
+<!-- Légende -->
+<div class="mt-3 p-3 border rounded bg-light">
+  <h6 class="fw-semibold mb-2"><i class="bi bi-info-circle me-1"></i>Légende</h6>
+  <div class="row g-2">
+    <div class="col-md-3">
+      <span class="badge bg-primary"><i class="bi bi-geo-alt-fill me-1"></i>Résidentiel</span>
+    </div>
+    <div class="col-md-3">
+      <span class="badge bg-success"><i class="bi bi-geo-alt-fill me-1"></i>Commercial</span>
+    </div>
+    <div class="col-md-3">
+      <span class="badge bg-warning text-dark"><i class="bi bi-geo-alt-fill me-1"></i>Agricole</span>
+    </div>
+    <div class="col-md-3">
+      <span class="badge bg-danger"><i class="bi bi-geo-alt-fill me-1"></i>Industriel</span>
+    </div>
+  </div>
+  <div class="row g-2 mt-2">
+    <div class="col-md-3">
+      <span class="badge bg-secondary"><i class="bi bi-geo-alt-fill me-1"></i>Administratif</span>
+    </div>
+    <div class="col-md-3">
+      <span class="badge bg-info"><i class="bi bi-geo-alt-fill me-1"></i>Mixte</span>
+    </div>
+    <div class="col-md-3">
+      <span class="badge bg-purple"><i class="bi bi-geo-alt-fill me-1"></i>Cultuel</span>
+    </div>
+    <div class="col-md-3">
+      <span class="badge bg-teal"><i class="bi bi-geo-alt-fill me-1"></i>Récréatif</span>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+
+<script>
+  // Données parcelles
+  const features = {{ features | safe }};
+  
+  // Couleurs par usage
+  const colorMap = {
+    "Résidentiel": "#0d6efd",   // blue
+    "Commercial": "#198754",    // green
+    "Agricole": "#ffc107",      // warning
+    "Industriel": "#dc3545",    // red
+    "Administratif": "#6c757d", // secondary
+    "Mixte": "#0dcaf0",         // info
+    "Cultuel": "#6f42c1",       // purple
+    "Récréatif": "#20c997",     // teal
+  };
+  
+  // Initialiser la carte
+  const map = L.map("map").setView([-3.3, 29.9], 7);
+  
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '© OpenStreetMap contributors',
+    maxZoom: 19,
+  }).addTo(map);
+  
+  // Groupe de marqueurs avec clustering
+  let markerClusterGroup = L.markerClusterGroup();
+  let allMarkers = [];
+  
+  // Créer marqueurs
+  features.forEach((feature) => {
+    const color = colorMap[feature.usage] || "#808080";
+    const icon = L.divIcon({
+      className: "custom-marker",
+      html: `<div style="background-color: ${color}; width: 24px; height: 24px; border-radius: 50%; border: 2px solid white; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 10px;"></div>`,
+      iconSize: [24, 24],
+      iconAnchor: [12, 12],
+    });
+    
+    const popup = `
+      <strong>${feature.numero}</strong><br>
+      <small>
+        Usage: <span class="badge" style="background-color: ${color}">${feature.usage}</span><br>
+        Commune: ${feature.commune}<br>
+        Superficie: ${feature.superficie.toLocaleString('fr-FR')} m²<br>
+        Titre: ${feature.titre}<br>
+        ${feature.valeur > 0 ? `Valeur: ${feature.valeur.toLocaleString('fr-FR')} Fbu<br>` : ""}
+        <a href="/parcelles/${feature.id}" target="_blank" class="btn btn-sm btn-info mt-2">Voir détails</a>
+      </small>
+    `;
+    
+    const marker = L.marker(feature.coords, { icon }).bindPopup(popup);
+    marker.feature = feature;  // Stocker les données du feature
+    allMarkers.push(marker);
+    markerClusterGroup.addLayer(marker);
+  });
+  
+  map.addLayer(markerClusterGroup);
+  
+  // Filtres
+  document.getElementById("filterCommune").addEventListener("change", (e) => {
+    filtrerMarkers();
+  });
+  
+  document.getElementById("filterUsage").addEventListener("change", (e) => {
+    filtrerMarkers();
+  });
+  
+  document.getElementById("clusteringOn").addEventListener("change", () => {
+    if (this.checked) {
+      map.addLayer(markerClusterGroup);
+    }
+  });
+  
+  document.getElementById("clusteringOff").addEventListener("change", function() {
+    if (this.checked) {
+      map.removeLayer(markerClusterGroup);
+      // Ajouter les marqueurs individuellement
+      allMarkers.forEach(marker => map.addLayer(marker));
+    }
+  });
+  
+  function filtrerMarkers() {
+    const commune = document.getElementById("filterCommune").value;
+    const usage = document.getElementById("filterUsage").value;
+    const useClustering = document.getElementById("clusteringOn").checked;
+    
+    // Nettoyer la carte
+    if (useClustering) {
+      map.removeLayer(markerClusterGroup);
+      markerClusterGroup.clearLayers();
+    } else {
+      allMarkers.forEach(marker => map.removeLayer(marker));
+    }
+    
+    // Filtrer et ré-ajouter
+    const filtered = allMarkers.filter(marker => {
+      const feature = marker.feature;
+      const matchCommune = !commune || feature.commune === commune;
+      const matchUsage = !usage || feature.usage === usage;
+      return matchCommune && matchUsage;
+    });
+    
+    if (useClustering) {
+      filtered.forEach(marker => markerClusterGroup.addLayer(marker));
+      map.addLayer(markerClusterGroup);
+    } else {
+      filtered.forEach(marker => map.addLayer(marker));
+    }
+  }
+  
+  // Fit bounds si données disponibles
+  if (allMarkers.length > 0) {
+    const group = new L.featureGroup(allMarkers);
+    map.fitBounds(group.getBounds());
+  }
+</script>
+
+<style>
+  #map {
+    border: 1px solid #ddd;
+  }
+  
+  .custom-marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .leaflet-popup-content {
+    font-size: 0.85rem;
+  }
+  
+  .leaflet-popup-content a {
+    display: inline-block;
+  }
+</style>
+{% endblock %}
