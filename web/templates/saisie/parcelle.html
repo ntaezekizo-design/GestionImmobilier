@@ -2,6 +2,8 @@
 {% block title %}Nouvelle parcelle{% endblock %}
 
 {% block content %}
+
+<!-- ── Fil d'Ariane ─────────────────────────────────────────────────────── -->
 <div class="d-flex justify-content-between align-items-center mb-3">
   <nav aria-label="breadcrumb">
     <ol class="breadcrumb mb-0">
@@ -15,56 +17,149 @@
 </div>
 
 <div class="row g-4">
-  <div class="col-md-7">
+
+  <!-- ══════════════════════════════════════════════════════════
+       COLONNE GAUCHE — Formulaire
+  ══════════════════════════════════════════════════════════ -->
+  <div class="col-lg-7">
     <div class="section-card">
       <h5><i class="bi bi-grid-3x3-gap me-2 text-primary"></i>Enregistrement d'une parcelle</h5>
       <p class="text-muted small mb-4">
-        Les champs marqués <span class="text-danger">*</span> sont obligatoires.
-        Modèle LADM : <strong>LA_SpatialUnit / geo:Feature</strong>.
+        Les champs <span class="text-danger fw-bold">*</span> sont obligatoires.
+        Modèle LADM : <strong>LA_SpatialUnit / geo:Feature / prov:Entity</strong>.
       </p>
 
+      <!-- Messages d'erreur -->
       {% if erreurs %}
-      <div class="alert alert-danger">
-        <i class="bi bi-exclamation-triangle me-2"></i><strong>Erreurs :</strong>
-        <ul class="mb-0 mt-1">{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>
+      <div class="alert alert-danger d-flex align-items-start gap-2">
+        <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+        <div>
+          <strong>Veuillez corriger les erreurs suivantes :</strong>
+          <ul class="mb-0 mt-1">{% for e in erreurs %}<li>{{ e }}</li>{% endfor %}</ul>
+        </div>
       </div>
       {% endif %}
 
-      <form method="POST" novalidate>
-        <!-- Numéro -->
+      <form method="POST" novalidate id="formParcelle">
+
+        <!-- ── Section 1 : Identification ──────────────────────── -->
+        <div class="mb-2 mt-1">
+          <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-2 py-1"
+                style="font-size:.75rem">
+            <i class="bi bi-123 me-1"></i>Identification
+          </span>
+        </div>
+
+        <!-- Numéro de parcelle -->
         <div class="mb-3">
           <label class="form-label fw-semibold">
             Numéro de parcelle <span class="text-danger">*</span>
           </label>
-          <input name="numero" type="text" class="form-control"
-                 placeholder="ex: BJM-026-2026"
-                 value="{{ form.numero if form else '' }}" required>
-          <div class="form-text">Format : CODE_COMMUNE-NNN-AAAA</div>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-upc-scan"></i></span>
+            <input name="numero" id="numero" type="text" class="form-control"
+                   placeholder="ex: BJM-026-2026"
+                   value="{{ form.numero if form else '' }}"
+                   pattern="[A-Z]{2,4}-\d{3,4}-\d{4}"
+                   required>
+          </div>
+          <div class="form-text">
+            Format officiel : <code>CODE_COMMUNE-NNN-AAAA</code>
+            &nbsp;·&nbsp; ex: <code>BJM-026-2026</code>, <code>NGZ-012-2025</code>
+          </div>
+        </div>
+
+        <!-- Référence cadastrale officielle -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Référence cadastrale</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-bookmark"></i></span>
+            <input name="reference_cadastrale" type="text" class="form-control"
+                   placeholder="ex: REF-BI-BJM-2026-00026"
+                   value="{{ form.reference_cadastrale if form else '' }}">
+          </div>
+          <div class="form-text">Référence du registre foncier national (optionnel).</div>
+        </div>
+
+        <!-- ── Section 2 : Caractéristiques ───────────────────── -->
+        <div class="mb-2 mt-3">
+          <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-2 py-1"
+                style="font-size:.75rem">
+            <i class="bi bi-clipboard-data me-1"></i>Caractéristiques
+          </span>
         </div>
 
         <!-- Usage -->
         <div class="mb-3">
           <label class="form-label fw-semibold">
-            Usage <span class="text-danger">*</span>
+            Usage de la parcelle <span class="text-danger">*</span>
           </label>
-          <select name="usage" class="form-select" required>
-            <option value="">— Sélectionner —</option>
+          <select name="usage" class="form-select" required id="selectUsage">
+            <option value="">— Sélectionner un usage —</option>
             {% for u in usages %}
             <option value="{{ u }}"
-              {% if form and form.usage == u %}selected{% endif %}>{{ u }}</option>
+              {% if form and form.usage == u %}selected{% endif %}>
+              {{ u }}
+            </option>
             {% endfor %}
           </select>
+          <div class="form-text">Classification LADM des types d'utilisation du sol.</div>
         </div>
 
-        <!-- Superficie -->
+        <!-- Superficie + Statut sur une ligne -->
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold">
+              Superficie (m²) <span class="text-danger">*</span>
+            </label>
+            <div class="input-group">
+              <input name="superficie" type="number" min="1" step="0.01"
+                     class="form-control"
+                     id="superficie"
+                     value="{{ form.superficie if form else '' }}"
+                     placeholder="ex: 450.50" required>
+              <span class="input-group-text fw-semibold">m²</span>
+            </div>
+            <div class="form-text" id="superficieHa"></div>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label fw-semibold">Statut de titrage</label>
+            <select name="statut_titrage" class="form-select">
+              <option value="NonTitré"  {% if not form or not form.get('statut_titrage') or form.get('statut_titrage')=='NonTitré' %}selected{% endif %}>
+                ⬜ Non titré
+              </option>
+              <option value="EnCours"   {% if form and form.get('statut_titrage')=='EnCours' %}selected{% endif %}>
+                🟡 En cours de titrage
+              </option>
+              <option value="Titré"     {% if form and form.get('statut_titrage')=='Titré' %}selected{% endif %}>
+                ✅ Titré
+              </option>
+              <option value="Contesté"  {% if form and form.get('statut_titrage')=='Contesté' %}selected{% endif %}>
+                🔴 Contesté
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Valeur estimée -->
         <div class="mb-3">
-          <label class="form-label fw-semibold">
-            Superficie (m²) <span class="text-danger">*</span>
-          </label>
-          <input name="superficie" type="number" min="1" step="0.01"
-                 class="form-control"
-                 value="{{ form.superficie if form else '' }}"
-                 placeholder="ex: 450" required>
+          <label class="form-label fw-semibold">Valeur estimée (Fbu)</label>
+          <div class="input-group">
+            <input name="valeur_estimee" type="number" min="0" step="1000"
+                   class="form-control"
+                   value="{{ form.valeur_estimee if form else '' }}"
+                   placeholder="ex: 12 500 000">
+            <span class="input-group-text fw-bold">Fbu</span>
+          </div>
+          <div class="form-text">Estimation en francs burundais (optionnel).</div>
+        </div>
+
+        <!-- ── Section 3 : Localisation ───────────────────────── -->
+        <div class="mb-2 mt-3">
+          <span class="badge bg-warning bg-opacity-10 text-warning border border-warning-subtle px-2 py-1"
+                style="font-size:.75rem">
+            <i class="bi bi-geo-alt me-1"></i>Localisation
+          </span>
         </div>
 
         <!-- Commune -->
@@ -73,7 +168,7 @@
             Commune <span class="text-danger">*</span>
           </label>
           <select name="commune" class="form-select" required>
-            <option value="">— Sélectionner —</option>
+            <option value="">— Sélectionner une commune —</option>
             {% set current_prov = '' %}
             {% for cid, cnom, prov in communes %}
               {% if prov != current_prov %}
@@ -88,70 +183,161 @@
             {% endfor %}
             {% if communes %}</optgroup>{% endif %}
           </select>
-        </div>
-
-        <!-- Géométrie WKT (optionnelle) -->
-        <div class="mb-4">
-          <label class="form-label fw-semibold">
-            Géométrie WKT <span class="text-muted">(optionnel)</span>
-          </label>
-          <textarea name="wkt" class="sparql-editor w-100" rows="4"
-                    placeholder="POLYGON((29.361 -3.382, 29.363 -3.382, 29.363 -3.384, 29.361 -3.384, 29.361 -3.382))">{{ form.wkt if form else '' }}</textarea>
           <div class="form-text">
-            Format WKT en EPSG:4326 (lon lat). Dessinez sur la carte ci-contre ou saisissez manuellement.
+            Commune introuvable ?
+            <a href="https://www.geonames.org/search.html?q=burundi&country=BI"
+               target="_blank" rel="noopener">
+              Consulter GeoNames →
+            </a>
           </div>
         </div>
 
-        <div class="d-flex gap-2">
+        <!-- Adresse / Lieu-dit -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Adresse / Lieu-dit</label>
+          <input name="adresse" type="text" class="form-control"
+                 placeholder="ex: Quartier Rohero, Avenue du Large"
+                 value="{{ form.adresse if form else '' }}">
+        </div>
+
+        <!-- ── Section 4 : Géométrie ───────────────────────────── -->
+        <div class="mb-2 mt-3">
+          <span class="badge bg-info bg-opacity-10 text-info border border-info-subtle px-2 py-1"
+                style="font-size:.75rem">
+            <i class="bi bi-bounding-box me-1"></i>Géométrie WKT
+            <span class="text-muted ms-1">(optionnel)</span>
+          </span>
+        </div>
+
+        <div class="mb-4">
+          <textarea name="wkt" id="wktField" class="form-control font-monospace"
+                    rows="3"
+                    placeholder="POLYGON((29.361 -3.382, 29.363 -3.382, 29.363 -3.384, 29.361 -3.384, 29.361 -3.382))">{{ form.wkt if form else '' }}</textarea>
+          <div class="form-text">
+            Format WKT en <strong>EPSG:4326</strong> (longitude latitude).
+            Dessinez sur la carte → ou saisissez manuellement.
+            Stocké comme <code>geo:asWKT</code> (GeoSPARQL 1.1).
+          </div>
+        </div>
+
+        <!-- ── Boutons ─────────────────────────────────────────── -->
+        <div class="d-flex gap-2 mt-4 pt-2 border-top">
           <button type="submit" class="btn btn-primary px-4">
             <i class="bi bi-save me-1"></i>Enregistrer la parcelle
           </button>
-          <a href="{{ url_for('saisie') }}" class="btn btn-outline-secondary">Annuler</a>
+          <button type="reset" class="btn btn-outline-secondary"
+                  onclick="clearPolygon()">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>Réinitialiser
+          </button>
+          <a href="{{ url_for('saisie') }}" class="btn btn-outline-secondary ms-auto">
+            Annuler
+          </a>
         </div>
+
       </form>
-    </div>
+    </div><!-- /section-card -->
   </div>
 
-  <!-- Carte de dessin -->
-  <div class="col-md-5">
-    <div class="section-card">
-      <h5><i class="bi bi-map me-2"></i>Dessiner la géométrie</h5>
-      <div id="mapDraw" style="height:420px;border-radius:8px"></div>
-      <small class="text-muted d-block mt-2">
-        Cliquez sur la carte pour placer les sommets du polygone.
-        Double-cliquez pour fermer.
+  <!-- ══════════════════════════════════════════════════════════
+       COLONNE DROITE — Carte + Infos
+  ══════════════════════════════════════════════════════════ -->
+  <div class="col-lg-5">
+
+    <!-- Carte de dessin -->
+    <div class="section-card mb-3">
+      <h6 class="fw-semibold mb-2">
+        <i class="bi bi-map me-2 text-primary"></i>Dessiner la géométrie
+      </h6>
+      <div id="mapDraw" style="height:360px;border-radius:.5rem;border:1px solid #dee2e6"></div>
+      <div class="d-flex gap-2 mt-2">
+        <button class="btn btn-sm btn-outline-primary flex-fill" onclick="finalizePolygon()">
+          <i class="bi bi-check-lg me-1"></i>Fermer le polygone
+        </button>
+        <button class="btn btn-sm btn-outline-danger" onclick="clearPolygon()">
+          <i class="bi bi-trash me-1"></i>Effacer
+        </button>
+      </div>
+      <small class="text-muted d-block mt-1">
+        Cliquez pour placer les sommets · Bouton « Fermer » ou double-clic pour finir.
       </small>
-      <button class="btn btn-sm btn-outline-danger mt-2" onclick="clearPolygon()">
-        <i class="bi bi-trash me-1"></i>Effacer
-      </button>
     </div>
 
-    <!-- Info LADM -->
-    <div class="alert alert-info mt-3 small">
-      <i class="bi bi-info-circle me-2"></i>
-      <strong>LADM LA_SpatialUnit :</strong> la géométrie sera stockée
-      comme triplet <code>geo:asWKT</code> avec le type
-      <code>geo:wktLiteral</code> (GeoSPARQL 1.1).
+    <!-- Triplets RDF générés -->
+    <div class="alert alert-primary mb-3">
+      <h6 class="fw-semibold mb-2">
+        <i class="bi bi-diagram-3 me-2"></i>Triplets RDF générés
+      </h6>
+      <ul class="small mb-0 font-monospace" style="line-height:1.9">
+        <li><code>?p rdf:type cadastre:Parcelle</code></li>
+        <li><code>?p rdf:type geo:Feature</code></li>
+        <li><code>?p rdf:type prov:Entity</code></li>
+        <li><code>?p cadastre:numeroParcelle "..."</code></li>
+        <li><code>?p cadastre:usageParcelle "..."</code></li>
+        <li><code>?p cadastre:superficie "..."^^xsd:decimal</code></li>
+        <li><code>?p cadastre:estSitueDans ?commune</code></li>
+        <li class="text-muted"><em>Si géométrie :</em></li>
+        <li><code>?geom rdf:type geo:Geometry</code></li>
+        <li><code>?geom geo:asWKT "..."^^geo:wktLiteral</code></li>
+        <li><code>?p geo:hasGeometry ?geom</code></li>
+      </ul>
     </div>
-  </div>
-</div>
+
+    <!-- Note LADM -->
+    <div class="alert alert-info small mb-3">
+      <h6 class="fw-semibold mb-1">
+        <i class="bi bi-info-circle me-1"></i>Modèle LADM ISO 19152
+      </h6>
+      <ul class="mb-0">
+        <li><strong>LA_SpatialUnit</strong> : unité spatiale de base</li>
+        <li><strong>geo:Feature</strong> : entité géographique GeoSPARQL</li>
+        <li><strong>prov:Entity</strong> : entité traçable PROV-O</li>
+        <li>La géométrie est liée via <code>geo:hasGeometry</code></li>
+      </ul>
+    </div>
+
+    <!-- Dernières parcelles enregistrées -->
+    <div class="section-card">
+      <h6 class="text-muted mb-2 fw-semibold">
+        <i class="bi bi-clock-history me-1"></i>Dernières parcelles
+      </h6>
+      {% if derniers %}
+        <ul class="list-unstyled mb-0">
+          {% for pid, num, commune in derniers %}
+          <li class="d-flex align-items-center gap-2 py-1 border-bottom last-no-border">
+            <i class="bi bi-grid-3x3 text-primary"></i>
+            <div>
+              <span class="fw-semibold small">{{ num }}</span>
+              <span class="text-muted small ms-1">· {{ commune }}</span>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted small mb-0">Aucune parcelle enregistrée pour l'instant.</p>
+      {% endif %}
+    </div>
+
+  </div><!-- /col droite -->
+
+</div><!-- /row -->
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-// Carte centrée sur le Burundi
-const map = L.map('mapDraw').setView([-3.5, 29.9], 8);
+// ── Carte Leaflet centrée sur le Burundi ─────────────────────────────────────
+const map = L.map('mapDraw').setView([-3.38, 29.36], 9);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-  {attribution:'© OpenStreetMap'}).addTo(map);
+  { attribution: '© OpenStreetMap', maxZoom: 19 }).addTo(map);
 
-let points = [];
+let points  = [];
 let polygon = null;
 let markers = [];
 
 map.on('click', function(e) {
   points.push([e.latlng.lng, e.latlng.lat]);
   const m = L.circleMarker([e.latlng.lat, e.latlng.lng],
-    {radius:5, color:'#0d6efd', fillOpacity:1}).addTo(map);
+    { radius: 5, color: '#0d6efd', fillColor: '#0d6efd', fillOpacity: 1 })
+    .addTo(map);
   markers.push(m);
   updatePolygon();
 });
@@ -164,22 +350,18 @@ function updatePolygon() {
   if (polygon) map.removeLayer(polygon);
   if (points.length >= 2) {
     const latlngs = points.map(p => [p[1], p[0]]);
-    polygon = L.polygon(latlngs, {color:'#0d6efd', fillOpacity:0.3}).addTo(map);
+    polygon = L.polygon(latlngs,
+      { color: '#0d6efd', fillColor: '#0d6efd', fillOpacity: 0.2, weight: 2 })
+      .addTo(map);
   }
-  updateWKT();
+  if (points.length >= 3) finalizePolygon();
 }
 
 function finalizePolygon() {
   if (points.length < 3) return;
-  // Fermer le polygone
   const closed = [...points, points[0]];
-  const wkt = 'POLYGON((' + closed.map(p => p[0] + ' ' + p[1]).join(', ') + '))';
-  document.querySelector('[name=wkt]').value = wkt;
-}
-
-function updateWKT() {
-  if (points.length < 3) return;
-  finalizePolygon();
+  const wkt = 'POLYGON((' + closed.map(p => p[0].toFixed(6) + ' ' + p[1].toFixed(6)).join(', ') + '))';
+  document.getElementById('wktField').value = wkt;
 }
 
 function clearPolygon() {
@@ -187,7 +369,49 @@ function clearPolygon() {
   markers.forEach(m => map.removeLayer(m));
   markers = [];
   if (polygon) { map.removeLayer(polygon); polygon = null; }
-  document.querySelector('[name=wkt]').value = '';
+  document.getElementById('wktField').value = '';
 }
+
+// ── Conversion superficie m² → ha ────────────────────────────────────────────
+document.getElementById('superficie').addEventListener('input', function() {
+  const v = parseFloat(this.value);
+  const hint = document.getElementById('superficieHa');
+  if (!isNaN(v) && v > 0) {
+    if (v >= 10000) {
+      hint.textContent = '≈ ' + (v / 10000).toFixed(4) + ' ha';
+    } else {
+      hint.textContent = v + ' m²';
+    }
+  } else {
+    hint.textContent = '';
+  }
+});
+
+// ── Validation côté client ────────────────────────────────────────────────────
+document.getElementById('formParcelle').addEventListener('submit', function(e) {
+  let valid = true;
+
+  // Numéro
+  const num = document.getElementById('numero');
+  if (!num.value.trim()) {
+    num.classList.add('is-invalid');
+    valid = false;
+  } else {
+    num.classList.remove('is-invalid');
+    num.classList.add('is-valid');
+  }
+
+  // Superficie
+  const sup = document.getElementById('superficie');
+  if (!sup.value || parseFloat(sup.value) <= 0) {
+    sup.classList.add('is-invalid');
+    valid = false;
+  } else {
+    sup.classList.remove('is-invalid');
+    sup.classList.add('is-valid');
+  }
+
+  if (!valid) e.preventDefault();
+});
 </script>
 {% endblock %}

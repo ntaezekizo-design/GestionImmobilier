@@ -110,6 +110,29 @@ def _lister_parcelles():
     return rows
 
 
+def _lister_dernieres_parcelles(n: int = 5):
+    """Retourne les n dernières parcelles enregistrées [(id, numero, commune)]."""
+    gc = get_graphe()
+    g  = gc.g
+    rows = []
+    try:
+        from gestion_immobiliere.sparql.queries import PREFIXES
+        q = PREFIXES + """
+        SELECT ?uri ?num ?commune WHERE {
+            ?uri rdf:type cadastre:Parcelle ;
+                 cadastre:numeroParcelle ?num ;
+                 cadastre:estSitueDans ?c .
+            ?c cadastre:nomCommune ?commune .
+        } ORDER BY DESC(?num)"""
+        for r in g.query(q):
+            rows.append((str(r[0]).rsplit("/", 1)[-1], str(r[1]), str(r[2])))
+            if len(rows) >= n:
+                break
+    except Exception:
+        pass
+    return rows
+
+
 # ════════════════════════════════════════════════════════════════════════════
 def register_saisie_routes(app, cache):
 # ════════════════════════════════════════════════════════════════════════════
@@ -128,24 +151,32 @@ def register_saisie_routes(app, cache):
     @app.route("/saisie/parcelle", methods=["GET", "POST"])
     @admin_required
     def saisie_parcelle():
-        communes    = _lister_communes()
-        erreurs     = []
-        success_msg = None
+        communes = _lister_communes()
+        erreurs  = []
 
         if request.method == "POST":
-            numero    = request.form.get("numero", "").strip()
-            usage     = request.form.get("usage", "")
-            superficie= request.form.get("superficie", "")
-            commune   = request.form.get("commune", "")
-            wkt       = request.form.get("wkt", "").strip()
+            numero               = request.form.get("numero", "").strip()
+            usage                = request.form.get("usage", "")
+            superficie           = request.form.get("superficie", "")
+            commune              = request.form.get("commune", "")
+            wkt                  = request.form.get("wkt", "").strip()
+            reference_cadastrale = request.form.get("reference_cadastrale", "").strip()
+            statut_titrage       = request.form.get("statut_titrage", "NonTitré")
+            valeur_estimee       = request.form.get("valeur_estimee", "").strip()
+            adresse              = request.form.get("adresse", "").strip()
 
             # Validation
             if not numero:
                 erreurs.append("Le numéro de parcelle est obligatoire.")
             if not usage:
                 erreurs.append("L'usage est obligatoire.")
-            if not superficie or float(superficie) <= 0:
-                erreurs.append("La superficie doit être positive.")
+            try:
+                sup_val = float(superficie) if superficie else 0
+                if sup_val <= 0:
+                    erreurs.append("La superficie doit être un nombre positif.")
+            except ValueError:
+                erreurs.append("La superficie doit être un nombre valide.")
+                sup_val = 0
             if not commune:
                 erreurs.append("La commune est obligatoire.")
 
@@ -154,33 +185,51 @@ def register_saisie_routes(app, cache):
                 g   = gc.g
                 pid = _next_id("P", PARCELLE)
                 uri = PARCELLE[pid]
-                g.add((uri, RDF.type,  CADASTRE["Parcelle"]))
-                g.add((uri, RDF.type,  GEO["Feature"]))
-                g.add((uri, RDF.type,  PROV["Entity"]))
-                g.add((uri, CADASTRE["numeroParcelle"], _lit(numero)))
-                g.add((uri, CADASTRE["usageParcelle"],  _lit(usage)))
-                g.add((uri, CADASTRE["superficie"],
-                       _lit(superficie, XSD.decimal)))
-                g.add((uri, CADASTRE["estSitueDans"], COMMUNE[commune]))
-                # Géométrie WKT si fournie
+
+                # Triplets de base (LADM + GeoSPARQL + PROV-O)
+                g.add((uri, RDF.type, CADASTRE["Parcelle"]))
+                g.add((uri, RDF.type, GEO["Feature"]))
+                g.add((uri, RDF.type, PROV["Entity"]))
+                g.add((uri, CADASTRE["numeroParcelle"],    _lit(numero)))
+                g.add((uri, CADASTRE["usageParcelle"],     _lit(usage)))
+                g.add((uri, CADASTRE["superficie"],        _lit(str(sup_val), XSD.decimal)))
+                g.add((uri, CADASTRE["estSitueDans"],      COMMUNE[commune]))
+                g.add((uri, CADASTRE["statutTitrage"],     _lit(statut_titrage)))
+
+                # Champs optionnels
+                if reference_cadastrale:
+                    g.add((uri, CADASTRE["referenceCadastraleOfficielle"], _lit(reference_cadastrale)))
+                if valeur_estimee:
+                    try:
+                        g.add((uri, CADASTRE["valeurEstimee"], _lit(valeur_estimee, XSD.decimal)))
+                    except Exception:
+                        pass
+                if adresse:
+                    g.add((uri, CADASTRE["adresseParcelle"], _lit(adresse)))
+
+                # Géométrie WKT
                 if wkt:
                     geom_uri = PARCELLE[f"{pid}_geom"]
-                    g.add((geom_uri, RDF.type, GEO["Geometry"]))
-                    g.add((geom_uri, RDF.type, SF["Polygon"]))
-                    g.add((geom_uri, GEO["asWKT"],
-                           Literal(wkt, datatype=GEO["wktLiteral"])))
-                    g.add((uri, GEO["hasGeometry"], geom_uri))
+                    g.add((geom_uri, RDF.type,       GEO["Geometry"]))
+                    g.add((geom_uri, RDF.type,       SF["Polygon"]))
+                    g.add((geom_uri, GEO["asWKT"],   Literal(wkt, datatype=GEO["wktLiteral"])))
+                    g.add((uri,      GEO["hasGeometry"], geom_uri))
+
                 _sauvegarder()
                 cache.clear()
-                flash(f"Parcelle {numero} (ID : {pid}) ajoutée avec succès.", "success")
+                flash(f"Parcelle {numero} (ID : {pid}) enregistrée avec succès.", "success")
                 return redirect(url_for("parcelles"))
+
+        # Dernières parcelles pour le panneau latéral (5 dernières)
+        derniers = _lister_dernieres_parcelles(5)
 
         return render_template(
             "saisie/parcelle.html",
             communes=communes,
             erreurs=erreurs,
-            usages=["Résidentiel","Commercial","Agricole","Industriel",
-                    "Administratif","Mixte"],
+            derniers=derniers,
+            usages=["Résidentiel", "Commercial", "Agricole", "Industriel",
+                    "Administratif", "Mixte", "Cultuel", "Récréatif"],
             form=request.form,
         )
 
