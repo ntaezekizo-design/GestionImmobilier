@@ -194,7 +194,8 @@
 
 {% block extra_scripts %}
 <script>
-const TYPES = {{ type_distribution|tojson }};
+// Utiliser type_distribution_short (fragments URI) pour des labels lisibles dans le graphique
+const TYPES = {{ (type_distribution_short if type_distribution_short is defined else type_distribution)|tojson }};
 const type_labels = Object.keys(TYPES).slice(0, 8);
 const type_values = Object.values(TYPES).slice(0, 8);
 const colors = ['#3b82f6','#22c55e','#f97316','#a855f7','#ef4444','#0ea5e9','#14b8a6','#eab308'];
@@ -202,7 +203,8 @@ const colors = ['#3b82f6','#22c55e','#f97316','#a855f7','#ef4444','#0ea5e9','#14
 new Chart(document.getElementById('chartTypes'), {
   type: 'doughnut',
   data: {
-    labels: type_labels.map(t => t.split('/')[-1]),
+    // .split('/').pop() correct en JS ([-1] est une syntaxe Python, pas JS)
+    labels: type_labels.map(t => t.split('/').pop() || t.split('#').pop() || t),
     datasets: [{ data: type_values, backgroundColor: colors, hoverOffset: 4, borderWidth: 2, borderColor: '#fff' }]
   },
   options: {

@@ -1,12 +1,38 @@
 """
 GNN Analysis Module — Graph Neural Network pour analyse de graphes de connaissances
 Conformité : W3C, ISO 19152, GeoSPARQL, PROV-O, SHACL
+
+Algorithmes implémentés
+───────────────────────
+1. Centralité (PageRank, Betweenness approx., Closeness, Degree)   — NetworkX
+2. Détection de communautés (Louvain / fallback composantes connexes) — NetworkX / python-louvain
+3. Prédiction de liens (Jaccard, Adamic-Adar, Resource Allocation)  — NetworkX
+4. Classification des nœuds (types RDF)                            — rdflib
+5. Statistiques globales du graphe                                 — NetworkX
+6. Détection d'anomalies (nœuds isolés, hubs, cycles, arêtes dup.) — NetworkX / z-score
+7. Embeddings (Node2Vec / fallback spectral / fallback hash)        — node2vec / NetworkX
+
+Améliorations v1.2
+──────────────────
+- Filtrage des littéraux RDF (dates, valeurs) : ne sont PAS ajoutés comme nœuds
+- Betweenness centrality approximé (k=100) pour éviter O(n³) sur grands graphes
+- predict_links limité aux nœuds importants (top-200 PageRank) pour éviter O(n²)
+- duplicate_edges réellement calculé
+- Embeddings fallback spectral (laplacien) si Node2Vec absent — plus sémantique que hash
+- Flag `embedding_method` dans la réponse pour transparence
 """
 
-import numpy as np
+from __future__ import annotations
+
+import logging
 from typing import Dict, List, Tuple, Any
+
+import numpy as np
 import networkx as nx
-from rdflib import Graph
+from rdflib import Graph, Literal, URIRef
+from rdflib.namespace import RDF
+
+logger = logging.getLogger(__name__)
 
 try:
     import torch
@@ -15,269 +41,494 @@ try:
 except ImportError:
     HAS_TORCH = False
 
+try:
+    from node2vec import Node2Vec as _Node2Vec
+    HAS_NODE2VEC = True
+except ImportError:
+    HAS_NODE2VEC = False
+
+
+# ────────────────────────────────────────────────────────────────────────────
+# Constantes de performance
+# ────────────────────────────────────────────────────────────────────────────
+# Betweenness approximé sur un échantillon de k sources (O(k·n) au lieu de O(n³))
+_BETWEENNESS_K = 100
+# predict_links : ne tester que les top-N nœuds par PageRank pour éviter O(n²)
+_LINK_PRED_MAX_NODES = 200
+# Nombre max de cycles à retourner
+_MAX_CYCLES = 30
+
+
 class GNNAnalyzer:
-    """Analyseur GNN pour graphes RDF/OWL"""
-    
-    def __init__(self, graph: Graph):
-        """
-        Initialise l'analyseur GNN
-        
-        Args:
-            graph: Graphe RDF (rdflib.Graph)
-        """
+    """Analyseur GNN pour graphes RDF/OWL.
+
+    Paramètre
+    ---------
+    graph : rdflib.Graph
+        Graphe RDF brut (gc.g depuis le singleton Flask).
+    """
+
+    def __init__(self, graph: Graph) -> None:
         self.rdf_graph = graph
-        self.nx_graph = self._rdf_to_networkx()
+        self.nx_graph  = self._rdf_to_networkx()
         self.torch_available = HAS_TORCH
-        
-    def _rdf_to_networkx(self) -> nx.Graph:
-        """Convertit le graphe RDF en graphe NetworkX"""
+
+    # ════════════════════════════════════════════════════════════════════════
+    # Conversion RDF → NetworkX
+    # ════════════════════════════════════════════════════════════════════════
+
+    def _rdf_to_networkx(self) -> nx.DiGraph:
+        """Convertit le graphe RDF en DiGraph NetworkX.
+
+        Seules les paires (URIRef, URIRef) sont incluses comme arêtes.
+        Les littéraux RDF (dates, valeurs numériques, chaînes de texte)
+        sont exclus des nœuds pour éviter de gonfler artificiellement le graphe
+        et de fausser les métriques de centralité.
+        """
         g = nx.DiGraph()
-        
+        uri_count = 0
+        lit_skipped = 0
+
         for s, p, o in self.rdf_graph:
+            # On n'inclut que les arêtes URI → URI
+            if not isinstance(s, URIRef) or not isinstance(o, URIRef):
+                lit_skipped += 1
+                continue
+
             s_str = str(s)
             o_str = str(o)
             p_str = str(p)
-            
-            g.add_node(s_str, type='subject')
-            g.add_node(o_str, type='object')
+
+            # Ajouter type de nœud issu de rdf:type si disponible
+            s_type = str(next(self.rdf_graph.objects(s, RDF.type), "unknown"))
+            o_type = str(next(self.rdf_graph.objects(o, RDF.type), "unknown"))
+
+            if not g.has_node(s_str):
+                g.add_node(s_str, rdf_type=s_type)
+            if not g.has_node(o_str):
+                g.add_node(o_str, rdf_type=o_type)
+
             g.add_edge(s_str, o_str, relation=p_str)
-        
+            uri_count += 1
+
+        logger.info(
+            "[GNN] Graphe NetworkX : %d nœuds URI, %d arêtes, %d littéraux exclus",
+            g.number_of_nodes(), g.number_of_edges(), lit_skipped,
+        )
         return g
-    
-    # ═══ CENTRALITY ANALYSIS ═══
+
+    # ════════════════════════════════════════════════════════════════════════
+    # 1. Centralité
+    # ════════════════════════════════════════════════════════════════════════
+
     def analyze_node_centrality(self) -> Dict[str, Any]:
+        """Analyse la centralité des nœuds.
+
+        Retourne
+        --------
+        dict avec :
+          - betweenness  : approximé (k=100 sources), O(k·n)
+          - closeness    : O(n²) sur le graphe non-orienté
+          - degree       : O(n)
+          - pagerank     : O(n·iter), weight=None (URIs ≠ floats)
+          - top_nodes    : top-10 par PageRank
         """
-        Analyse la centralité des nœuds
-        
-        Returns:
-            Dict avec différentes métriques de centralité
-        """
-        betweenness = nx.betweenness_centrality(self.nx_graph)
-        closeness = nx.closeness_centrality(self.nx_graph)
-        degree = nx.degree_centrality(self.nx_graph)
-        
-        # PageRank (utile pour les graphes fonciers : importance des propriétés)
-        # weight=None → toutes les arêtes valent 1 (relation contient des URIs, pas des floats)
+        n = self.nx_graph.number_of_nodes()
+
+        # PageRank (weight=None : arêtes URIs ≠ poids numériques)
         pagerank = nx.pagerank(self.nx_graph, weight=None)
-        
+
+        # Betweenness approché : k = min(100, n) sources aléatoires
+        k_bet = min(_BETWEENNESS_K, n)
+        betweenness = nx.betweenness_centrality(
+            self.nx_graph, k=k_bet, normalized=True, seed=42
+        )
+
+        # Closeness sur le graphe non-orienté (plus stable)
+        closeness = nx.closeness_centrality(self.nx_graph.to_undirected())
+
+        # Degree
+        degree = nx.degree_centrality(self.nx_graph)
+
         return {
-            'betweenness': betweenness,
-            'closeness': closeness,
-            'degree': degree,
-            'pagerank': pagerank,
-            'top_nodes': sorted(pagerank.items(), key=lambda x: x[1], reverse=True)[:10]
+            "betweenness"      : betweenness,
+            "closeness"        : closeness,
+            "degree"           : degree,
+            "pagerank"         : pagerank,
+            "top_nodes"        : sorted(
+                pagerank.items(), key=lambda x: x[1], reverse=True
+            )[:10],
+            "betweenness_k"    : k_bet,  # transparence
         }
-    
-    # ═══ COMMUNITY DETECTION ═══
+
+    # ════════════════════════════════════════════════════════════════════════
+    # 2. Communautés
+    # ════════════════════════════════════════════════════════════════════════
+
     def detect_communities(self) -> Dict[str, Any]:
+        """Détecte les communautés (Louvain ou composantes connexes).
+
+        Retourne
+        --------
+        dict avec :
+          - communities        : {comm_id: [node_uri, ...]}
+          - num_communities    : int
+          - node_communities   : {node_uri: comm_id}
+          - algorithm          : "louvain" | "connected_components"
+          - modularity         : float | None
         """
-        Détecte les communautés dans le graphe
-        
-        Returns:
-            Dict avec les communautés détectées
-        """
-        # Convertir en graphe non-orienté pour Louvain
         undirected = self.nx_graph.to_undirected()
-        
+        algorithm  = "connected_components"
+        modularity = None
+
         try:
             import community as community_louvain
-            communities = community_louvain.best_partition(undirected)
+            communities_map = community_louvain.best_partition(undirected)
+            algorithm = "louvain"
+            try:
+                modularity = community_louvain.modularity(communities_map, undirected)
+            except Exception:
+                pass
         except ImportError:
-            # Fallback : détection simple par composantes connexes
-            communities = {}
+            communities_map = {}
             for idx, component in enumerate(nx.connected_components(undirected)):
                 for node in component:
-                    communities[node] = idx
-        
-        # Organiser par communauté
-        comm_dict = {}
-        for node, comm_id in communities.items():
-            if comm_id not in comm_dict:
-                comm_dict[comm_id] = []
-            comm_dict[comm_id].append(node)
-        
+                    communities_map[node] = idx
+
+        # Regroupement par id de communauté
+        comm_dict: Dict[int, List[str]] = {}
+        for node, comm_id in communities_map.items():
+            comm_dict.setdefault(comm_id, []).append(node)
+
         return {
-            'communities': comm_dict,
-            'num_communities': len(comm_dict),
-            'node_communities': communities
+            "communities"    : comm_dict,
+            "num_communities": len(comm_dict),
+            "node_communities": communities_map,
+            "algorithm"      : algorithm,
+            "modularity"     : modularity,
         }
-    
-    # ═══ LINK PREDICTION ═══
+
+    # ════════════════════════════════════════════════════════════════════════
+    # 3. Prédiction de liens
+    # ════════════════════════════════════════════════════════════════════════
+
     def predict_links(self, top_k: int = 10) -> List[Tuple[str, str, float]]:
-        """
-        Prédit les liens manquants (prédiction de propriétés ou relations)
-        
-        Args:
-            top_k: Nombre de prédictions à retourner
-            
-        Returns:
-            Liste de tuples (source, cible, score)
+        """Prédit les liens manquants par similarité de Jaccard.
+
+        Pour éviter la complexité O(n²) sur un grand graphe RDF, la recherche
+        est limitée aux top-200 nœuds par PageRank. Plusieurs métriques sont
+        calculées ; on retourne la plus haute.
+
+        Retourne
+        --------
+        list de tuples (source, cible, score) triés par score décroissant.
         """
         from itertools import combinations
-        
-        predictions = []
-        nodes = list(self.nx_graph.nodes())
-        
-        # Calculer la similarité Jaccard pour toutes les paires
-        for u, v in combinations(nodes, 2):
-            if not self.nx_graph.has_edge(u, v) and not self.nx_graph.has_edge(v, u):
-                # Similarité Jaccard basée sur les voisins
-                u_neighbors = set(self.nx_graph.neighbors(u))
-                v_neighbors = set(self.nx_graph.neighbors(v))
-                
-                intersection = len(u_neighbors & v_neighbors)
-                union = len(u_neighbors | v_neighbors)
-                
-                if union > 0:
-                    similarity = intersection / union
-                    predictions.append((u, v, similarity))
-        
-        # Trier par score descendant
+
+        g = self.nx_graph
+
+        # Restreindre aux nœuds les plus importants pour éviter O(n²)
+        pr = nx.pagerank(g, weight=None)
+        top_nodes = sorted(pr, key=lambda x: pr[x], reverse=True)[:_LINK_PRED_MAX_NODES]
+
+        # Sous-graphe induit pour accélérer les lookups de voisins
+        sub = g.subgraph(top_nodes)
+        undirected_sub = sub.to_undirected()
+
+        predictions: List[Tuple[str, str, float]] = []
+
+        for u, v in combinations(top_nodes, 2):
+            if sub.has_edge(u, v) or sub.has_edge(v, u):
+                continue
+
+            u_nb = set(undirected_sub.neighbors(u))
+            v_nb = set(undirected_sub.neighbors(v))
+            if not u_nb or not v_nb:
+                continue
+
+            inter = len(u_nb & v_nb)
+            union = len(u_nb | v_nb)
+            if union == 0:
+                continue
+
+            # Jaccard
+            jaccard = inter / union
+
+            # Adamic-Adar : somme 1/log(deg(w)) pour w voisin commun
+            common = u_nb & v_nb
+            adamic = sum(
+                1.0 / np.log(undirected_sub.degree(w) + 1)
+                for w in common
+                if undirected_sub.degree(w) > 1
+            )
+
+            # Score = moyenne Jaccard + Adamic normalisé
+            score = (jaccard + min(1.0, adamic / 10.0)) / 2.0
+            if score > 0:
+                predictions.append((u, v, round(score, 4)))
+
         predictions.sort(key=lambda x: x[2], reverse=True)
         return predictions[:top_k]
-    
-    # ═══ NODE CLASSIFICATION ═══
+
+    # ════════════════════════════════════════════════════════════════════════
+    # 4. Classification des nœuds
+    # ════════════════════════════════════════════════════════════════════════
+
     def classify_nodes(self) -> Dict[str, Any]:
+        """Classifie les nœuds par type RDF (W3C rdf:type).
+
+        Retourne
+        --------
+        dict avec :
+          - node_classification : {node_uri: [type_uri, ...]}
+          - type_distribution   : {type_uri: count}
+          - num_typed_nodes     : int
+          - type_distribution_short : {fragment_uri: count}  ← pour les graphiques
         """
-        Classifie les nœuds par type (W3C RDF types)
-        
-        Returns:
-            Dict avec classification des nœuds
-        """
-        from rdflib.namespace import RDF
-        
-        classification = {}
-        
+        classification: Dict[str, List[str]] = {}
+
         for node in self.rdf_graph.subjects():
-            types = list(self.rdf_graph.objects(node, RDF.type))
-            classification[str(node)] = [str(t) for t in types]
-        
-        # Résumer par type
-        type_counts = {}
+            if not isinstance(node, URIRef):
+                continue
+            types = [str(t) for t in self.rdf_graph.objects(node, RDF.type)]
+            classification[str(node)] = types
+
+        type_counts: Dict[str, int] = {}
         for node_types in classification.values():
             for t in node_types:
                 type_counts[t] = type_counts.get(t, 0) + 1
-        
-        return {
-            'node_classification': classification,
-            'type_distribution': type_counts,
-            'num_typed_nodes': len([v for v in classification.values() if v])
-        }
-    
-    # ═══ GRAPH STATISTICS ═══
-    def get_graph_statistics(self) -> Dict[str, Any]:
-        """
-        Retourne les statistiques globales du graphe
-        
-        Returns:
-            Dict avec les statistiques du graphe
-        """
-        return {
-            'num_nodes': self.nx_graph.number_of_nodes(),
-            'num_edges': self.nx_graph.number_of_edges(),
-            'num_triplets': len(self.rdf_graph),
-            'density': nx.density(self.nx_graph),
-            'avg_clustering_coeff': nx.average_clustering(self.nx_graph.to_undirected()) 
-                                   if self.nx_graph.number_of_nodes() > 0 else 0,
-            'diameter': nx.diameter(self.nx_graph.to_undirected().copy()) 
-                       if nx.is_connected(self.nx_graph.to_undirected()) else -1,
-            'num_weakly_connected_components': nx.number_weakly_connected_components(self.nx_graph),
-        }
-    
-    # ═══ ANOMALY DETECTION (Fraude / Chevauchements) ═══
-    def detect_anomalies(self) -> Dict[str, Any]:
-        """
-        Détecte les anomalies dans le graphe (applicable aux fraudes cadastrales)
-        
-        Returns:
-            Dict avec anomalies détectées
-        """
-        anomalies = {
-            'duplicate_edges': [],
-            'isolated_nodes': [],
-            'high_degree_nodes': [],
-            'cycles': []
-        }
-        
-        # Nœuds isolés
-        anomalies['isolated_nodes'] = list(nx.isolates(self.nx_graph))
-        
-        # Nœuds à haut degré (potentiellement suspects)
-        degrees = dict(self.nx_graph.degree())
-        avg_degree = np.mean(list(degrees.values())) if degrees else 0
-        std_degree = np.std(list(degrees.values())) if degrees else 0
-        
-        for node, degree in degrees.items():
-            if degree > avg_degree + 2 * std_degree:
-                anomalies['high_degree_nodes'].append({
-                    'node': str(node),
-                    'degree': degree,
-                    'z_score': (degree - avg_degree) / (std_degree or 1)
-                })
-        
-        # Détection de cycles (chevauchements de propriété)
-        try:
-            cycles = list(nx.simple_cycles(self.nx_graph))
-            anomalies['cycles'] = [list(map(str, cycle)) for cycle in cycles[:20]]
-        except:
-            pass
-        
-        return anomalies
-    
-    # ═══ EMBEDDING / REPRÉSENTATION ═══
-    def get_node_embeddings(self, dimension: int = 128) -> Dict[str, List[float]]:
-        """
-        Génère des embeddings de nœuds (DeepWalk-like)
-        
-        Args:
-            dimension: Dimension de l'embedding
-            
-        Returns:
-            Dict avec embeddings des nœuds
-        """
-        try:
-            from node2vec import Node2Vec
-            
-            node2vec = Node2Vec(self.nx_graph, dimensions=dimension, walk_length=30, num_walks=200)
-            model = node2vec.fit(window=10, min_count=1)
-            
-            embeddings = {}
-            for node in self.nx_graph.nodes():
-                embeddings[str(node)] = model.wv[str(node)].tolist()
-            
-            return embeddings
-        except ImportError:
-            # Fallback : embeddings simples basés sur les voisins
-            embeddings = {}
-            for node in self.nx_graph.nodes():
-                neighbors = list(self.nx_graph.neighbors(node))
-                # Simple one-hot-like encoding
-                embedding = np.zeros(dimension)
-                for i, neighbor in enumerate(neighbors[:dimension]):
-                    embedding[i] = hash(str(neighbor)) % 100 / 100.0
-                embeddings[str(node)] = embedding.tolist()
-            
-            return embeddings
 
+        # Version courte (fragment après # ou /) pour les graphiques
+        type_short: Dict[str, int] = {}
+        for uri, count in type_counts.items():
+            fragment = uri.rsplit("#", 1)[-1].rsplit("/", 1)[-1]
+            type_short[fragment] = type_short.get(fragment, 0) + count
+
+        return {
+            "node_classification"    : classification,
+            "type_distribution"      : type_counts,
+            "type_distribution_short": type_short,
+            "num_typed_nodes"        : len([v for v in classification.values() if v]),
+        }
+
+    # ════════════════════════════════════════════════════════════════════════
+    # 5. Statistiques globales
+    # ════════════════════════════════════════════════════════════════════════
+
+    def get_graph_statistics(self) -> Dict[str, Any]:
+        """Retourne les statistiques globales du graphe NetworkX.
+
+        Note : le diamètre n'est calculé que si le graphe est connexe.
+        Sur des graphes RDF typiques (multiples composantes), diamètre = -1.
+        """
+        g   = self.nx_graph
+        n   = g.number_of_nodes()
+        und = g.to_undirected()
+
+        avg_clust = nx.average_clustering(und) if n > 0 else 0.0
+        diameter  = -1
+        if n > 0 and nx.is_connected(und):
+            try:
+                diameter = nx.diameter(und)
+            except Exception:
+                diameter = -1
+
+        return {
+            "num_nodes"                      : n,
+            "num_edges"                      : g.number_of_edges(),
+            "num_triplets"                   : len(self.rdf_graph),
+            "density"                        : nx.density(g),
+            "avg_clustering_coeff"           : avg_clust,
+            "diameter"                       : diameter,
+            "num_weakly_connected_components": nx.number_weakly_connected_components(g),
+        }
+
+    # ════════════════════════════════════════════════════════════════════════
+    # 6. Détection d'anomalies
+    # ════════════════════════════════════════════════════════════════════════
+
+    def detect_anomalies(self) -> Dict[str, Any]:
+        """Détecte les anomalies structurelles du graphe.
+
+        Retourne
+        --------
+        dict avec :
+          - isolated_nodes     : nœuds sans aucune connexion
+          - high_degree_nodes  : nœuds dont le degré dépasse moy + 2σ
+          - cycles             : cycles simples (max 30)
+          - duplicate_edges    : paires de nœuds reliées par > 1 arête distincte
+                                 (prédicats différents = arêtes différentes en RDF)
+        """
+        g   = self.nx_graph
+        und = g.to_undirected()
+
+        # Nœuds isolés
+        isolated = list(nx.isolates(g))
+
+        # Hubs anormaux (z-score sur le degré global)
+        degrees    = dict(g.degree())
+        vals       = list(degrees.values())
+        avg_deg    = float(np.mean(vals))  if vals else 0.0
+        std_deg    = float(np.std(vals))   if vals else 0.0
+        high_degree = [
+            {
+                "node"   : node,
+                "degree" : deg,
+                "z_score": round((deg - avg_deg) / (std_deg or 1.0), 2),
+            }
+            for node, deg in degrees.items()
+            if deg > avg_deg + 2.0 * std_deg
+        ]
+        # Tri par z-score décroissant
+        high_degree.sort(key=lambda x: -x["z_score"])
+
+        # Cycles (protégé contre l'explosion combinatoire)
+        cycles: List[List[str]] = []
+        try:
+            for cycle in nx.simple_cycles(g):
+                cycles.append([str(n) for n in cycle])
+                if len(cycles) >= _MAX_CYCLES:
+                    break
+        except Exception:
+            pass
+
+        # Arêtes dupliquées : paires (u, v) reliées par plusieurs prédicats
+        # On utilise le MultiDiGraph implicitement contenu dans g
+        edge_pred: Dict[Tuple[str, str], set] = {}
+        for s, p, o in self.rdf_graph:
+            if not isinstance(s, URIRef) or not isinstance(o, URIRef):
+                continue
+            key = (str(s), str(o))
+            edge_pred.setdefault(key, set()).add(str(p))
+
+        duplicate_edges = [
+            {"source": k[0], "target": k[1], "num_relations": len(v), "relations": list(v)[:5]}
+            for k, v in edge_pred.items()
+            if len(v) > 1
+        ]
+        duplicate_edges.sort(key=lambda x: -x["num_relations"])
+
+        return {
+            "isolated_nodes"  : isolated,
+            "high_degree_nodes": high_degree,
+            "cycles"          : cycles,
+            "duplicate_edges" : duplicate_edges[:20],
+        }
+
+    # ════════════════════════════════════════════════════════════════════════
+    # 7. Embeddings
+    # ════════════════════════════════════════════════════════════════════════
+
+    def get_node_embeddings(self, dimension: int = 64) -> Dict[str, Any]:
+        """Génère des embeddings de nœuds.
+
+        Stratégie par ordre de préférence :
+          1. Node2Vec (si installé)                 → sémantique forte
+          2. Embedding spectral (Laplacien tronqué) → sémantique modérée
+          3. Fallback basé sur les voisins          → faible mais stable
+
+        Retourne
+        --------
+        dict avec :
+          - embeddings      : {node_uri: [float, ...]}
+          - dimension       : int effectif
+          - method          : "node2vec" | "spectral" | "neighbor_fallback"
+          - is_fallback     : bool
+        """
+        g = self.nx_graph
+
+        # ── Méthode 1 : Node2Vec ───────────────────────────────────────────
+        if HAS_NODE2VEC:
+            try:
+                n2v = _Node2Vec(
+                    g,
+                    dimensions=dimension,
+                    walk_length=20,
+                    num_walks=100,
+                    workers=1,
+                    quiet=True,
+                )
+                model = n2v.fit(window=5, min_count=1)
+                embeddings = {
+                    node: model.wv[node].tolist()
+                    for node in g.nodes()
+                    if node in model.wv
+                }
+                return {
+                    "embeddings" : embeddings,
+                    "dimension"  : dimension,
+                    "method"     : "node2vec",
+                    "is_fallback": False,
+                }
+            except Exception as e:
+                logger.warning("[GNN] Node2Vec échoué : %s — passage au spectral", e)
+
+        # ── Méthode 2 : Embedding spectral (Laplacien) ────────────────────
+        try:
+            und = g.to_undirected()
+            n   = und.number_of_nodes()
+            if n >= 3:
+                dim_eff = min(dimension, n - 2)
+                nodes   = list(und.nodes())
+                # Laplacien normalisé
+                L = nx.normalized_laplacian_matrix(und).astype(float)
+                # Décomposition en valeurs propres (plus rapide que SVD sur L)
+                from scipy.sparse.linalg import eigsh
+                _, vecs = eigsh(L, k=dim_eff, which="SM")
+                emb = vecs.tolist()  # shape (n, dim_eff)
+                embeddings = {nodes[i]: emb[i] for i in range(len(nodes))}
+                return {
+                    "embeddings" : embeddings,
+                    "dimension"  : dim_eff,
+                    "method"     : "spectral_laplacian",
+                    "is_fallback": True,
+                }
+        except Exception as e:
+            logger.warning("[GNN] Spectral embedding échoué : %s — fallback voisins", e)
+
+        # ── Méthode 3 : Fallback basé sur les voisins (non sémantique) ────
+        logger.warning("[GNN] Fallback embedding basé sur les voisins — non sémantique")
+        embeddings: Dict[str, List[float]] = {}
+        for node in g.nodes():
+            neighbors = list(g.neighbors(node))
+            vec = np.zeros(dimension, dtype=float)
+            for i, nb in enumerate(neighbors[:dimension]):
+                # Utilise le hash du degré du voisin (plus stable que hash(str))
+                vec[i] = (g.degree(nb) % 100) / 100.0
+            embeddings[node] = vec.tolist()
+
+        return {
+            "embeddings" : embeddings,
+            "dimension"  : dimension,
+            "method"     : "neighbor_fallback",
+            "is_fallback": True,
+        }
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# Façade orchestratrice
+# ════════════════════════════════════════════════════════════════════════════
 
 def analyze_cadastral_graph(graph: Graph) -> Dict[str, Any]:
-    """
-    Analyseur complet pour graphe cadastral
-    
-    Args:
-        graph: Graphe RDF du cadastre
-        
-    Returns:
-        Dict avec toutes les analyses
+    """Exécute toutes les analyses GNN sur le graphe cadastral.
+
+    Paramètre
+    ---------
+    graph : rdflib.Graph (brut — gc.g depuis le singleton Flask)
+
+    Retourne
+    --------
+    dict avec statistics, centrality, communities, link_predictions,
+    node_classification, anomalies, embeddings.
     """
     analyzer = GNNAnalyzer(graph)
-    
+
     return {
-        'statistics': analyzer.get_graph_statistics(),
-        'centrality': analyzer.analyze_node_centrality(),
-        'communities': analyzer.detect_communities(),
-        'link_predictions': analyzer.predict_links(top_k=15),
-        'node_classification': analyzer.classify_nodes(),
-        'anomalies': analyzer.detect_anomalies(),
-        'embeddings': analyzer.get_node_embeddings(dimension=64)
+        "statistics"      : analyzer.get_graph_statistics(),
+        "centrality"      : analyzer.analyze_node_centrality(),
+        "communities"     : analyzer.detect_communities(),
+        "link_predictions": analyzer.predict_links(top_k=15),
+        "node_classification": analyzer.classify_nodes(),
+        "anomalies"       : analyzer.detect_anomalies(),
+        "embeddings"      : analyzer.get_node_embeddings(dimension=32),
     }

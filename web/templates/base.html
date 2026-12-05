@@ -275,6 +275,11 @@
        class="sb-item {% if request.endpoint == 'gnn_communautes' %}active{% endif %}">
       <i class="bi bi-diagram-3"></i><span>{{ _('Communautés & Anomalies') }}</span>
     </a>
+    <a href="{{ url_for('gnn_fraude') }}"
+       class="sb-item {% if request.endpoint == 'gnn_fraude' %}active{% endif %}">
+      <i class="bi bi-shield-exclamation"></i><span>{{ _('Fraude cadastrale') }}</span>
+      <span class="sb-badge" style="background:#dc3545">IA</span>
+    </a>
   </div>
 
   <!-- ── VISUALISATIONS ───────────────────────────── -->

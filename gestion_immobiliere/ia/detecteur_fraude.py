@@ -130,19 +130,23 @@ class DetecteurFraude:
         # 3. Scores
         scores_iso  = self._score_isolation_forest(features)
         scores_zsco = self._score_zscore(features)
-        scores_regl = self._score_regles_metier(mutations)
+        scores_regl_full = self._score_regles_metier(mutations)
 
         # 4. Score final agrégé (pondéré)
         alertes = []
         for i, m in enumerate(mutations):
             s_iso  = scores_iso[i]  if scores_iso  else 0.0
             s_z    = scores_zsco[i] if scores_zsco else 0.0
-            s_r    = scores_regl[i]
+
+            # Dépaqueter le tuple (score, r4, r5, r6)
+            regl_tuple = scores_regl_full[i]
+            s_r    = regl_tuple[0]
+            r4, r5, r6 = regl_tuple[1], regl_tuple[2], regl_tuple[3]
 
             # Pondération : Isolation Forest 40%, Z-score 30%, Règles 30%
             score_final = round(0.40 * s_iso + 0.30 * s_z + 0.30 * s_r, 4)
 
-            raisons = self._expliquer(m, s_iso, s_z, s_r)
+            raisons = self._expliquer(m, s_iso, s_z, s_r, r4, r5, r6)
             niveau  = self._niveau(score_final)
 
             alerte = AlerteFraude(
@@ -271,7 +275,7 @@ class DetecteurFraude:
                 X = scaler.fit_transform(features)
                 model = IsolationForest(
                     n_estimators=200,
-                    contamination=0.25,  # 25 % de transactions potentiellement suspectes
+                    contamination=0.10,  # 10 % — estimation réaliste pour données cadastrales
                     random_state=42,
                     max_features=1.0,
                 )
@@ -343,6 +347,7 @@ class DetecteurFraude:
 
             # Règle 4 : fréquence élevée (> 2 mutations sur même titre en 90 j)
             dates_titre = titre_dates.get(m["titre_uri"], [])
+            r4_triggered = False
             if len(dates_titre) > 2:
                 try:
                     dt_ref = Date.fromisoformat(m["date_mutation"])
@@ -352,6 +357,7 @@ class DetecteurFraude:
                     )
                     if proches >= 3:
                         s += 0.35
+                        r4_triggered = True
                 except Exception:
                     pass
 
@@ -364,10 +370,18 @@ class DetecteurFraude:
                 and (other["acheteur_uri"] == m["vendeur_uri"]
                      or other["vendeur_uri"] == m["acheteur_uri"])
             )
+            r5_triggered = False
             if same_parties >= 2:
                 s += 0.25
+                r5_triggered = True
 
-            scores.append(min(1.0, s))
+            # Règle 6 : prix anormalement élevé (> 500 M FCFA pour une transaction)
+            r6_triggered = False
+            if m["prix"] > 500_000_000:
+                s += 0.3
+                r6_triggered = True
+
+            scores.append((min(1.0, s), r4_triggered, r5_triggered, r6_triggered))
         return scores
 
     # ── Explication ───────────────────────────────────────────────────────────
@@ -375,6 +389,7 @@ class DetecteurFraude:
     def _expliquer(
         self, m: Dict,
         s_iso: float, s_z: float, s_r: float,
+        r4: bool = False, r5: bool = False, r6: bool = False,
     ) -> List[str]:
         raisons = []
         if s_iso > 0.6:
@@ -388,10 +403,16 @@ class DetecteurFraude:
                     f"({m['valeur_estimee']:,.0f} FCFA)"
                 )
         if m["type_mutation"] == "Donation" and m["prix"] > 0:
-            raisons.append("Donation avec prix non nul (incohérence)")
+            raisons.append("Donation avec prix non nul (incohérence juridique)")
         if m["type_mutation"] == "Vente" and m["prix"] == 0:
             raisons.append("Vente déclarée à prix zéro")
-        return raisons if raisons else ["Profil statistiquement atypique"]
+        if r4:
+            raisons.append("Fréquence anormale : ≥ 3 mutations sur ce titre en 90 jours (flip rapide)")
+        if r5:
+            raisons.append("Transfert circulaire détecté : mêmes parties sur mutations successives")
+        if r6:
+            raisons.append(f"Prix très élevé ({m['prix']:,.0f} FCFA > 500 M) — surveillance renforcée")
+        return raisons if raisons else ["Profil statistiquement atypique (aucune règle spécifique déclenchée)"]
 
     def _niveau(self, score: float) -> str:
         if score >= self.SEUIL_CRITIQUE:

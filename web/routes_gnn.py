@@ -5,6 +5,7 @@ Conformité W3C • ISO 19152 • GeoSPARQL • PROV-O • SHACL
 
 import json
 from flask import render_template, request, jsonify
+from flask_login import login_required
 from gestion_immobiliere.gnn_analysis import analyze_cadastral_graph, GNNAnalyzer
 from web.graphe_singleton import get_graphe
 
@@ -216,19 +217,119 @@ def register_gnn_routes(app, cache):
 
     @app.route("/api/gnn/embeddings", methods=["POST"])
     def api_gnn_embeddings():
-        """API : Embeddings de nœuds (Node2Vec / fallback hash)"""
+        """API : Embeddings de nœuds (Node2Vec / spectral / fallback)"""
         gc = get_graphe()
         analyzer = GNNAnalyzer(_rdf(gc))
         try:
             dimension  = int(request.json.get("dimension", 64)) if request.json else 64
             dimension  = max(8, min(dimension, 256))
-            embeddings = analyzer.get_node_embeddings(dimension=dimension)
+            result     = analyzer.get_node_embeddings(dimension=dimension)
+            embeddings = result.get("embeddings", {})
             sample     = dict(list(embeddings.items())[:50])
             return jsonify({
-                "status"   : "ok",
-                "dimension": dimension,
-                "num_nodes": len(embeddings),
-                "sample"   : sample,
+                "status"         : "ok",
+                "dimension"      : result.get("dimension", dimension),
+                "method"         : result.get("method", "unknown"),
+                "is_fallback"    : result.get("is_fallback", True),
+                "num_nodes"      : len(embeddings),
+                "sample"         : sample,
+            })
+        except Exception as e:
+            return jsonify({"status": "error", "message": str(e)}), 500
+
+    # ── Page dédiée : Fraude IA ─────────────────────────────────────────────
+
+    @app.route("/gnn/fraude")
+    @cache.cached(timeout=300)   # 5 min — plus court car fraude critique
+    def gnn_fraude():
+        """Page d'analyse de fraude intégrée : DetecteurFraude + métriques GNN."""
+        from gestion_immobiliere.ia.detecteur_fraude import DetecteurFraude
+
+        gc = get_graphe()
+        try:
+            # 1. Détection fraude classique
+            detecteur = DetecteurFraude(gc)
+            alertes   = detecteur.analyser()
+
+            # 2. Métriques GNN pour enrichir le contexte
+            analyzer  = GNNAnalyzer(_rdf(gc))
+            stats     = analyzer.get_graph_statistics()
+            anomalies = analyzer.detect_anomalies()
+
+            # 3. Préparer les lignes pour le tableau
+            rows = [{
+                "id"             : a.mutation_id.rsplit("/", 1)[-1],
+                "mutation_id"    : a.mutation_id,
+                "type"           : a.type_mutation,
+                "date"           : a.date_mutation,
+                "prix"           : a.prix_mutation,
+                "valeur"         : a.valeur_estimee,
+                "ratio"          : round(a.ratio_prix_valeur, 4),
+                "vendeur"        : a.vendeur,
+                "acheteur"       : a.acheteur,
+                "titre"          : a.numero_titre,
+                "score_final"    : a.score_final,
+                "score_iso"      : a.score_isolation,
+                "score_zscore"   : a.score_zscore,
+                "score_regles"   : a.score_regles,
+                "niveau"         : a.niveau,
+                "raisons"        : a.raisons,
+            } for a in alertes]
+
+            # 4. KPI récapitulatifs
+            nb_critique = sum(1 for a in alertes if a.niveau == "Critique")
+            nb_suspect  = sum(1 for a in alertes if a.niveau == "Suspect")
+            score_moyen = round(sum(a.score_final for a in alertes) / len(alertes), 3) if alertes else 0
+            score_max   = round(max((a.score_final for a in alertes), default=0), 3)
+
+            return render_template(
+                "gnn/fraude.html",
+                mutations    = rows,
+                nb_critique  = nb_critique,
+                nb_suspect   = nb_suspect,
+                nb_total     = len(alertes),
+                score_moyen  = score_moyen,
+                score_max    = score_max,
+                stats        = stats,
+                anomalies    = anomalies,
+                erreur       = None,
+            )
+        except Exception as e:
+            return render_template(
+                "gnn/fraude.html",
+                mutations=[], nb_critique=0, nb_suspect=0, nb_total=0,
+                score_moyen=0, score_max=0, stats=_EMPTY_STATS,
+                anomalies=_EMPTY_ANOMALIES, erreur=str(e),
+            )
+
+    @app.route("/api/gnn/fraude", methods=["GET"])
+    @login_required
+    def api_gnn_fraude():
+        """API : résumé JSON de l'analyse fraude (pour le dashboard et les webhooks)."""
+        from gestion_immobiliere.ia.detecteur_fraude import DetecteurFraude
+        from flask_login import current_user
+
+        gc       = get_graphe()
+        detecteur = DetecteurFraude(gc)
+        try:
+            alertes = detecteur.analyser()
+            return jsonify({
+                "status"         : "ok",
+                "nb_total"       : len(alertes),
+                "nb_critique"    : sum(1 for a in alertes if a.niveau == "Critique"),
+                "nb_suspect"     : sum(1 for a in alertes if a.niveau == "Suspect"),
+                "score_moyen"    : round(sum(a.score_final for a in alertes) / len(alertes), 3) if alertes else 0,
+                "score_max"      : round(max((a.score_final for a in alertes), default=0), 3),
+                "alertes_top5"   : [
+                    {
+                        "id"      : a.mutation_id.rsplit("/", 1)[-1],
+                        "niveau"  : a.niveau,
+                        "score"   : a.score_final,
+                        "type"    : a.type_mutation,
+                        "raisons" : a.raisons,
+                    }
+                    for a in alertes[:5]
+                ],
             })
         except Exception as e:
             return jsonify({"status": "error", "message": str(e)}), 500

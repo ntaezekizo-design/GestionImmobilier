@@ -1,0 +1,358 @@
+{% extends "base.html" %}
+{% block title %}GNN — Analyse Fraude Cadastrale{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+<style>
+.score-bar{height:8px;border-radius:4px;background:#e5e7eb;overflow:hidden}
+.score-fill{height:100%;border-radius:4px}
+.comp-bar{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden}
+.raison-pill{font-size:.7rem;padding:2px 7px;border-radius:10px;background:#fef2f2;color:#b91c1c;display:inline-block;margin:1px}
+.niveau-critique{color:#b91c1c;font-weight:700}
+.niveau-suspect{color:#d97706;font-weight:700}
+.niveau-normal{color:#15803d}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Navigation -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('gnn_index') }}">GNN</a></li>
+      <li class="breadcrumb-item active">Analyse Fraude</li>
+    </ol>
+  </nav>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('gnn_analysis') }}" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-graph-up me-1"></i>Analyse complète
+    </a>
+    <a href="{{ url_for('gnn_communautes') }}" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-diagram-3 me-1"></i>Communautés
+    </a>
+    <button onclick="window.print()" class="btn btn-sm btn-outline-dark">
+      <i class="bi bi-printer me-1"></i>Imprimer
+    </button>
+  </div>
+</div>
+
+<!-- Erreur -->
+{% if erreur %}
+<div class="alert alert-danger d-flex gap-2 align-items-center">
+  <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+  <div><strong>Erreur d'analyse :</strong> {{ erreur }}</div>
+</div>
+{% else %}
+
+<!-- KPI bande supérieure -->
+<div class="row g-3 mb-4">
+  <div class="col-md-2 col-6">
+    <div class="kpi-card border-start border-4 border-secondary text-center py-2">
+      <div class="kpi-num text-secondary">{{ nb_total }}</div>
+      <div class="kpi-lbl">Mutations analysées</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-6">
+    <div class="kpi-card border-start border-4 border-danger text-center py-2">
+      <div class="kpi-num text-danger">{{ nb_critique }}</div>
+      <div class="kpi-lbl">🔴 Critiques</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-6">
+    <div class="kpi-card border-start border-4 border-warning text-center py-2">
+      <div class="kpi-num text-warning">{{ nb_suspect }}</div>
+      <div class="kpi-lbl">🟡 Suspectes</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-6">
+    <div class="kpi-card border-start border-4 border-success text-center py-2">
+      <div class="kpi-num text-success">{{ nb_total - nb_critique - nb_suspect }}</div>
+      <div class="kpi-lbl">🟢 Normales</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-6">
+    <div class="kpi-card border-start border-4 border-info text-center py-2">
+      <div class="kpi-num text-info">{{ score_moyen }}</div>
+      <div class="kpi-lbl">Score moyen</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-6">
+    <div class="kpi-card border-start border-4 border-danger text-center py-2">
+      <div class="kpi-num text-danger">{{ score_max }}</div>
+      <div class="kpi-lbl">Score max</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Tableau principal -->
+  <div class="col-lg-8">
+    <div class="section-card">
+      <h5 class="mb-1">
+        <i class="bi bi-shield-exclamation text-danger me-2"></i>Détail des mutations analysées
+      </h5>
+      <p class="text-muted small mb-3">
+        Score = 40 % Isolation Forest + 30 % Z-score + 30 % Règles métier (6 règles).
+        Seuils : <span class="badge bg-danger">Critique ≥ 0.75</span>
+        <span class="badge bg-warning text-dark">Suspect ≥ 0.50</span>
+        <span class="badge bg-success">Normal &lt; 0.50</span>
+      </p>
+      <div class="table-responsive">
+        <table id="tableFraude" class="table table-sm table-hover" style="width:100%;font-size:.82rem">
+          <thead class="table-dark">
+            <tr>
+              <th>ID</th>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Prix (Fbu)</th>
+              <th>Vendeur → Acheteur</th>
+              <th>Score IA</th>
+              <th>Composantes</th>
+              <th>Niveau</th>
+              <th>Raisons détectées</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in mutations %}
+            <tr>
+              <td>
+                <code style="font-size:.75rem">{{ m.id }}</code>
+              </td>
+              <td>{{ m.date }}</td>
+              <td>
+                <span class="badge bg-info text-dark">{{ m.type }}</span>
+              </td>
+              <td class="text-end fw-semibold">
+                {{ "{:,.0f}".format(m.prix) }}
+                {% if m.valeur > 0 %}
+                <div style="font-size:.7rem;color:#94a3b8">
+                  val: {{ "{:,.0f}".format(m.valeur) }}
+                  ({{ "%.0f"|format(m.ratio * 100) }}%)
+                </div>
+                {% endif %}
+              </td>
+              <td style="font-size:.78rem">
+                <span title="{{ m.vendeur }}">{{ m.vendeur[:18] }}</span>
+                <i class="bi bi-arrow-right mx-1 text-muted"></i>
+                <span title="{{ m.acheteur }}">{{ m.acheteur[:18] }}</span>
+              </td>
+              <td>
+                {% set pct = (m.score_final * 100)|int %}
+                {% if m.score_final >= 0.75 %}{% set bar_color = "#ef4444" %}
+                {% elif m.score_final >= 0.50 %}{% set bar_color = "#f59e0b" %}
+                {% else %}{% set bar_color = "#22c55e" %}{% endif %}
+                <div class="d-flex align-items-center gap-1">
+                  <div class="score-bar" style="width:60px">
+                    <div class="score-fill" style="width:{{ pct }}%;background:{{ bar_color }}"></div>
+                  </div>
+                  <span style="font-size:.8rem;font-weight:700;color:{{ bar_color }}">
+                    {{ "%.2f"|format(m.score_final) }}
+                  </span>
+                </div>
+              </td>
+              <td title="IF={{ '%.2f'|format(m.score_iso) }} / Z={{ '%.2f'|format(m.score_zscore) }} / R={{ '%.2f'|format(m.score_regles) }}">
+                <div class="comp-bar" style="width:60px" title="IF / Z-score / Règles">
+                  <div style="flex:{{ (m.score_iso * 40)|int }};background:#6366f1;min-width:1px"></div>
+                  <div style="flex:{{ (m.score_zscore * 30)|int }};background:#0ea5e9;min-width:1px"></div>
+                  <div style="flex:{{ (m.score_regles * 30)|int }};background:#f97316;min-width:1px"></div>
+                </div>
+                <div style="font-size:.68rem;color:#94a3b8;white-space:nowrap">
+                  IF·Z·R
+                </div>
+              </td>
+              <td>
+                {% if m.niveau == 'Critique' %}
+                  <span class="badge bg-danger">🔴 CRITIQUE</span>
+                {% elif m.niveau == 'Suspect' %}
+                  <span class="badge bg-warning text-dark">🟡 SUSPECT</span>
+                {% else %}
+                  <span class="badge bg-success">🟢 NORMAL</span>
+                {% endif %}
+              </td>
+              <td style="max-width:220px">
+                {% for r in m.raisons %}
+                <span class="raison-pill">{{ r[:60] }}</span>
+                {% endfor %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Colonne droite : graphiques + anomalies GNN -->
+  <div class="col-lg-4">
+
+    <!-- Graphique distribution des scores -->
+    <div class="section-card mb-3">
+      <h6 class="fw-semibold mb-2">
+        <i class="bi bi-bar-chart-fill text-danger me-2"></i>Distribution des scores
+      </h6>
+      <canvas id="chartScores" height="160"></canvas>
+    </div>
+
+    <!-- Graphique par niveau -->
+    <div class="section-card mb-3">
+      <h6 class="fw-semibold mb-2">
+        <i class="bi bi-pie-chart-fill text-warning me-2"></i>Répartition par niveau
+      </h6>
+      <canvas id="chartNiveaux" height="140"></canvas>
+    </div>
+
+    <!-- Statistiques GNN complémentaires -->
+    <div class="section-card mb-3">
+      <h6 class="fw-semibold mb-2">
+        <i class="bi bi-diagram-3 text-primary me-2"></i>Contexte GNN
+      </h6>
+      <div class="d-flex flex-column gap-2" style="font-size:.82rem">
+        <div class="d-flex justify-content-between">
+          <span class="text-muted">Nœuds suspects (z>2σ)</span>
+          <span class="fw-semibold text-warning">{{ anomalies.high_degree_nodes|length }}</span>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-muted">Nœuds isolés</span>
+          <span class="fw-semibold text-danger">{{ anomalies.isolated_nodes|length }}</span>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-muted">Cycles détectés</span>
+          <span class="fw-semibold text-warning">{{ anomalies.cycles|length }}</span>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-muted">Arêtes multiples</span>
+          <span class="fw-semibold text-info">{{ anomalies.duplicate_edges|length }}</span>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-muted">Nœuds RDF</span>
+          <span class="fw-semibold">{{ stats.num_nodes }}</span>
+        </div>
+        <div class="d-flex justify-content-between">
+          <span class="text-muted">Densité graphe</span>
+          <span class="fw-semibold">{{ "%.5f"|format(stats.density) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Légende pondération -->
+    <div class="alert alert-secondary small mb-0">
+      <h6 class="fw-semibold mb-2">🔬 Pondération du score</h6>
+      <div class="d-flex gap-2 align-items-center mb-1">
+        <div style="width:12px;height:12px;border-radius:3px;background:#6366f1;flex-shrink:0"></div>
+        <span>Isolation Forest (40%) — ML non-supervisé</span>
+      </div>
+      <div class="d-flex gap-2 align-items-center mb-1">
+        <div style="width:12px;height:12px;border-radius:3px;background:#0ea5e9;flex-shrink:0"></div>
+        <span>Z-score prix (30%) — statistique univariée</span>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <div style="width:12px;height:12px;border-radius:3px;background:#f97316;flex-shrink:0"></div>
+        <span>Règles métier (30%) — 6 règles cadastrales</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Nœuds GNN suspects (si présents) -->
+{% if anomalies.high_degree_nodes %}
+<div class="section-card mb-3">
+  <h6 class="fw-semibold mb-2">
+    <i class="bi bi-exclamation-triangle text-warning me-2"></i>
+    Nœuds GNN à haut degré liés aux fraudes (z-score &gt; 2σ)
+  </h6>
+  <p class="text-muted small mb-2">
+    Ces nœuds du graphe de connaissances ont un nombre de connexions anormalement élevé —
+    ils peuvent correspondre à des propriétaires avec de nombreux titres ou des communes
+    sur-représentées dans les mutations suspectes.
+  </p>
+  <div class="row g-2">
+    {% for nd in anomalies.high_degree_nodes[:6] %}
+    <div class="col-md-4">
+      <div class="d-flex justify-content-between align-items-center p-2 rounded"
+           style="background:#fff7ed;border-left:3px solid #f97316;font-size:.8rem">
+        <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%"
+             title="{{ nd.node }}">
+          {{ nd.node.rsplit('/', 1)[-1] or nd.node[:40] }}
+        </div>
+        <div class="text-end">
+          <div class="fw-bold text-warning">deg {{ nd.degree }}</div>
+          <div style="font-size:.7rem;color:#9a3412">z={{ "%.1f"|format(nd.z_score) }}</div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% endif %}{# fin if erreur #}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<script>
+$(document).ready(function() {
+  $('#tableFraude').DataTable({
+    language: { url: 'https://cdn.datatables.net/plug-ins/1.13.8/i18n/fr-FR.json' },
+    pageLength: 25,
+    lengthMenu: [[10,25,50,-1],[10,25,50,'Tous']],
+    order: [[5, 'desc']],  // tri par score décroissant
+    columnDefs: [
+      { orderable: false, targets: [4, 6, 8] },
+    ],
+  });
+});
+
+// Données pour les graphiques
+const scores = {{ mutations | map(attribute='score_final') | list | tojson }};
+const niveaux = { critique: {{ nb_critique }}, suspect: {{ nb_suspect }}, normal: {{ nb_total - nb_critique - nb_suspect }} };
+
+// Histogramme des scores (10 bins 0.0 → 1.0)
+const bins = Array.from({length: 10}, (_, i) => i / 10);
+const counts = bins.map(b => scores.filter(s => s >= b && s < b + 0.1).length);
+const binLabels = bins.map(b => (b * 10 | 0) * 10 + '–' + ((b + 0.1) * 10 | 0) * 10 + '%');
+const binColors = bins.map(b => b >= 0.75 ? '#ef4444' : b >= 0.5 ? '#f59e0b' : '#22c55e');
+
+new Chart(document.getElementById('chartScores'), {
+  type: 'bar',
+  data: {
+    labels: binLabels,
+    datasets: [{
+      label: 'Mutations',
+      data: counts,
+      backgroundColor: binColors,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { font: { size: 9 } } },
+      y: { ticks: { font: { size: 9 }, stepSize: 1 } }
+    }
+  }
+});
+
+// Donut niveaux
+new Chart(document.getElementById('chartNiveaux'), {
+  type: 'doughnut',
+  data: {
+    labels: ['🔴 Critique', '🟡 Suspect', '🟢 Normal'],
+    datasets: [{
+      data: [niveaux.critique, niveaux.suspect, niveaux.normal],
+      backgroundColor: ['#ef4444', '#f59e0b', '#22c55e'],
+      hoverOffset: 4,
+      borderWidth: 2,
+      borderColor: '#fff',
+    }]
+  },
+  options: {
+    cutout: '58%',
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 10 }, padding: 8 } }
+    }
+  }
+});
+</script>
+{% endblock %}
