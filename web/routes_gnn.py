@@ -144,3 +144,76 @@ def register_gnn_routes(app, cache):
             })
         except Exception as e:
             return jsonify({"status": "error", "message": str(e)}), 500
+
+    # ── Pages détaillées ────────────────────────────────────────────────────
+
+    @app.route("/gnn/centralite")
+    @cache.cached(timeout=600)
+    def gnn_centralite():
+        """Page centralité détaillée : PageRank, Betweenness, Closeness, Degree"""
+        gc = get_graphe()
+        analyzer = GNNAnalyzer(gc)
+        try:
+            result  = analyzer.analyze_node_centrality()
+            stats   = analyzer.get_graph_statistics()
+            # Préparer top-20 pour chaque métrique
+            def _top(d, n=20):
+                return sorted(d.items(), key=lambda x: x[1], reverse=True)[:n]
+
+            return render_template(
+                "gnn/centralite.html",
+                top_pagerank   = _top(result["pagerank"]),
+                top_betweenness= _top(result["betweenness"]),
+                top_closeness  = _top(result["closeness"]),
+                top_degree     = _top(result["degree"]),
+                stats          = stats,
+                erreur         = None,
+            )
+        except Exception as e:
+            return render_template("gnn/centralite.html", erreur=str(e))
+
+    @app.route("/gnn/communautes")
+    @cache.cached(timeout=600)
+    def gnn_communautes():
+        """Page communautés + anomalies"""
+        gc = get_graphe()
+        analyzer = GNNAnalyzer(gc)
+        try:
+            comm     = analyzer.detect_communities()
+            anom     = analyzer.detect_anomalies()
+            stats    = analyzer.get_graph_statistics()
+            # Tailles des communautés triées décroissantes
+            comm_sizes = sorted(
+                [(cid, len(members)) for cid, members in comm["communities"].items()],
+                key=lambda x: x[1], reverse=True
+            )
+            return render_template(
+                "gnn/communautes.html",
+                num_communities  = comm["num_communities"],
+                comm_sizes       = comm_sizes[:20],
+                anomalies        = anom,
+                stats            = stats,
+                erreur           = None,
+            )
+        except Exception as e:
+            return render_template("gnn/communautes.html", erreur=str(e))
+
+    @app.route("/api/gnn/embeddings", methods=["POST"])
+    def api_gnn_embeddings():
+        """API : Embeddings de nœuds (Node2Vec / fallback hash)"""
+        gc = get_graphe()
+        analyzer = GNNAnalyzer(gc)
+        try:
+            dimension = int(request.json.get("dimension", 64)) if request.json else 64
+            dimension = max(8, min(dimension, 256))   # borne 8–256
+            embeddings = analyzer.get_node_embeddings(dimension=dimension)
+            # Renvoyer un échantillon (max 50 nœuds pour éviter réponse trop lourde)
+            sample = dict(list(embeddings.items())[:50])
+            return jsonify({
+                "status"     : "ok",
+                "dimension"  : dimension,
+                "num_nodes"  : len(embeddings),
+                "sample"     : sample,
+            })
+        except Exception as e:
+            return jsonify({"status": "error", "message": str(e)}), 500

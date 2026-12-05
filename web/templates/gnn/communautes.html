@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block title %}GNN — Communautés & Anomalies{% endblock %}
+
+{% block extra_head %}
+<style>
+.comm-pill { display:inline-block; padding:2px 8px; border-radius:12px; font-size:.72rem; font-weight:600; }
+.anom-card { border-left:4px solid; border-radius:6px; padding:12px 14px; margin-bottom:8px; }
+.anom-card.isolé  { border-color:#ef4444; background:#fef2f2; }
+.anom-card.suspect{ border-color:#f97316; background:#fff7ed; }
+.anom-card.cycle  { border-color:#eab308; background:#fefce8; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('gnn_index') }}">GNN</a></li>
+      <li class="breadcrumb-item active">Communautés & Anomalies</li>
+    </ol>
+  </nav>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('gnn_centralite') }}" class="btn btn-sm btn-outline-primary">
+      <i class="bi bi-bezier2 me-1"></i>Centralité
+    </a>
+    <a href="{{ url_for('gnn_analysis') }}" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-graph-up me-1"></i>Analyse complète
+    </a>
+  </div>
+</div>
+
+{% if erreur %}
+<div class="alert alert-danger d-flex gap-2">
+  <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+  <div><strong>Erreur d'analyse :</strong> {{ erreur }}</div>
+</div>
+{% else %}
+
+<!-- KPI -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="kpi-card border-start border-4 border-purple text-center py-2" style="border-color:#a855f7!important">
+      <div class="kpi-num" style="color:#7e22ce">{{ num_communities }}</div>
+      <div class="kpi-lbl">Communautés</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card border-start border-4 border-danger text-center py-2">
+      <div class="kpi-num text-danger">{{ anomalies.isolated_nodes|length }}</div>
+      <div class="kpi-lbl">Nœuds isolés</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card border-start border-4 border-warning text-center py-2">
+      <div class="kpi-num text-warning">{{ anomalies.high_degree_nodes|length }}</div>
+      <div class="kpi-lbl">Nœuds suspects</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card border-start border-4 border-info text-center py-2">
+      <div class="kpi-num text-info">{{ anomalies.cycles|length }}</div>
+      <div class="kpi-lbl">Cycles détectés</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+
+  <!-- Colonne gauche : Communautés -->
+  <div class="col-lg-6">
+    <div class="section-card">
+      <h6 class="fw-semibold mb-1">
+        <i class="bi bi-diagram-3 me-2" style="color:#a855f7"></i>Distribution des communautés
+      </h6>
+      <p class="text-muted small mb-3">
+        Groupes de nœuds densément connectés détectés par l'algorithme Louvain (ou composantes connexes en fallback).
+      </p>
+      <canvas id="chartComm" height="200" class="mb-3"></canvas>
+
+      <div class="table-responsive mt-2">
+        <table class="table table-sm table-hover" style="font-size:.8rem">
+          <thead class="table-light">
+            <tr><th>#</th><th>Communauté</th><th class="text-end">Membres</th><th>Taille</th></tr>
+          </thead>
+          <tbody>
+            {% set max_sz = comm_sizes[0][1] if comm_sizes else 1 %}
+            {% for cid, size in comm_sizes %}
+            <tr>
+              <td class="text-muted">{{ loop.index }}</td>
+              <td>
+                <span class="comm-pill" style="background:hsl({{ (loop.index * 47) % 360 }},70%,88%);color:hsl({{ (loop.index * 47) % 360 }},60%,30%)">
+                  C-{{ cid }}
+                </span>
+              </td>
+              <td class="text-end fw-semibold">{{ size }}</td>
+              <td style="width:80px">
+                <div style="height:6px;border-radius:3px;background:#e5e7eb">
+                  <div style="height:100%;border-radius:3px;width:{{ ((size/max_sz)*100)|int }}%;background:hsl({{ (loop.index * 47) % 360 }},60%,55%)"></div>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Colonne droite : Anomalies -->
+  <div class="col-lg-6">
+    <div class="section-card">
+      <h6 class="fw-semibold mb-3">
+        <i class="bi bi-exclamation-triangle me-2 text-danger"></i>Anomalies détectées
+      </h6>
+
+      <!-- Nœuds suspects (haut degré) -->
+      {% if anomalies.high_degree_nodes %}
+      <div class="mb-3">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="badge bg-warning text-dark">{{ anomalies.high_degree_nodes|length }}</span>
+          <strong style="font-size:.82rem">Nœuds à haut degré (suspects)</strong>
+        </div>
+        <p class="text-muted small mb-2">Z-score &gt; 2σ — potentiellement des hubs anormaux (fraude, doublon).</p>
+        {% for nd in anomalies.high_degree_nodes[:10] %}
+        <div class="anom-card suspect">
+          <div class="d-flex justify-content-between align-items-start">
+            <div style="font-size:.73rem;word-break:break-all;max-width:75%" title="{{ nd.node }}">
+              {{ nd.node.rsplit('/', 1)[-1] or nd.node[:50] }}
+            </div>
+            <div class="text-end">
+              <span class="badge bg-warning text-dark">degré {{ nd.degree }}</span><br>
+              <small class="text-muted">z={{ "%.1f"|format(nd.z_score) }}</small>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="alert alert-success small py-2 mb-3">
+        <i class="bi bi-check-circle me-1"></i>Aucun nœud suspect (haut degré) détecté.
+      </div>
+      {% endif %}
+
+      <!-- Cycles -->
+      {% if anomalies.cycles %}
+      <div class="mb-3">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="badge bg-warning text-dark">{{ anomalies.cycles|length }}</span>
+          <strong style="font-size:.82rem">Cycles (chevauchements possibles)</strong>
+        </div>
+        <p class="text-muted small mb-2">Un cycle indique une relation circulaire — peut révéler un chevauchement de propriété ou une erreur.</p>
+        {% for cycle in anomalies.cycles[:5] %}
+        <div class="anom-card cycle">
+          <div style="font-size:.72rem">
+            {% for node in cycle %}
+              <span>{{ node.rsplit('/', 1)[-1] or node[:20] }}</span>
+              {% if not loop.last %}<i class="bi bi-arrow-right mx-1 text-muted"></i>{% endif %}
+            {% endfor %}
+            <i class="bi bi-arrow-return-left ms-1 text-warning" title="Retour au départ"></i>
+          </div>
+        </div>
+        {% endfor %}
+        {% if anomalies.cycles|length > 5 %}
+        <p class="text-muted small">+ {{ anomalies.cycles|length - 5 }} cycle(s) supplémentaire(s).</p>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="alert alert-success small py-2 mb-3">
+        <i class="bi bi-check-circle me-1"></i>Aucun cycle détecté.
+      </div>
+      {% endif %}
+
+      <!-- Nœuds isolés -->
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="badge bg-danger">{{ anomalies.isolated_nodes|length }}</span>
+          <strong style="font-size:.82rem">Nœuds isolés</strong>
+        </div>
+        {% if anomalies.isolated_nodes %}
+        <p class="text-muted small mb-2">Nœuds sans aucune connexion — données orphelines ou erreurs de saisie.</p>
+        <div style="max-height:160px;overflow-y:auto">
+          {% for node in anomalies.isolated_nodes[:20] %}
+          <div class="anom-card isolé py-1">
+            <span style="font-size:.72rem" title="{{ node }}">{{ node.rsplit('/', 1)[-1] or node[:50] }}</span>
+          </div>
+          {% endfor %}
+          {% if anomalies.isolated_nodes|length > 20 %}
+          <p class="text-muted small">+ {{ anomalies.isolated_nodes|length - 20 }} nœud(s) isolé(s) supplémentaires.</p>
+          {% endif %}
+        </div>
+        {% else %}
+        <div class="alert alert-success small py-2">
+          <i class="bi bi-check-circle me-1"></i>Aucun nœud isolé.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Guide d'interprétation -->
+<div class="alert alert-info small mt-2">
+  <h6 class="fw-semibold mb-1"><i class="bi bi-info-circle me-1"></i>Interprétation cadastrale</h6>
+  <div class="row g-2">
+    <div class="col-md-4">
+      <strong>Communautés</strong> : groupes de parcelles/titres dans la même zone ou liés au même propriétaire. Une communauté très grande peut indiquer un regroupement foncier.
+    </div>
+    <div class="col-md-4">
+      <strong>Nœuds suspects</strong> : hubs anormaux — souvent des propriétaires avec beaucoup de titres ou des communes avec des mutations excessives.
+    </div>
+    <div class="col-md-4">
+      <strong>Cycles</strong> : transferts circulaires de propriété — signal d'alerte pour des fraudes ou des mutations invalides à investiguer.
+    </div>
+  </div>
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if not erreur %}
+<script>
+const COMM_SIZES = {{ comm_sizes[:12] | tojson }};
+const labels = COMM_SIZES.map(([id]) => 'C-' + id);
+const values = COMM_SIZES.map(([, sz]) => sz);
+const colors = labels.map((_, i) => `hsl(${(i * 47) % 360},60%,55%)`);
+
+new Chart(document.getElementById('chartComm'), {
+  type: 'doughnut',
+  data: {
+    labels,
+    datasets: [{ data: values, backgroundColor: colors, borderWidth: 2, borderColor: '#fff', hoverOffset: 4 }]
+  },
+  options: {
+    cutout: '58%',
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 9 }, boxWidth: 9, padding: 6 } }
+    }
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

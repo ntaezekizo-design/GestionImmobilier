@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block title %}GNN — Centralité des nœuds{% endblock %}
+
+{% block extra_head %}
+<style>
+.rank-bar { height: 6px; border-radius: 3px; background:#e5e7eb; }
+.rank-fill { height: 100%; border-radius: 3px; }
+.metric-tab { cursor:pointer; padding:6px 14px; border-radius:6px; font-size:.82rem; border:1px solid #e5e7eb; }
+.metric-tab.active { background:#3b82f6; color:#fff; border-color:#3b82f6; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('gnn_index') }}">GNN</a></li>
+      <li class="breadcrumb-item active">Centralité</li>
+    </ol>
+  </nav>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('gnn_communautes') }}" class="btn btn-sm btn-outline-purple">
+      <i class="bi bi-diagram-3 me-1"></i>Communautés
+    </a>
+    <a href="{{ url_for('gnn_analysis') }}" class="btn btn-sm btn-outline-secondary">
+      <i class="bi bi-graph-up me-1"></i>Analyse complète
+    </a>
+  </div>
+</div>
+
+{% if erreur %}
+<div class="alert alert-danger d-flex gap-2">
+  <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+  <div><strong>Erreur d'analyse :</strong> {{ erreur }}</div>
+</div>
+{% else %}
+
+<!-- KPI -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="kpi-card border-start border-4 border-primary text-center py-2">
+      <div class="kpi-num text-primary">{{ stats.num_nodes }}</div>
+      <div class="kpi-lbl">Nœuds analysés</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card border-start border-4 border-success text-center py-2">
+      <div class="kpi-num text-success">{{ stats.num_edges }}</div>
+      <div class="kpi-lbl">Arêtes</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card border-start border-4 border-warning text-center py-2">
+      <div class="kpi-num text-warning">{{ top_pagerank|length }}</div>
+      <div class="kpi-lbl">Top PageRank</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card border-start border-4 border-info text-center py-2">
+      <div class="kpi-num text-info">{{ "%.4f"|format(stats.density) }}</div>
+      <div class="kpi-lbl">Densité réelle</div>
+    </div>
+  </div>
+</div>
+
+<!-- Onglets métriques -->
+<div class="d-flex gap-2 mb-3 flex-wrap">
+  <button class="metric-tab active" onclick="showTab('pagerank', this)">
+    <i class="bi bi-graph-up me-1"></i>PageRank
+  </button>
+  <button class="metric-tab" onclick="showTab('betweenness', this)">
+    <i class="bi bi-bezier2 me-1"></i>Betweenness
+  </button>
+  <button class="metric-tab" onclick="showTab('closeness', this)">
+    <i class="bi bi-bullseye me-1"></i>Closeness
+  </button>
+  <button class="metric-tab" onclick="showTab('degree', this)">
+    <i class="bi bi-node-plus me-1"></i>Degree
+  </button>
+</div>
+
+<div class="row g-4">
+  <!-- Tableau gauche -->
+  <div class="col-lg-7">
+
+    <!-- PageRank -->
+    <div class="section-card tab-panel" id="tab-pagerank">
+      <h6 class="fw-semibold mb-1"><i class="bi bi-graph-up text-primary me-2"></i>PageRank — Nœuds les plus importants</h6>
+      <p class="text-muted small mb-3">Mesure l'importance d'un nœud selon la qualité et le nombre de ses connexions entrantes.</p>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover" style="font-size:.8rem">
+          <thead class="table-light">
+            <tr><th>#</th><th>Nœud</th><th class="text-end">Score</th><th style="width:80px">Barre</th></tr>
+          </thead>
+          <tbody>
+            {% set max_pr = top_pagerank[0][1] if top_pagerank else 1 %}
+            {% for node, score in top_pagerank %}
+            <tr>
+              <td class="text-muted">{{ loop.index }}</td>
+              <td style="font-size:.72rem;word-break:break-all;max-width:300px" title="{{ node }}">
+                {{ node.rsplit('/', 1)[-1] or node[:40] }}
+              </td>
+              <td class="text-end fw-semibold">{{ "%.5f"|format(score) }}</td>
+              <td>
+                <div class="rank-bar"><div class="rank-fill" style="width:{{ ((score/max_pr)*100)|int }}%;background:#3b82f6"></div></div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Betweenness -->
+    <div class="section-card tab-panel d-none" id="tab-betweenness">
+      <h6 class="fw-semibold mb-1"><i class="bi bi-bezier2 text-success me-2"></i>Betweenness — Nœuds pont</h6>
+      <p class="text-muted small mb-3">Mesure combien de chemins les plus courts passent par ce nœud. Un score élevé = nœud intermédiaire critique.</p>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover" style="font-size:.8rem">
+          <thead class="table-light">
+            <tr><th>#</th><th>Nœud</th><th class="text-end">Score</th><th style="width:80px">Barre</th></tr>
+          </thead>
+          <tbody>
+            {% set max_bw = top_betweenness[0][1] if top_betweenness else 1 %}
+            {% for node, score in top_betweenness %}
+            <tr>
+              <td class="text-muted">{{ loop.index }}</td>
+              <td style="font-size:.72rem;word-break:break-all;max-width:300px" title="{{ node }}">
+                {{ node.rsplit('/', 1)[-1] or node[:40] }}
+              </td>
+              <td class="text-end fw-semibold">{{ "%.5f"|format(score) }}</td>
+              <td>
+                <div class="rank-bar"><div class="rank-fill" style="width:{{ ((score/(max_bw or 1))*100)|int }}%;background:#22c55e"></div></div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Closeness -->
+    <div class="section-card tab-panel d-none" id="tab-closeness">
+      <h6 class="fw-semibold mb-1"><i class="bi bi-bullseye text-warning me-2"></i>Closeness — Accessibilité</h6>
+      <p class="text-muted small mb-3">Mesure la proximité moyenne d'un nœud avec tous les autres. Un score élevé = nœud accessible rapidement depuis partout.</p>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover" style="font-size:.8rem">
+          <thead class="table-light">
+            <tr><th>#</th><th>Nœud</th><th class="text-end">Score</th><th style="width:80px">Barre</th></tr>
+          </thead>
+          <tbody>
+            {% set max_cl = top_closeness[0][1] if top_closeness else 1 %}
+            {% for node, score in top_closeness %}
+            <tr>
+              <td class="text-muted">{{ loop.index }}</td>
+              <td style="font-size:.72rem;word-break:break-all;max-width:300px" title="{{ node }}">
+                {{ node.rsplit('/', 1)[-1] or node[:40] }}
+              </td>
+              <td class="text-end fw-semibold">{{ "%.5f"|format(score) }}</td>
+              <td>
+                <div class="rank-bar"><div class="rank-fill" style="width:{{ ((score/(max_cl or 1))*100)|int }}%;background:#f59e0b"></div></div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Degree -->
+    <div class="section-card tab-panel d-none" id="tab-degree">
+      <h6 class="fw-semibold mb-1"><i class="bi bi-node-plus text-info me-2"></i>Degree — Nœuds très connectés</h6>
+      <p class="text-muted small mb-3">Nombre de connexions directes (normalisé). Un score élevé = nœud hub avec beaucoup de relations.</p>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover" style="font-size:.8rem">
+          <thead class="table-light">
+            <tr><th>#</th><th>Nœud</th><th class="text-end">Score</th><th style="width:80px">Barre</th></tr>
+          </thead>
+          <tbody>
+            {% set max_dg = top_degree[0][1] if top_degree else 1 %}
+            {% for node, score in top_degree %}
+            <tr>
+              <td class="text-muted">{{ loop.index }}</td>
+              <td style="font-size:.72rem;word-break:break-all;max-width:300px" title="{{ node }}">
+                {{ node.rsplit('/', 1)[-1] or node[:40] }}
+              </td>
+              <td class="text-end fw-semibold">{{ "%.5f"|format(score) }}</td>
+              <td>
+                <div class="rank-bar"><div class="rank-fill" style="width:{{ ((score/(max_dg or 1))*100)|int }}%;background:#0ea5e9"></div></div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Graphique droite -->
+  <div class="col-lg-5">
+    <div class="section-card">
+      <h6 class="fw-semibold mb-3"><i class="bi bi-bar-chart-fill me-2 text-primary"></i>Comparaison Top 10</h6>
+      <canvas id="chartCentralite" height="260"></canvas>
+    </div>
+
+    <div class="alert alert-info small mt-3">
+      <h6 class="fw-semibold mb-1"><i class="bi bi-info-circle me-1"></i>Interprétation cadastrale</h6>
+      <ul class="mb-0">
+        <li><strong>PageRank élevé</strong> → parcelle ou propriétaire très référencé (pivot du réseau)</li>
+        <li><strong>Betweenness élevé</strong> → nœud intermédiaire entre clusters (ex: notaire, commune)</li>
+        <li><strong>Closeness élevé</strong> → entité connectée à tout le graphe rapidement</li>
+        <li><strong>Degree élevé</strong> → hub avec beaucoup de relations directes</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if not erreur %}
+<script>
+// Données pour le graphique
+const TOP_PAGERANK = {{ top_pagerank[:10] | tojson }};
+const TOP_BETWEENNESS = {{ top_betweenness[:10] | tojson }};
+
+const labels = TOP_PAGERANK.map(([n]) => {
+  const parts = n.split('/');
+  return parts[parts.length - 1] || n.slice(-20);
+});
+
+const ctx = document.getElementById('chartCentralite');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [
+      {
+        label: 'PageRank',
+        data: TOP_PAGERANK.map(([, v]) => v),
+        backgroundColor: '#3b82f6cc',
+        borderColor: '#3b82f6',
+        borderWidth: 1,
+      },
+      {
+        label: 'Betweenness',
+        data: (() => {
+          const bMap = Object.fromEntries(TOP_BETWEENNESS);
+          return TOP_PAGERANK.map(([n]) => bMap[n] || 0);
+        })(),
+        backgroundColor: '#22c55ecc',
+        borderColor: '#22c55e',
+        borderWidth: 1,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'bottom', labels: { font: { size: 10 } } }
+    },
+    scales: {
+      x: { ticks: { font: { size: 9 }, maxRotation: 45 } },
+      y: { ticks: { font: { size: 9 } } }
+    }
+  }
+});
+
+// Onglets
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('d-none'));
+  document.querySelectorAll('.metric-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.remove('d-none');
+  btn.classList.add('active');
+}
+</script>
+{% endif %}
+{% endblock %}

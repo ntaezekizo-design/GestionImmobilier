@@ -1,117 +1,265 @@
 {% extends "base.html" %}
 {% block title %}Analyse GNN — Graph Neural Networks{% endblock %}
 
+{% block extra_head %}
+<style>
+.qa { display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:8px;
+      border:1px solid #e5e7eb; text-decoration:none; color:inherit; transition:all .15s; }
+.qa:hover { background:#f8fafc; border-color:#3b82f6; transform:translateY(-1px); box-shadow:0 2px 8px #3b82f620; }
+.qa-ic { width:40px; height:40px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:1.2rem; }
+.qa-t { font-weight:600; font-size:.85rem; }
+.qa-s { font-size:.74rem; color:#6b7280; }
+.result-panel { display:none; border-radius:8px; border:1px solid #e5e7eb; overflow:hidden; }
+.result-panel.show { display:block; }
+.result-header { padding:8px 14px; font-size:.8rem; font-weight:600; display:flex; align-items:center; justify-content:between; }
+.spinner-sm { width:16px; height:16px; border:2px solid #e5e7eb; border-top-color:#3b82f6; border-radius:50%; animation:spin .6s linear infinite; display:inline-block; }
+@keyframes spin { to { transform:rotate(360deg); } }
+</style>
+{% endblock %}
+
 {% block content %}
-
 <div class="page-header">
-  <div class="ph-role">
-    <i class="bi bi-cpu"></i>
-    ANALYSE INTELLIGENTE — GNN
-  </div>
+  <div class="ph-role"><i class="bi bi-cpu"></i> ANALYSE INTELLIGENTE — GNN</div>
   <h1>Graph Neural Networks</h1>
-  <p class="ph-sub">
-    Analyse de graphes de connaissances · Détection d'anomalies · W3C · ISO 19152
-  </p>
+  <p class="ph-sub">Analyse de graphes de connaissances · Détection d'anomalies · W3C · ISO 19152</p>
 </div>
 
-<div class="kpi-row">
-  <div class="kpi-card">
-    <div class="kpi-ic" style="background:#eff6ff"><i class="bi bi-diagram-3-fill" style="color:#3b82f6"></i></div>
-    <div class="kpi-num" style="color:#1d4ed8">GNN</div>
-    <div class="kpi-lbl">Graph Neural Networks</div>
+<!-- KPI stat live -->
+<div id="kpiRow" class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="kpi-card border-start border-4 border-primary text-center py-2">
+      <div class="kpi-num text-primary" id="kpi-nodes">—</div>
+      <div class="kpi-lbl">Nœuds RDF</div>
+    </div>
   </div>
-  <div class="kpi-card">
-    <div class="kpi-ic" style="background:#f0fdf4"><i class="bi bi-search" style="color:#22c55e"></i></div>
-    <div class="kpi-num" style="color:#15803d">Link</div>
-    <div class="kpi-lbl">Link Prediction</div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card border-start border-4 border-success text-center py-2">
+      <div class="kpi-num text-success" id="kpi-edges">—</div>
+      <div class="kpi-lbl">Arêtes</div>
+    </div>
   </div>
-  <div class="kpi-card">
-    <div class="kpi-ic" style="background:#fdf4ff"><i class="bi bi-bezier2" style="color:#a855f7"></i></div>
-    <div class="kpi-num" style="color:#7e22ce">Embedding</div>
-    <div class="kpi-lbl">Node Embedding</div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card border-start border-4 border-warning text-center py-2">
+      <div class="kpi-num text-warning" id="kpi-density">—</div>
+      <div class="kpi-lbl">Densité</div>
+    </div>
   </div>
-  <div class="kpi-card">
-    <div class="kpi-ic" style="background:#fff7ed"><i class="bi bi-exclamation-triangle" style="color:#f97316"></i></div>
-    <div class="kpi-num" style="color:#c2410c">Anomaly</div>
-    <div class="kpi-lbl">Anomaly Detection</div>
-  </div>
-</div>
-
-<div class="sc mb-4">
-  <div class="sc-head">
-    <span><i class="bi bi-lightning-charge-fill"></i> Actions rapides</span>
-  </div>
-  <div class="sc-body">
-    <div class="row g-2">
-      <div class="col-md-3 col-6">
-        <a href="{{ url_for('gnn_analysis') }}" class="qa">
-          <div class="qa-ic" style="background:#eff6ff"><i class="bi bi-graph-up" style="color:#3b82f6"></i></div>
-          <div><div class="qa-t">Analyse complète</div><div class="qa-s">Toutes les métriques GNN</div></div>
-        </a>
-      </div>
-      <div class="col-md-3 col-6">
-        <a href="#" onclick="analyzeCentrality()" class="qa">
-          <div class="qa-ic" style="background:#f0fdf4"><i class="bi bi-bezier2" style="color:#22c55e"></i></div>
-          <div><div class="qa-t">Centralité</div><div class="qa-s">PageRank • Betweenness</div></div>
-        </a>
-      </div>
-      <div class="col-md-3 col-6">
-        <a href="#" onclick="detectCommunities()" class="qa">
-          <div class="qa-ic" style="background:#fdf4ff"><i class="bi bi-diagram-3" style="color:#a855f7"></i></div>
-          <div><div class="qa-t">Communautés</div><div class="qa-s">Détection Louvain</div></div>
-        </a>
-      </div>
-      <div class="col-md-3 col-6">
-        <a href="#" onclick="detectAnomalies()" class="qa">
-          <div class="qa-ic" style="background:#fff7ed"><i class="bi bi-shield-exclamation" style="color:#f97316"></i></div>
-          <div><div class="qa-t">Fraudes</div><div class="qa-s">Nœuds suspects</div></div>
-        </a>
-      </div>
+  <div class="col-6 col-md-3">
+    <div class="kpi-card border-start border-4 border-info text-center py-2">
+      <div class="kpi-num text-info" id="kpi-triplets">—</div>
+      <div class="kpi-lbl">Triplets RDF</div>
     </div>
   </div>
 </div>
 
-<div class="section-card">
-  <h5><i class="bi bi-info-circle me-2"></i>À propos de GNN</h5>
-  <div style="padding: 12px 14px; font-size: .78rem; color: #555; line-height: 1.8">
-    <p>
-      Les <strong>Graph Neural Networks (GNN)</strong> utilisent l'apprentissage profond pour analyser les graphes de connaissances.
-      Cette application implémente des techniques GNN pour :
-    </p>
-    <ul style="margin: 8px 0; padding-left: 20px">
-      <li><strong>Centralité</strong> : identifier les nœuds importants (PageRank, Betweenness)</li>
-      <li><strong>Communautés</strong> : détecter les groupes de nœuds liés (Louvain)</li>
-      <li><strong>Prédiction</strong> : prédire les liens manquants (Link Prediction)</li>
-      <li><strong>Classification</strong> : classifier les nœuds par type (Node Classification)</li>
-      <li><strong>Anomalies</strong> : détecter les fraudes cadastrales et chevauchements</li>
-      <li><strong>Embeddings</strong> : générer des représentations vectorielles (Node2Vec)</li>
-    </ul>
-    <p style="margin-top: 8px; color: #666; font-size: .73rem">
-      <strong>Conformité :</strong> W3C (RDF/OWL) • ISO 19152 (LADM) • GeoSPARQL • PROV-O • SHACL
-    </p>
+<!-- Actions rapides -->
+<div class="section-card mb-4">
+  <h6 class="fw-semibold mb-3"><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Analyses disponibles</h6>
+  <div class="row g-2 mb-3">
+    <div class="col-md-3 col-6">
+      <a href="{{ url_for('gnn_analysis') }}" class="qa">
+        <div class="qa-ic" style="background:#eff6ff"><i class="bi bi-graph-up" style="color:#3b82f6"></i></div>
+        <div><div class="qa-t">Analyse complète</div><div class="qa-s">Toutes les métriques</div></div>
+      </a>
+    </div>
+    <div class="col-md-3 col-6">
+      <a href="{{ url_for('gnn_centralite') }}" class="qa">
+        <div class="qa-ic" style="background:#f0fdf4"><i class="bi bi-bezier2" style="color:#22c55e"></i></div>
+        <div><div class="qa-t">Centralité</div><div class="qa-s">PageRank · Betweenness</div></div>
+      </a>
+    </div>
+    <div class="col-md-3 col-6">
+      <a href="{{ url_for('gnn_communautes') }}" class="qa">
+        <div class="qa-ic" style="background:#fdf4ff"><i class="bi bi-diagram-3" style="color:#a855f7"></i></div>
+        <div><div class="qa-t">Communautés</div><div class="qa-s">Louvain · Anomalies</div></div>
+      </a>
+    </div>
+    <div class="col-md-3 col-6">
+      <a href="#" class="qa" onclick="runQuickAnalysis('anomalies'); return false;">
+        <div class="qa-ic" style="background:#fff7ed"><i class="bi bi-shield-exclamation" style="color:#f97316"></i></div>
+        <div><div class="qa-t">Fraudes rapides</div><div class="qa-s">Nœuds suspects</div></div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Panneaux de résultats inline -->
+  <div id="panel-centralite" class="result-panel mb-2">
+    <div class="result-header" style="background:#f0fdf4; border-bottom:1px solid #e5e7eb">
+      <i class="bi bi-bezier2 text-success me-2"></i><span>Centralité — Top nœuds (PageRank)</span>
+      <button class="btn btn-xs btn-link ms-auto text-muted p-0" onclick="closePanel('centralite')"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="panel-centralite-body" style="padding:10px 14px; font-size:.8rem"></div>
+  </div>
+
+  <div id="panel-communautes" class="result-panel mb-2">
+    <div class="result-header" style="background:#fdf4ff; border-bottom:1px solid #e5e7eb">
+      <i class="bi bi-diagram-3 me-2" style="color:#a855f7"></i><span>Communautés détectées</span>
+      <button class="btn btn-xs btn-link ms-auto text-muted p-0" onclick="closePanel('communautes')"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="panel-communautes-body" style="padding:10px 14px; font-size:.8rem"></div>
+  </div>
+
+  <div id="panel-anomalies" class="result-panel mb-2">
+    <div class="result-header" style="background:#fff7ed; border-bottom:1px solid #e5e7eb">
+      <i class="bi bi-exclamation-triangle text-warning me-2"></i><span>Anomalies / Nœuds suspects</span>
+      <button class="btn btn-xs btn-link ms-auto text-muted p-0" onclick="closePanel('anomalies')"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="panel-anomalies-body" style="padding:10px 14px; font-size:.8rem"></div>
   </div>
 </div>
 
+<!-- Description -->
+<div class="section-card">
+  <h6 class="fw-semibold mb-2"><i class="bi bi-info-circle me-2"></i>À propos de l'analyse GNN</h6>
+  <div style="font-size:.8rem; color:#555; line-height:1.75">
+    <p>Les <strong>Graph Neural Networks (GNN)</strong> analysent les graphes de connaissances RDF/OWL pour révéler des patterns invisibles à l'analyse tabulaire.</p>
+    <div class="row g-3 mt-1">
+      <div class="col-md-4">
+        <div class="p-2 rounded" style="background:#eff6ff; border-left:3px solid #3b82f6">
+          <strong>Centralité</strong><br>
+          <span class="text-muted">PageRank, Betweenness, Closeness, Degree centrality</span>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-2 rounded" style="background:#fdf4ff; border-left:3px solid #a855f7">
+          <strong>Communautés</strong><br>
+          <span class="text-muted">Algorithme Louvain, composantes connexes, clustering</span>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-2 rounded" style="background:#fff7ed; border-left:3px solid #f97316">
+          <strong>Anomalies</strong><br>
+          <span class="text-muted">Nœuds isolés, hubs suspects (z-score), cycles de propriété</span>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-2 rounded" style="background:#f0fdf4; border-left:3px solid #22c55e">
+          <strong>Prédiction de liens</strong><br>
+          <span class="text-muted">Similarité Jaccard pour détecter des relations manquantes</span>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-2 rounded" style="background:#fefce8; border-left:3px solid #eab308">
+          <strong>Classification</strong><br>
+          <span class="text-muted">Distribution des types RDF (LADM, PROV-O, GeoSPARQL)</span>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-2 rounded" style="background:#f0f9ff; border-left:3px solid #0ea5e9">
+          <strong>Embeddings</strong><br>
+          <span class="text-muted">Représentations vectorielles Node2Vec pour similarité</span>
+        </div>
+      </div>
+    </div>
+    <p class="mt-3 mb-0 text-muted" style="font-size:.74rem">
+      <strong>Conformité :</strong> W3C (RDF/OWL) · ISO 19152 (LADM) · GeoSPARQL · PROV-O · SHACL
+    </p>
+  </div>
+</div>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
-async function analyzeCentrality() {
-  const res = await fetch('/api/gnn/centrality', { method: 'POST' });
-  const data = await res.json();
-  alert(`Analyse centralité:\nTop 10 nœuds importants\n\n${JSON.stringify(data.top_nodes.slice(0, 5), null, 2)}`);
+// Charger les stats au démarrage
+async function loadStats() {
+  try {
+    const r = await fetch('/api/gnn/statistics');
+    const d = await r.json();
+    if (d.status === 'ok') {
+      const s = d.statistics;
+      document.getElementById('kpi-nodes').textContent    = s.num_nodes.toLocaleString('fr');
+      document.getElementById('kpi-edges').textContent    = s.num_edges.toLocaleString('fr');
+      document.getElementById('kpi-density').textContent  = s.density.toFixed(4);
+      document.getElementById('kpi-triplets').textContent = s.num_triplets.toLocaleString('fr');
+    }
+  } catch (e) { /* silence */ }
+}
+loadStats();
+
+// Analyses rapides inline
+async function runQuickAnalysis(type) {
+  const body = document.getElementById(`panel-${type}-body`);
+  const panel = document.getElementById(`panel-${type}`);
+  
+  body.innerHTML = '<span class="spinner-sm"></span> Analyse en cours…';
+  panel.classList.add('show');
+
+  try {
+    const endpoints = {
+      centralite : ['/api/gnn/centrality', 'POST'],
+      communautes: ['/api/gnn/communities', 'POST'],
+      anomalies  : ['/api/gnn/anomalies', 'POST'],
+    };
+    const [url, method] = endpoints[type];
+    const r = await fetch(url, { method });
+    const d = await r.json();
+
+    if (d.status !== 'ok') throw new Error(d.message || 'Erreur serveur');
+
+    if (type === 'centralite') {
+      const rows = d.top_nodes.slice(0, 8).map(([n, v]) => {
+        const label = n.split('/').pop() || n.slice(-30);
+        const pct = Math.round(v / d.top_nodes[0][1] * 100);
+        return `<div class="d-flex align-items-center gap-2 py-1 border-bottom">
+          <span style="width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${n}">${label}</span>
+          <div style="flex:1;height:6px;border-radius:3px;background:#e5e7eb">
+            <div style="width:${pct}%;height:100%;border-radius:3px;background:#3b82f6"></div>
+          </div>
+          <span class="text-muted" style="width:60px;text-align:right">${v.toFixed(5)}</span>
+        </div>`;
+      }).join('');
+      body.innerHTML = `<strong style="font-size:.77rem">Top 8 PageRank (${d.num_analyzed} nœuds analysés)</strong>
+        <div class="mt-2">${rows}</div>
+        <a href="${window.location.origin}/gnn/centralite" class="btn btn-sm btn-outline-primary mt-2">
+          <i class="bi bi-arrow-right me-1"></i>Voir l'analyse complète
+        </a>`;
+
+    } else if (type === 'communautes') {
+      const sizes = Object.entries(d.community_sizes)
+        .sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const rows = sizes.map(([id, sz]) =>
+        `<span class="badge me-1 mb-1" style="background:#a855f720;color:#7e22ce;border:1px solid #a855f7">C-${id}: ${sz} membres</span>`
+      ).join('');
+      body.innerHTML = `<strong>${d.num_communities} communautés</strong>
+        <div class="mt-2">${rows}</div>
+        <a href="${window.location.origin}/gnn/communautes" class="btn btn-sm btn-outline-primary mt-2">
+          <i class="bi bi-arrow-right me-1"></i>Voir le détail
+        </a>`;
+
+    } else if (type === 'anomalies') {
+      const iso  = d.isolated_nodes.length;
+      const susp = d.high_degree_nodes.length;
+      const cyc  = d.num_cycles;
+      body.innerHTML = `
+        <div class="d-flex gap-3 flex-wrap">
+          <div class="text-center p-2 rounded" style="background:#fef2f2;min-width:80px">
+            <div class="fs-5 fw-bold text-danger">${iso}</div>
+            <div class="text-muted" style="font-size:.73rem">Nœuds isolés</div>
+          </div>
+          <div class="text-center p-2 rounded" style="background:#fff7ed;min-width:80px">
+            <div class="fs-5 fw-bold text-warning">${susp}</div>
+            <div class="text-muted" style="font-size:.73rem">Suspects</div>
+          </div>
+          <div class="text-center p-2 rounded" style="background:#fefce8;min-width:80px">
+            <div class="fs-5 fw-bold" style="color:#a16207">${cyc}</div>
+            <div class="text-muted" style="font-size:.73rem">Cycles</div>
+          </div>
+        </div>
+        ${susp > 0 ? `<div class="mt-2 p-2 rounded" style="background:#fff7ed;border-left:3px solid #f97316;font-size:.73rem">
+          <strong>Nœuds suspects :</strong>
+          ${d.high_degree_nodes.slice(0,3).map(n => `<div>${n.node.split('/').pop()} (z=${n.z_score.toFixed(1)})</div>`).join('')}
+        </div>` : ''}
+        <a href="${window.location.origin}/gnn/communautes" class="btn btn-sm btn-outline-warning mt-2">
+          <i class="bi bi-arrow-right me-1"></i>Voir toutes les anomalies
+        </a>`;
+    }
+  } catch (e) {
+    body.innerHTML = `<div class="alert alert-danger small py-1 mb-0">Erreur : ${e.message}</div>`;
+  }
 }
 
-async function detectCommunities() {
-  const res = await fetch('/api/gnn/communities', { method: 'POST' });
-  const data = await res.json();
-  alert(`Détection communautés:\n${data.num_communities} communautés détectées`);
-}
-
-async function detectAnomalies() {
-  const res = await fetch('/api/gnn/anomalies', { method: 'POST' });
-  const data = await res.json();
-  alert(`Anomalies détectées:\n- Nœuds isolés: ${data.isolated_nodes.length}\n- Nœuds suspects: ${data.high_degree_nodes.length}\n- Cycles: ${data.num_cycles}`);
+function closePanel(type) {
+  document.getElementById(`panel-${type}`).classList.remove('show');
 }
 </script>
 {% endblock %}

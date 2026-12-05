@@ -9,6 +9,19 @@
   <p class="ph-sub">Analyse intelligente du graphe de connaissances LADM/ISO 19152</p>
 </div>
 
+<!-- Navigation secondaire -->
+<div class="d-flex gap-2 mb-4 flex-wrap">
+  <a href="{{ url_for('gnn_index') }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-house me-1"></i>Portail GNN
+  </a>
+  <a href="{{ url_for('gnn_centralite') }}" class="btn btn-sm btn-outline-primary">
+    <i class="bi bi-bezier2 me-1"></i>Centralité détaillée
+  </a>
+  <a href="{{ url_for('gnn_communautes') }}" class="btn btn-sm btn-outline-purple">
+    <i class="bi bi-diagram-3 me-1"></i>Communautés & Anomalies
+  </a>
+</div>
+
 {% if erreur %}
 <div class="alert alert-danger d-flex gap-2 align-items-center">
   <i class="bi bi-exclamation-triangle-fill"></i>
@@ -35,8 +48,36 @@
   </div>
   <div class="kpi-card">
     <div class="kpi-ic" style="background:#fff7ed"><i class="bi bi-graph-up" style="color:#f97316"></i></div>
-    <div class="kpi-num" style="color:#c2410c">{{ "%.2f"|format(statistics.num_edges / (statistics.num_nodes or 1)) }}</div>
-    <div class="kpi-lbl">Densité moyenne</div>
+    <div class="kpi-num" style="color:#c2410c">{{ "%.4f"|format(statistics.density) }}</div>
+    <div class="kpi-lbl">Densité du graphe</div>
+  </div>
+</div>
+
+<!-- Métriques secondaires -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6">
+    <div class="kpi-card border-start border-4 border-secondary text-center py-2">
+      <div class="kpi-num text-secondary">{{ statistics.num_triplets }}</div>
+      <div class="kpi-lbl">Triplets RDF</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="kpi-card border-start border-4 border-primary text-center py-2">
+      <div class="kpi-num text-primary">{{ statistics.num_weakly_connected_components }}</div>
+      <div class="kpi-lbl">Composantes</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="kpi-card border-start border-4 border-success text-center py-2">
+      <div class="kpi-num text-success">{{ "%.3f"|format(statistics.avg_clustering_coeff) }}</div>
+      <div class="kpi-lbl">Clustering moyen</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="kpi-card border-start border-4 border-warning text-center py-2">
+      <div class="kpi-num text-warning">{{ statistics.diameter if statistics.diameter >= 0 else "N/A" }}</div>
+      <div class="kpi-lbl">Diamètre</div>
+    </div>
   </div>
 </div>
 

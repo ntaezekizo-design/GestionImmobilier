@@ -250,14 +250,32 @@
     <span>{{ _('Explorateur SPARQL') }}</span>
   </a>
 
-  <!-- GNN Analysis -->
-  <a href="{{ url_for('gnn_index') }}"
-     class="sb-item {% if 'gnn' in (request.endpoint or '') %}active{% endif %}"
-     data-tooltip="{{ _('Analyse GNN') }}">
+  <!-- GNN Analysis — sous-menu collapsible -->
+  <div class="sb-item {% if 'gnn' in (request.endpoint or '') %}open{% endif %}"
+       onclick="toggleSub(this)">
     <i class="bi bi-cpu"></i>
     <span>{{ _('Analyse GNN') }}</span>
     <span class="sb-badge">AI</span>
-  </a>
+    <i class="bi bi-chevron-right sb-arrow ms-auto"></i>
+  </div>
+  <div class="sb-sub {% if 'gnn' in (request.endpoint or '') %}open{% endif %}">
+    <a href="{{ url_for('gnn_index') }}"
+       class="sb-item {% if request.endpoint == 'gnn_index' %}active{% endif %}">
+      <i class="bi bi-house"></i><span>{{ _('Portail GNN') }}</span>
+    </a>
+    <a href="{{ url_for('gnn_analysis') }}"
+       class="sb-item {% if request.endpoint == 'gnn_analysis' %}active{% endif %}">
+      <i class="bi bi-graph-up"></i><span>{{ _('Analyse complète') }}</span>
+    </a>
+    <a href="{{ url_for('gnn_centralite') }}"
+       class="sb-item {% if request.endpoint == 'gnn_centralite' %}active{% endif %}">
+      <i class="bi bi-bezier2"></i><span>{{ _('Centralité') }}</span>
+    </a>
+    <a href="{{ url_for('gnn_communautes') }}"
+       class="sb-item {% if request.endpoint == 'gnn_communautes' %}active{% endif %}">
+      <i class="bi bi-diagram-3"></i><span>{{ _('Communautés & Anomalies') }}</span>
+    </a>
+  </div>
 
   <!-- ── VISUALISATIONS ───────────────────────────── -->
   <div class="sb-label">{{ _('Visualisations') }}</div>
