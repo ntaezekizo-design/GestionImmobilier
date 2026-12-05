@@ -133,6 +133,26 @@ def _lister_dernieres_parcelles(n: int = 5):
     return rows
 
 
+def _verifier_entite_existe(namespace_uri, entity_type):
+    """Vérifie qu'une entité existe dans le graphe RDF.
+    
+    Args:
+        namespace_uri: URI de l'entité (ex: PARCELLE["P-ABC123"])
+        entity_type: Type RDF à vérifier (ex: CADASTRE["Parcelle"])
+    
+    Returns:
+        True si l'entité existe avec ce type, False sinon
+    """
+    try:
+        gc = get_graphe()
+        g = gc.g
+        # Utiliser rdflib pour vérifier l'existence
+        query_result = list(g.triples((namespace_uri, RDF.type, entity_type)))
+        return len(query_result) > 0
+    except Exception:
+        return False
+
+
 # ════════════════════════════════════════════════════════════════════════════
 def register_saisie_routes(app, cache):
 # ════════════════════════════════════════════════════════════════════════════
@@ -258,8 +278,13 @@ def register_saisie_routes(app, cache):
                 erreurs.append("La valeur estimée doit être positive ou nulle.")
             if not parcelle:
                 erreurs.append("La parcelle est obligatoire.")
+            elif not _verifier_entite_existe(PARCELLE[parcelle], CADASTRE["Parcelle"]):
+                erreurs.append(f"La parcelle {parcelle} n'existe pas dans le système.")
             if not proprio:
                 erreurs.append("Le propriétaire est obligatoire.")
+            elif not _verifier_entite_existe(PROPRIO[proprio], CADASTRE["PersonnePhysique"]) and \
+                 not _verifier_entite_existe(PROPRIO[proprio], CADASTRE["PersonneMorale"]):
+                erreurs.append(f"Le propriétaire {proprio} n'existe pas dans le système.")
 
             if not erreurs:
                 gc  = get_graphe()
@@ -357,10 +382,18 @@ def register_saisie_routes(app, cache):
                 erreurs.append("La date de mutation est obligatoire.")
             if not titre:
                 erreurs.append("Le titre foncier est obligatoire.")
+            elif not _verifier_entite_existe(TITRE[titre], CADASTRE["TitreFoncier"]):
+                erreurs.append(f"Le titre {titre} n'existe pas dans le système.")
             if not vendeur:
                 erreurs.append("Le vendeur est obligatoire.")
+            elif not _verifier_entite_existe(PROPRIO[vendeur], CADASTRE["PersonnePhysique"]) and \
+                 not _verifier_entite_existe(PROPRIO[vendeur], CADASTRE["PersonneMorale"]):
+                erreurs.append(f"Le vendeur {vendeur} n'existe pas dans le système.")
             if not acheteur:
                 erreurs.append("L'acheteur est obligatoire.")
+            elif not _verifier_entite_existe(PROPRIO[acheteur], CADASTRE["PersonnePhysique"]) and \
+                 not _verifier_entite_existe(PROPRIO[acheteur], CADASTRE["PersonneMorale"]):
+                erreurs.append(f"L'acheteur {acheteur} n'existe pas dans le système.")
             if vendeur and acheteur and vendeur == acheteur:
                 erreurs.append("Le vendeur et l'acheteur doivent être différents.")
 
@@ -400,6 +433,7 @@ def register_saisie_routes(app, cache):
             erreurs=erreurs,
             types_mutation=["Vente","Donation","Heritage","Echange","Partage"],
             form=request.form,
+            today=date.today().isoformat(),
         )
 
     # ════════════════════════════════════════════════════════════════════════
@@ -437,8 +471,16 @@ def register_saisie_routes(app, cache):
                 flash(f"Acte {numero} enregistré avec succès.", "success")
                 return redirect(url_for("saisie"))
 
+        # Préparer les listes pour le formulaire
+        titres_pour_acte = _lister_titres()
+        types_acte = ["Vente", "Donation", "Héritage", "Succession", "Bail", 
+                      "Emphytéose", "Hypothèque", "Mainlevée", "Échange"]
+        
         return render_template(
             "saisie/acte.html",
             erreurs=erreurs,
             form=request.form,
+            today=date.today().isoformat(),
+            types_acte=types_acte,
+            titres=titres_pour_acte,
         )
